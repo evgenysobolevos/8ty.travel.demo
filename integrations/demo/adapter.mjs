@@ -1,0 +1,4 @@
+export function connectDemo(provider,version='v2',readOnly=false){const permissions=provider==='Bnovo'&&version==='v1'?['content','read']:['content','read','availability','rates',...(readOnly?[]:['create'])];return {provider,version,mode:'Demo',permissions}}
+export function checkInventory(integration){if(!integration?.permissions.includes('availability')||!integration.permissions.includes('rates'))throw Error('Доступность и тарифы недоступны текущему API-доступу');return {mode:'Demo',room:'Дуплекс семейный',available:2,ready:true,roomAmount:78000,earlyAmount:2000,transferAmount:4000}}
+export function createReservation(integration,quote,id){if(!integration?.permissions.includes('create'))throw Error('Создание бронирований недоступно текущему API-доступу');return {id:'DEMO-'+id,quoteId:quote.id,status:'confirmed',demo:true,verified:false}}
+export function verifyReservation(r){return {...r,verified:r.status==='confirmed'}}

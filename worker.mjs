@@ -1,0 +1,2 @@
+import {api} from './api/handler.mjs';
+export default {async fetch(request,env){try{const result=await api(request);if(result)return result;let response=await env.ASSETS.fetch(request);if(response.status===404&&!new URL(request.url).pathname.includes('.'))response=await env.ASSETS.fetch(new Request(new URL('/',request.url),request));return response}catch{return Response.json({error:'Сервис временно недоступен. Попробуйте ещё раз.'},{status:500})}}};

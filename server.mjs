@@ -1,0 +1,7 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import {buildClient} from './build.mjs';
+import {api} from './api/handler.mjs';
+await buildClient();
+http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost:5173');if(u.pathname.startsWith('/api/')){let body='';for await(const chunk of req){body+=chunk;if(body.length>4096){res.writeHead(413);return res.end()}}const response=await api(new Request(u,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:body}));if(!response){res.writeHead(404);return res.end()}res.writeHead(response.status,Object.fromEntries(response.headers));for await(const chunk of response.body)res.write(chunk);return res.end()}if(u.pathname==='/'){await buildClient();res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(fs.readFileSync('dist/client/index.html'));}const file=path.resolve('dist/client','.'+decodeURIComponent(u.pathname));if(!file.startsWith(path.resolve('dist/client')+path.sep)){res.writeHead(403);return res.end();}if(!fs.existsSync(file)){res.writeHead(404);return res.end('Not found');}res.setHeader('Content-Type',({'js':'text/javascript','css':'text/css','svg':'image/svg+xml','json':'application/json','jpg':'image/jpeg','woff2':'font/woff2'})[file.split('.').pop()]||'application/octet-stream');res.end(fs.readFileSync(file));}catch(e){res.writeHead(500);res.end(e.message);}}).listen(5173,'127.0.0.1',()=>console.log('8ty ready http://localhost:5173'));
