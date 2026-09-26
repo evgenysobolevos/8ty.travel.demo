@@ -1,0 +1,763 @@
+{
+  "id": "cheposhpark.ru",
+  "name": "Чепош Парк",
+  "url": "https://cheposhpark.ru/",
+  "facts": [
+    {
+      "id": "name",
+      "key": "name",
+      "label": "Название",
+      "category": "Overview",
+      "value": "Чепош Парк",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.93,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z"
+    },
+    {
+      "id": "category",
+      "key": "category",
+      "label": "Формат отеля",
+      "category": "Overview",
+      "value": "Семейный парк-отель на берегу Катуни",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Семейный отель на берегу Катуни"
+    },
+    {
+      "id": "address",
+      "key": "address",
+      "label": "Адрес",
+      "category": "Contacts",
+      "value": "Республика Алтай, Чемальский район, 10-й километр Чемальского тракта, за селом Чепош",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/contacts",
+      "sourceLabel": "Контакты отеля Чепош Парк на Алтае",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Чемальский район РеспубликиАлтай на 10-м километре Чемальского тракта за селом Чепош"
+    },
+    {
+      "id": "room_family",
+      "key": "room_family",
+      "label": "Барнхаус с террасой и купелью",
+      "category": "Rooms",
+      "value": "35 м² · до 4 гостей · панорамные окна · терраса и личная подогреваемая купель · дополнительные места платные",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/barnhouse",
+      "sourceLabel": "Барнхаус с террасой и купелью",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Площадь 35 м² Вместимость До 4 человек"
+    },
+    {
+      "id": "room_panoramic",
+      "key": "room_panoramic",
+      "label": "Панорамик Хаус",
+      "category": "Rooms",
+      "value": "35 м² · до 4 гостей · вид на горы и реку · терраса с купелью · дополнительные места платные",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/panoramic_house",
+      "sourceLabel": "Панорамик Хаус с террасой и купелью",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Площадь 35 м² Вместимость До 4 человек"
+    },
+    {
+      "id": "room_apartments",
+      "key": "room_apartments",
+      "label": "Двухкомнатные апартаменты с купелью",
+      "category": "Rooms",
+      "value": "43 м² · до 4 гостей · две комнаты · терраса и купель · дополнительные места платные",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/apartaments",
+      "sourceLabel": "Двухкомнатные апартаменты с купелью",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Площадь 43 м² Вместимость До 4 человек"
+    },
+    {
+      "id": "restaurant",
+      "key": "restaurant",
+      "label": "Ресторан",
+      "category": "Food",
+      "value": "Ресторан Чепош Парка · блюда с мотивами Алтая и Сибири",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/restaurant",
+      "sourceLabel": "Ресторан отеляЧепош-Парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Ресторан отеляЧепош-Парк"
+    },
+    {
+      "id": "restaurant_hours",
+      "key": "restaurant_hours",
+      "label": "Основное меню",
+      "category": "Food",
+      "value": "12:00–23:00",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/restaurant",
+      "sourceLabel": "Ресторан отеляЧепош-Парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Основное меню подаётся с 12:00 до 23:00"
+    },
+    {
+      "id": "room_service",
+      "key": "room_service",
+      "label": "Доставка в номер",
+      "category": "Food",
+      "value": "11:30–22:30 · заказ от 1 000 ₽",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/restaurant",
+      "sourceLabel": "Ресторан отеляЧепош-Парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Блюда из ресторана доставляем в номер при заказе от 1000₽, с 11:30 до 22:30"
+    },
+    {
+      "id": "pools",
+      "key": "pools",
+      "label": "Бассейны",
+      "category": "Services",
+      "value": "Круглогодичный подогреваемый бассейн с видом на лес и летний подогреваемый бассейн с видом на Катунь",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Летний подогреваемый бассейн с панорамным видом на реку"
+    },
+    {
+      "id": "sauna",
+      "key": "sauna",
+      "label": "Сауна и СПА",
+      "category": "Services",
+      "value": "Финская сауна и бассейн бесплатны для проживающих гостей; массаж и СПА-процедуры оплачиваются отдельно",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/spa",
+      "sourceLabel": "чепош.СПА",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "сухая финская сауна"
+    },
+    {
+      "id": "transfer",
+      "key": "transfer",
+      "label": "Трансфер",
+      "category": "Services",
+      "value": "Трансфер и поездки по Алтаю · платно · стоимость уточняется",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Организуем трансфер для вашего комфорта с самого начала отдыха. Также доступны поездки до локаций Алтая. Услуга платная"
+    },
+    {
+      "id": "river",
+      "key": "river",
+      "label": "Берег Катуни",
+      "category": "Spaces",
+      "value": "Берег Катуни с зонами отдыха, мангалами и костровищами",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "береговая линия Катуни с зонами отдыха, мангалами и костровищами"
+    },
+    {
+      "id": "events",
+      "key": "events",
+      "label": "Досуг и мероприятия",
+      "category": "Spaces",
+      "value": "Спорт, кинопоказы, мастер-классы, квартирники и парения · расписание обновляется на сайте",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "расписание: спорта, кинопоказов, мастер-классов, квартирников, парений"
+    },
+    {
+      "id": "checkin",
+      "key": "checkin",
+      "label": "Заезд",
+      "category": "Policies",
+      "value": "С 15:00 для домов, включая Барнхаус; тентхаусы с видом на реку — с 19:00",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/pravila_projivanija",
+      "sourceLabel": "Правила проживания и порядок размещения в отеле Чепош Парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "не ранее 15:00. Для категории Тент Хаус с видом на реку - не ранее 19:00"
+    },
+    {
+      "id": "checkout",
+      "key": "checkout",
+      "label": "Выезд",
+      "category": "Policies",
+      "value": "До 12:00 для домов, включая Барнхаус; тентхаусы с видом на реку — до 16:00",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/pravila_projivanija",
+      "sourceLabel": "Правила проживания и порядок размещения в отеле Чепош Парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "не позднее 12:00. Для категории Тент Хаус с видом на реку - не позднее 16:00"
+    },
+    {
+      "id": "pets",
+      "key": "pets",
+      "label": "С питомцами",
+      "category": "Policies",
+      "value": "Собаки декоративных пород до 15 кг, от 8 месяцев, по согласованию и с ветпаспортом. Барнхаус допускает собак; для отдельных категорий есть ограничения. Оплата зависит от срока и числа питомцев — см. правила.",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/pravila_projivanija",
+      "sourceLabel": "Правила проживания и порядок размещения в отеле Чепош Парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "собаки декоративных пород до 15 кг, возрастом от 8 месяцев"
+    },
+    {
+      "id": "kids",
+      "key": "kids",
+      "label": "Для детей",
+      "category": "Amenities",
+      "value": "Детская площадка; дети до 6 лет без отдельного места — бесплатно; кроватка до 3 лет по запросу",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "Детям до 3-х лет бесплатно предоставляется кроватка по запросу гостя"
+    },
+    {
+      "id": "parking",
+      "key": "parking",
+      "label": "Парковка",
+      "category": "Amenities",
+      "value": "Бесплатная охраняемая парковка для гостей",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "бесплатная охраняемая парковка"
+    },
+    {
+      "id": "wifi",
+      "key": "wifi",
+      "label": "Wi-Fi",
+      "category": "Amenities",
+      "value": "Wi-Fi в номерах, кроме тентхаусов и Типи Хаусов; качество связи зависит от горной местности",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "в каждом номере есть Wi-Fi, кроме тентхаусов и Типи Хаусов"
+    },
+    {
+      "id": "phone",
+      "key": "phone",
+      "label": "Телефон",
+      "category": "Contacts",
+      "value": "8 (800) 500-73-14",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/contacts",
+      "sourceLabel": "Контакты отеля Чепош Парк на Алтае",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "8 800 500 73 14"
+    },
+    {
+      "id": "email",
+      "key": "email",
+      "label": "Email",
+      "category": "Contacts",
+      "value": "chpark-info@yandex.ru",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/contacts",
+      "sourceLabel": "Контакты отеля Чепош Парк на Алтае",
+      "confidence": 0.95,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "evidence": "chpark-info@yandex.ru"
+    },
+    {
+      "id": "kids_club",
+      "key": "kids_club",
+      "label": "Стоимость детской комнаты",
+      "category": "Amenities",
+      "value": "На главной — бесплатно; на странице номера — платно",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.5,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "conflict": true,
+      "alternatives": [
+        {
+          "value": "Детская комната — бесплатно, по предварительной записи",
+          "url": "https://cheposhpark.ru/"
+        },
+        {
+          "value": "Детская комната — платно, стоимость уточняется",
+          "url": "https://cheposhpark.ru/barnhouse"
+        }
+      ]
+    },
+    {
+      "id": "breakfast_hours",
+      "key": "breakfast_hours",
+      "label": "Время завтрака",
+      "category": "Food",
+      "value": "Часы начала завтрака расходятся",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/restaurant",
+      "sourceLabel": "Ресторан отеляЧепош-Парк",
+      "confidence": 0.5,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z",
+      "conflict": true,
+      "alternatives": [
+        {
+          "value": "08:00–11:30",
+          "url": "https://cheposhpark.ru/restaurant"
+        },
+        {
+          "value": "08:30–11:30",
+          "url": "https://cheposhpark.ru/"
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "key": "menu",
+      "label": "Меню ресторана",
+      "category": "Food",
+      "value": "Найдена ссылка на меню; блюда и цены не извлечены",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/restaurant",
+      "sourceLabel": "Ресторан отеляЧепош-Парк",
+      "confidence": 0.85,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z"
+    },
+    {
+      "id": "booking",
+      "key": "booking",
+      "label": "Бронирование на сайте",
+      "category": "Overview",
+      "value": "https://cheposhpark.ru/booking",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://cheposhpark.ru/",
+      "sourceLabel": "Отель на Алтае Чепош-парк",
+      "confidence": 0.93,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z"
+    },
+    {
+      "id": "early_price",
+      "key": "early_price",
+      "label": "Стоимость раннего заезда",
+      "category": "Policies",
+      "value": null,
+      "status": "observed",
+      "sourceType": "website",
+      "sourceLabel": "Не найдено",
+      "confidence": 0,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z"
+    },
+    {
+      "id": "availability",
+      "key": "availability",
+      "label": "Свободные номера",
+      "category": "Overview",
+      "value": null,
+      "status": "observed",
+      "sourceType": "website",
+      "sourceLabel": "Не найдено",
+      "confidence": 0,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z"
+    },
+    {
+      "id": "rates",
+      "key": "rates",
+      "label": "Текущие тарифы",
+      "category": "Overview",
+      "value": null,
+      "status": "observed",
+      "sourceType": "website",
+      "sourceLabel": "Не найдено",
+      "confidence": 0,
+      "lastCheckedAt": "2026-09-21T04:35:22.111Z"
+    }
+  ],
+  "sources": [
+    {
+      "id": "s0",
+      "url": "https://cheposhpark.ru/",
+      "label": "Главная",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.494Z"
+    },
+    {
+      "id": "sitemap",
+      "url": "https://cheposhpark.ru/sitemap.xml",
+      "label": "Sitemap",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.590Z",
+      "kind": "sitemap"
+    },
+    {
+      "id": "s2",
+      "url": "https://cheposhpark.ru/barnhouse",
+      "label": "Барнхаус с террасой и купелью",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.643Z"
+    },
+    {
+      "id": "s3",
+      "url": "https://cheposhpark.ru/panoramic_house",
+      "label": "Панорамик Хаус с террасой и купелью",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.704Z"
+    },
+    {
+      "id": "s4",
+      "url": "https://cheposhpark.ru/nomer",
+      "label": "Номера в отелеЧепош-Парк на Алтае",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.717Z"
+    },
+    {
+      "id": "s5",
+      "url": "https://cheposhpark.ru/apartaments",
+      "label": "Двухкомнатные апартаменты с купелью",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.728Z"
+    },
+    {
+      "id": "s6",
+      "url": "https://cheposhpark.ru/spa",
+      "label": "чепош.СПА",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.750Z"
+    },
+    {
+      "id": "s7",
+      "url": "https://cheposhpark.ru/bani",
+      "label": "Индивидуальные парения и большая баня для компаний для глубокого отдыха на Алтае",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.757Z"
+    },
+    {
+      "id": "s8",
+      "url": "https://cheposhpark.ru/kids",
+      "label": "Детский клуб",
+      "status": "failed",
+      "error": "HTTP 404",
+      "checkedAt": "2026-09-21T04:35:21.779Z"
+    },
+    {
+      "id": "s9",
+      "url": "https://cheposhpark.ru/services",
+      "label": "Все услуги",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.807Z"
+    },
+    {
+      "id": "s10",
+      "url": "https://cheposhpark.ru/restaurant",
+      "label": "Ресторан отеляЧепош-Парк",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.845Z"
+    },
+    {
+      "id": "s11",
+      "url": "https://cheposhpark.ru/rules_certificate_restaurant",
+      "label": "Правила использования сертификата в Ресторане:",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.855Z"
+    },
+    {
+      "id": "s12",
+      "url": "https://cheposhpark.ru/pravila_projivanija",
+      "label": "Правила проживания и порядок размещения в отеле Чепош Парк",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.883Z"
+    },
+    {
+      "id": "s13",
+      "url": "https://cheposhpark.ru/bronirovanije",
+      "label": "Условия бронирования и оплаты гостиничных услуг",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.902Z"
+    },
+    {
+      "id": "s14",
+      "url": "https://cheposhpark.ru/rules_giftcertificate",
+      "label": "Правила использования подарочного сертификата",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:21.955Z"
+    },
+    {
+      "id": "s15",
+      "url": "https://cheposhpark.ru/pravila_projivanija/",
+      "label": "Правила проживания и порядок размещения в отеле Чепош Парк",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:22.015Z"
+    },
+    {
+      "id": "s16",
+      "url": "https://cheposhpark.ru/contacts",
+      "label": "Контакты отеля Чепош Парк на Алтае",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:22.050Z"
+    },
+    {
+      "id": "s17",
+      "url": "https://cheposhpark.ru/events",
+      "label": "Расписание мероприятий и мастер-классов в отеле Чепош-Парк",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:22.068Z"
+    },
+    {
+      "id": "s18",
+      "url": "https://cheposhpark.ru/akcii",
+      "label": "Специальные предложения в Чепош-Парк",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:22.103Z"
+    },
+    {
+      "id": "s19",
+      "url": "https://cheposhpark.ru/blog",
+      "label": "ЧИТАЙТЕ последние новости и важную информацию об отеле в нашем блоге",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:35:22.111Z"
+    }
+  ],
+  "images": {
+    "hero": "/assets/cheposh-hero.jpg",
+    "overview": "/assets/cheposh-hero.jpg",
+    "room": "/assets/cheposh-room.jpg",
+    "restaurant": "/assets/cheposh-restaurant.jpg"
+  },
+  "coverageGroups": [
+    [
+      "Hotel basics",
+      [
+        "name",
+        "address",
+        "category"
+      ]
+    ],
+    [
+      "Rooms",
+      [
+        "room_family",
+        "room_panoramic",
+        "room_apartments"
+      ]
+    ],
+    [
+      "Food",
+      [
+        "restaurant",
+        "room_service",
+        "restaurant_hours",
+        "menu"
+      ]
+    ],
+    [
+      "Services",
+      [
+        "pools",
+        "sauna",
+        "transfer"
+      ]
+    ],
+    [
+      "Spaces",
+      [
+        "river",
+        "events"
+      ]
+    ],
+    [
+      "Policies",
+      [
+        "checkin",
+        "checkout",
+        "pets",
+        "early_price"
+      ]
+    ],
+    [
+      "Guest experience",
+      [
+        "kids",
+        "parking",
+        "wifi"
+      ]
+    ],
+    [
+      "Contact",
+      [
+        "phone",
+        "email"
+      ]
+    ],
+    [
+      "Booking capability",
+      [
+        "booking"
+      ]
+    ],
+    [
+      "Live inventory",
+      [
+        "availability",
+        "rates"
+      ]
+    ]
+  ],
+  "scannedAt": "2026-09-21T04:35:22.111Z",
+  "partial": true,
+  "jsonLdCount": 34,
+  "menuLinks": [
+    "https://cheposhpark.ru/restaurant"
+  ],
+  "entities": {
+    "rooms": [
+      {
+        "id": "room_family",
+        "name": "Барнхаус с террасой и купелью",
+        "factIds": [
+          "room_family"
+        ]
+      },
+      {
+        "id": "room_panoramic",
+        "name": "Панорамик Хаус",
+        "factIds": [
+          "room_panoramic"
+        ]
+      },
+      {
+        "id": "room_apartments",
+        "name": "Двухкомнатные апартаменты с купелью",
+        "factIds": [
+          "room_apartments"
+        ]
+      }
+    ],
+    "restaurants": [
+      {
+        "id": "restaurant",
+        "name": "Ресторан Чепош Парка · блюда с мотивами Алтая и Сибири",
+        "factIds": [
+          "restaurant"
+        ],
+        "menu": []
+      }
+    ],
+    "services": [
+      {
+        "id": "pools",
+        "name": "Бассейны",
+        "factIds": [
+          "pools"
+        ]
+      },
+      {
+        "id": "sauna",
+        "name": "Сауна и СПА",
+        "factIds": [
+          "sauna"
+        ]
+      },
+      {
+        "id": "transfer",
+        "name": "Трансфер",
+        "factIds": [
+          "transfer"
+        ]
+      }
+    ],
+    "spaces": [
+      {
+        "id": "river",
+        "name": "Берег Катуни",
+        "factIds": [
+          "river"
+        ]
+      },
+      {
+        "id": "events",
+        "name": "Досуг и мероприятия",
+        "factIds": [
+          "events"
+        ]
+      }
+    ],
+    "amenities": [
+      {
+        "id": "kids",
+        "name": "Для детей",
+        "factIds": [
+          "kids"
+        ]
+      },
+      {
+        "id": "parking",
+        "name": "Парковка",
+        "factIds": [
+          "parking"
+        ]
+      },
+      {
+        "id": "wifi",
+        "name": "Wi-Fi",
+        "factIds": [
+          "wifi"
+        ]
+      },
+      {
+        "id": "kids_club",
+        "name": "Стоимость детской комнаты",
+        "factIds": [
+          "kids_club"
+        ]
+      }
+    ]
+  }
+}

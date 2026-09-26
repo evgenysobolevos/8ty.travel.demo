@@ -1,0 +1,596 @@
+{
+  "id": "luchresort.ru",
+  "name": "Лучезарный Резорт 4*",
+  "url": "https://luchresort.ru/",
+  "facts": [
+    {
+      "id": "name",
+      "key": "name",
+      "label": "Название",
+      "category": "Overview",
+      "value": "Лучезарный Резорт 4*",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.93,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z"
+    },
+    {
+      "id": "category",
+      "key": "category",
+      "label": "Категория",
+      "category": "Overview",
+      "value": "4 звезды",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "4*"
+    },
+    {
+      "id": "address",
+      "key": "address",
+      "label": "Адрес",
+      "category": "Contacts",
+      "value": "Сочи, Лоо, ул. Лучезарная, 1А",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "ул. Лучезарная, 1A"
+    },
+    {
+      "id": "room_family",
+      "key": "room_family",
+      "label": "Дуплекс семейный",
+      "category": "Rooms",
+      "value": "60 м² · две спальни и гостиная · до 5 взрослых и ребёнок до 6 лет",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "Дуплекс Семейный"
+    },
+    {
+      "id": "room_studio",
+      "key": "room_studio",
+      "label": "Студия",
+      "category": "Rooms",
+      "value": "20 м² · мини-кухня · двуспальная кровать",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "СТУДИЯ БЕЗ БАЛКОНА Стильные однокомнатные номера с мини-кухней и двуспальной кроватью идеально подойдут для индивидуального размещения или проживания пары. 20 м"
+    },
+    {
+      "id": "room_deluxe",
+      "key": "room_deluxe",
+      "label": "Делюкс",
+      "category": "Rooms",
+      "value": "40 м² · спальня и гостиная · мини-кухня",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "делюкс Просторные двухкомнатные номера со спальней и гостиной с мини-кухней и раскладным диваном. 40 м"
+    },
+    {
+      "id": "restaurant",
+      "key": "restaurant",
+      "label": "Ресторан",
+      "category": "Food",
+      "value": "«Ля Сибас» · черноморская и кавказская кухня",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "ля сибас"
+    },
+    {
+      "id": "restaurant_hours",
+      "key": "restaurant_hours",
+      "label": "Основное меню",
+      "category": "Food",
+      "value": "12:00–23:00",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "12:00 — 23:00"
+    },
+    {
+      "id": "room_service",
+      "key": "room_service",
+      "label": "Рум-сервис",
+      "category": "Food",
+      "value": "Доступен; часы требуют уточнения",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.5,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "Рум-сервис",
+      "conflict": true,
+      "alternatives": [
+        {
+          "value": "09:00–22:30",
+          "url": "https://luchresort.ru/"
+        },
+        {
+          "value": "12:00–22:30",
+          "url": "https://luchresort.ru/restoran-lya-sibas"
+        }
+      ]
+    },
+    {
+      "id": "pools",
+      "key": "pools",
+      "label": "Бассейны",
+      "category": "Services",
+      "value": "Два подогреваемых инфинити-бассейна",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "два подогреваемых инфинити-бассейна"
+    },
+    {
+      "id": "sauna",
+      "key": "sauna",
+      "label": "Сауна",
+      "category": "Services",
+      "value": "Панорамная сауна с видом на море",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "сауна с панорамным видом"
+    },
+    {
+      "id": "transfer",
+      "key": "transfer",
+      "label": "Трансфер",
+      "category": "Services",
+      "value": "Индивидуальный трансфер · стоимость зависит от маршрута",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/services",
+      "sourceLabel": "Все для Вашего Комфорта",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "Индивидуальные трансферы"
+    },
+    {
+      "id": "beach",
+      "key": "beach",
+      "label": "Пляж",
+      "category": "Spaces",
+      "value": "Песчаный и галечный пляжи",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "песчаный и Галечный пляж"
+    },
+    {
+      "id": "events",
+      "key": "events",
+      "label": "Мероприятия",
+      "category": "Spaces",
+      "value": "Панорамный шатёр для свадеб и деловых событий",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "панорамный шатер"
+    },
+    {
+      "id": "checkin",
+      "key": "checkin",
+      "label": "Заезд",
+      "category": "Policies",
+      "value": "15:00",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/ob-otele",
+      "sourceLabel": "лучезарный",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "Время заезда 15:00"
+    },
+    {
+      "id": "checkout",
+      "key": "checkout",
+      "label": "Выезд",
+      "category": "Policies",
+      "value": "12:00",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/ob-otele",
+      "sourceLabel": "лучезарный",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "время выезда 12:00"
+    },
+    {
+      "id": "pets",
+      "key": "pets",
+      "label": "С питомцами",
+      "category": "Policies",
+      "value": "Собаки до 10 кг · 1 000 ₽ за ночь · нужен ветпаспорт",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/services",
+      "sourceLabel": "Все для Вашего Комфорта",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "Не более 10 кг"
+    },
+    {
+      "id": "kids",
+      "key": "kids",
+      "label": "Для детей",
+      "category": "Amenities",
+      "value": "Детская площадка и подогреваемый детский бассейн",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/ob-otele",
+      "sourceLabel": "лучезарный",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "детская площадка"
+    },
+    {
+      "id": "parking",
+      "key": "parking",
+      "label": "Парковка",
+      "category": "Amenities",
+      "value": "Бесплатная парковка для гостей",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "Бесплатная парковка"
+    },
+    {
+      "id": "wifi",
+      "key": "wifi",
+      "label": "Wi-Fi",
+      "category": "Amenities",
+      "value": "Wi-Fi на территории",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/services",
+      "sourceLabel": "Все для Вашего Комфорта",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "Wi-Fi"
+    },
+    {
+      "id": "phone",
+      "key": "phone",
+      "label": "Телефон",
+      "category": "Contacts",
+      "value": "+7 (862) 555-26-42",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/contacts",
+      "sourceLabel": "Наши контакты",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "555-26-42"
+    },
+    {
+      "id": "email",
+      "key": "email",
+      "label": "Email",
+      "category": "Contacts",
+      "value": "info@radiant-hotel.ru",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/contacts",
+      "sourceLabel": "Наши контакты",
+      "confidence": 0.94,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z",
+      "evidence": "info@radiant-hotel.ru"
+    },
+    {
+      "id": "menu",
+      "key": "menu",
+      "label": "Меню ресторана",
+      "category": "Food",
+      "value": "Найдена ссылка на меню; блюда и цены не извлечены",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.85,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z"
+    },
+    {
+      "id": "booking",
+      "key": "booking",
+      "label": "Бронирование на сайте",
+      "category": "Overview",
+      "value": "https://luchresort.ru/booking",
+      "status": "observed",
+      "sourceType": "website",
+      "sourceUrl": "https://luchresort.ru/",
+      "sourceLabel": "Лучезарный Резорт 4*",
+      "confidence": 0.93,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z"
+    },
+    {
+      "id": "early_price",
+      "key": "early_price",
+      "label": "Стоимость раннего заезда",
+      "category": "Policies",
+      "value": null,
+      "status": "observed",
+      "sourceType": "website",
+      "sourceLabel": "Не найдено",
+      "confidence": 0,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z"
+    },
+    {
+      "id": "availability",
+      "key": "availability",
+      "label": "Свободные номера",
+      "category": "Overview",
+      "value": null,
+      "status": "observed",
+      "sourceType": "website",
+      "sourceLabel": "Не найдено",
+      "confidence": 0,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z"
+    },
+    {
+      "id": "rates",
+      "key": "rates",
+      "label": "Текущие тарифы",
+      "category": "Overview",
+      "value": null,
+      "status": "observed",
+      "sourceType": "website",
+      "sourceLabel": "Не найдено",
+      "confidence": 0,
+      "lastCheckedAt": "2026-09-21T04:37:16.398Z"
+    }
+  ],
+  "sources": [
+    {
+      "id": "s0",
+      "url": "https://luchresort.ru/",
+      "label": "Главная",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:14.934Z"
+    },
+    {
+      "id": "sitemap",
+      "url": "https://luchresort.ru/sitemap.xml",
+      "label": "Sitemap",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:14.957Z",
+      "kind": "sitemap"
+    },
+    {
+      "id": "s2",
+      "url": "https://luchresort.ru/rooms",
+      "label": "Уют и стиль в каждом номере",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:15.161Z"
+    },
+    {
+      "id": "s3",
+      "url": "https://luchresort.ru/services",
+      "label": "Все для Вашего Комфорта",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:15.378Z"
+    },
+    {
+      "id": "s4",
+      "url": "https://luchresort.ru/restoran-lya-sibas",
+      "label": "РЕСТОРАН «‎ЛЯ СИБАС»",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:15.677Z"
+    },
+    {
+      "id": "s5",
+      "url": "https://luchresort.ru/ob-otele",
+      "label": "лучезарный",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:15.790Z"
+    },
+    {
+      "id": "s6",
+      "url": "https://luchresort.ru/terms",
+      "label": "Пользовательское соглашение",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:15.810Z"
+    },
+    {
+      "id": "s7",
+      "url": "https://luchresort.ru/privacy-policy",
+      "label": "Политика конфиденциальности",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:16.163Z"
+    },
+    {
+      "id": "s8",
+      "url": "https://luchresort.ru/ob-otele",
+      "label": "лучезарный",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:16.192Z"
+    },
+    {
+      "id": "s9",
+      "url": "https://luchresort.ru/contacts",
+      "label": "Наши контакты",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:16.292Z"
+    },
+    {
+      "id": "s10",
+      "url": "https://luchresort.ru/conference",
+      "label": "Мероприятия с видом на море",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:16.341Z"
+    },
+    {
+      "id": "s11",
+      "url": "https://luchresort.ru/blog",
+      "label": "актуальное",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:16.385Z"
+    },
+    {
+      "id": "s12",
+      "url": "https://luchresort.ru/spetspredlozheniya",
+      "label": "Ваши привилегии — наш приоритет",
+      "status": "read",
+      "checkedAt": "2026-09-21T04:37:16.398Z"
+    }
+  ],
+  "images": {
+    "hero": "/assets/hero.jpg",
+    "overview": "/assets/exterior.jpg",
+    "room": "/assets/room.jpg",
+    "restaurant": "/assets/restaurant.jpg"
+  },
+  "scannedAt": "2026-09-21T04:37:16.398Z",
+  "partial": true,
+  "jsonLdCount": 0,
+  "menuLinks": [
+    "https://luchresort.ru/f/sibas_osnovnoe_menyu_novoe_11.pdf",
+    "https://luchresort.ru/f/kids-menu.pdf",
+    "https://luchresort.ru/f/menyu_pansiony.pdf",
+    "https://luchresort.ru/f/menyu_banketnoe1.pdf",
+    "https://luchresort.ru/f/burger-bar-menu.pdf",
+    "https://luchresort.ru/f/mussel-menu.pdf",
+    "https://luchresort.2roomz.com/products/5736"
+  ],
+  "entities": {
+    "rooms": [
+      {
+        "id": "room_family",
+        "name": "Дуплекс семейный",
+        "factIds": [
+          "room_family"
+        ]
+      },
+      {
+        "id": "room_studio",
+        "name": "Студия",
+        "factIds": [
+          "room_studio"
+        ]
+      },
+      {
+        "id": "room_deluxe",
+        "name": "Делюкс",
+        "factIds": [
+          "room_deluxe"
+        ]
+      }
+    ],
+    "restaurants": [
+      {
+        "id": "restaurant",
+        "name": "«Ля Сибас» · черноморская и кавказская кухня",
+        "factIds": [
+          "restaurant"
+        ],
+        "menu": []
+      }
+    ],
+    "services": [
+      {
+        "id": "pools",
+        "name": "Бассейны",
+        "factIds": [
+          "pools"
+        ]
+      },
+      {
+        "id": "sauna",
+        "name": "Сауна",
+        "factIds": [
+          "sauna"
+        ]
+      },
+      {
+        "id": "transfer",
+        "name": "Трансфер",
+        "factIds": [
+          "transfer"
+        ]
+      }
+    ],
+    "spaces": [
+      {
+        "id": "beach",
+        "name": "Пляж",
+        "factIds": [
+          "beach"
+        ]
+      },
+      {
+        "id": "events",
+        "name": "Мероприятия",
+        "factIds": [
+          "events"
+        ]
+      }
+    ],
+    "amenities": [
+      {
+        "id": "kids",
+        "name": "Для детей",
+        "factIds": [
+          "kids"
+        ]
+      },
+      {
+        "id": "parking",
+        "name": "Парковка",
+        "factIds": [
+          "parking"
+        ]
+      },
+      {
+        "id": "wifi",
+        "name": "Wi-Fi",
+        "factIds": [
+          "wifi"
+        ]
+      }
+    ]
+  }
+}

@@ -2,5 +2,6 @@ node_modules/
 dist/
 .env*
 work/
-outputs/
+outputs/*
+!outputs/8ty-hotel-account-offline.html
 .sites-runtime/
