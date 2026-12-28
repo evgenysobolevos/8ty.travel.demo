@@ -1,4 +1,10 @@
+import {Desk} from "./Desk"
 import React, { useState, useEffect } from "react";
+import { CalendarRange, ChartNoAxesCombined, Megaphone, Layers3 } from "lucide-react"
+import {Operations} from "./Operations"
+import {Equipment, Plugins} from "./Showcase"
+import {initialGrowth, estimate, phases} from "./growth.mjs"
+import "./operations.css"
 import {
   LayoutGrid,
   Sparkles,
@@ -39,17 +45,17 @@ const images = [
 ];
 const [hotel, room, food] = images;
 const pages = [
-  ["Обзор", LayoutGrid],
+  ["Сегодня", LayoutGrid],
   ["Агент", Sparkles],
   ["Заявки", Inbox],
   ["Гости", Users],
-  ["Витрина", Store],
+  ["Мой отель", Store],
   ["8ty Connect", Network],
   ["Финансы", Wallet],
-  ["Техника", MonitorSmartphone],
+  ["Устройства и роботы", MonitorSmartphone],
   ["Полномочия", SlidersHorizontal],
-  ["История", History],
-  ["План гостя", Eye],
+  ["Активность", History],
+  ["План гостя", Eye], ["Операции", CalendarRange], ["Привлечение",Megaphone], ["Оптимизация",Layers3], ["Продажи",ChartNoAxesCombined],
 ] as const;
 const stages = [
   ["UI-233", "Трансфер", "Из аэропорта в Чепош", "11 октября · 12:00", Car],
@@ -63,16 +69,16 @@ const key =
   "8ty-space-v1-cheposh-" + (data.privateData ? "internal" : "sample");
 const titles = [
   "Чепош Парк",
-  "Рабочий стол агента",
+  "Агент отеля",
   "Заявки гостей",
   "Гости и приглашения",
-  "Витрина отеля",
+  "Мой отель",
   "8ty Connect",
   "Финансы",
   "Техника для отеля",
   "Полномочия агента",
   "История действий",
-  "Поездка на Алтай",
+  "Поездка на Алтай","Шахматка","Привлечение","План ресурсов","Продажи",
 ];
 const Mark = ({ children }: any) => <span className="bsMark">{children}</span>;
 const Metric = ({ label, value, hint }: any) => (
@@ -98,16 +104,15 @@ export default function Space({ account, go, connect, act }: any) {
     [msg, M] = useState(""),
     [edit, E] = useState<any>(null),
     [limit, L] = useState(s.limit),
-    [budget, B] = useState(s.budget / 100),
+    [budget, B] = useState<number|string>(s.budget / 100),
     [mode, U] = useState(s.mode),
     [timeout, T] = useState(false),
     [axis, A] = useState("arrival"),
     [selected, W] = useState("2026-W52"),
     [chat, H] = useState<any[]>([]),
-    [prompt, F] = useState(""),
+    
     [count, C] = useState(12),
-    [sales, Y] = useState(12),
-    [discount, R] = useState(15),
+
     [volume, V] = useState(600),
     [lease, Z] = useState(35000),
     [reset, J] = useState(false);
@@ -332,7 +337,13 @@ export default function Space({ account, go, connect, act }: any) {
     </button>
   );
   function ask(q: string) {
-    if (!q.trim()) return;
+    if(!q.trim())return
+    if(/загруз|акци|свобод|ноч|уборк|продаж|скидк|кампан|смен/i.test(q)){
+      const a=estimate(g)
+      const resource=/уборк|смен/i.test(q)
+      H([[q,resource?'Для '+a.visits+' уборок нужно '+a.work+' мин. Дефицит '+a.gap+' мин.':'Январь · симуляция. Свободно '+a.free+' ночей, из них '+a.organic+' ожидаются без акции. Выбранный вариант даёт прогноз '+money(a.net)+' при '+a.nights+' дополнительных ночах. Заявки не отправлялись.',resource?13:12,resource?'План ресурсов':'Открыть расчёт'],...chat])
+      return
+    }
     const reply = /заяв|ответ|очеред|сегодня/i.test(q)
       ? [
           queue.length
@@ -408,18 +419,22 @@ export default function Space({ account, go, connect, act }: any) {
                   "Обзор",
                 ];
     H([[q, ...reply], ...chat]);
-    F("");
+    
   }
   const weeks = stats?.[axis] || [],
     wk = weeks.find((a: any) => a.week === selected) || weeks[0];
   const amount = (field: string) =>
     weeks.reduce((n: number, a: any) => n + a[field], 0);
   const trend = weeks.filter((a: any) => a.fromDate).slice(-12);
-  const uplift = Math.round(
-    Y * (15000 * (1 - discount / 100) - 4500) -
-      (6 * 15000 * discount) / 100 -
-      20000,
-  );
+  const g=s.growth||initialGrowth()
+  const saveGrowth=(growth:any)=>save({...s,growth})
+  const work=<Operations page={page} g={g} save={saveGrowth} nav={nav}/>
+  const figures=stats?<div className="bsGrid">
+    <Metric label="Сумма броней" value={money(amount('totalRub'))} hint="PMS · 27.12.26"/>
+    <Metric label="Оплачено по PMS" value={money(amount('paidRub'))} hint="По подтверждённым броням"/>
+    <Metric label="Средний чек" value={money(Math.round(amount('totalRub')/stats.arrival.reduce((a:number,r:any)=>a+r.bookings,0)))} hint="До сверки отмен"/>
+  </div>:<div className="bsBox">Сводка PMS доступна в закрытой сборке. В открытом демо используются только учебные операции.</div>
+
   const stayCard = booking ? (
     <div className="bsBox">
       <div className="bsBetween">
@@ -466,55 +481,8 @@ export default function Space({ account, go, connect, act }: any) {
   ) : (
     <div className="bsBox">{link("Связать поездку с Demo PMS", connect)}</div>
   );
-  const finance = (
-    <>
-      <div className="bsGrid">
-        <Metric
-          label="Оплачено в демо"
-          value={money(t.paid)}
-          hint="За вычетом возвратов"
-        />
-        <Metric
-          label="Исполнено и оплачено"
-          value={money(t.earned)}
-          hint="Услуги этой сессии и сохранённые"
-        />
-        <Metric
-          label="Доступно агенту"
-          value={money(t.available / 100)}
-          hint={
-            "Резерв " +
-            money(t.held / 100) +
-            " · расход " +
-            money(t.spent / 100)
-          }
-        />
-      </div>
-      <div className="bsBox">
-        <h2>Вклад услуг в доход отеля</h2>
-        <h3>{money(t.direct + t.hotel)}</h3>
-        <p>
-          Собственные услуги {money(t.direct)} · от партнёра {money(t.hotel)}.
-          До вычета затрат.
-        </p>
-        {s.jobs
-          .filter((j: any) => j.partner)
-          .map((j: any) => (
-            <div className="bsOrder" key={j.id}>
-              <b>
-                {j.id} · {labels[j.status]}
-              </b>
-              <small>
-                {j.attributed
-                  ? "Есть активация инвайта"
-                  : "Без активации инвайта"}{" "}
-                · гид {money(split(j).provider)} · отель {money(split(j).hotel)}{" "}
-                · 8ty {money(split(j).platform)}
-              </small>
-            </div>
-          ))}
-        {link("Партнёрские услуги", () => nav(5))}
-      </div>
+  const report = (<>
+
       {stats && (
         <div className="bsBox">
           <div className="bsBetween">
@@ -597,6 +565,55 @@ export default function Space({ account, go, connect, act }: any) {
           </small>
         </div>
       )}
+  </>)
+  const finance=(<>{figures}{report}{work}<small className="bsKicker">Отдельно · тестовые услуги</small>
+      <div className="bsGrid">
+        <Metric
+          label="Оплачено в демо"
+          value={money(t.paid)}
+          hint="За вычетом возвратов"
+        />
+        <Metric
+          label="Исполнено и оплачено"
+          value={money(t.earned)}
+          hint="Услуги этой сессии и сохранённые"
+        />
+        <Metric
+          label="Доступно агенту"
+          value={money(t.available / 100)}
+          hint={
+            "Резерв " +
+            money(t.held / 100) +
+            " · расход " +
+            money(t.spent / 100)
+          }
+        />
+      </div>
+      <div className="bsBox">
+        <h2>Вклад услуг в доход отеля</h2>
+        <h3>{money(t.direct + t.hotel)}</h3>
+        <p>
+          Собственные услуги {money(t.direct)} · от партнёра {money(t.hotel)}.
+          До вычета затрат.
+        </p>
+        {s.jobs
+          .filter((j: any) => j.partner)
+          .map((j: any) => (
+            <div className="bsOrder" key={j.id}>
+              <b>
+                {j.id} · {labels[j.status]}
+              </b>
+              <small>
+                {j.attributed
+                  ? "Есть активация инвайта"
+                  : "Без активации инвайта"}{" "}
+                · гид {money(split(j).provider)} · отель {money(split(j).hotel)}{" "}
+                · 8ty {money(split(j).platform)}
+              </small>
+            </div>
+          ))}
+        {link("Партнёрские услуги", () => nav(5))}
+      </div>
       <div className="bsBox">
         <h2>Расходы агента</h2>
         <p>
@@ -617,37 +634,7 @@ export default function Space({ account, go, connect, act }: any) {
         ))}
         {link("Настроить бюджет", () => nav(8))}
       </div>
-      <div className="bsBox">
-        <h2>Тариф для СберПремьер</h2>
-        <p>
-          Модель акции · 15 000 ₽ за ночь, затраты 4 500 ₽, шесть замещённых
-          ночей и 20 000 ₽ на кампанию.
-        </p>
-        <label>
-          Скидка · {discount}%
-          <input
-            type="range"
-            min="0"
-            max="30"
-            value={discount}
-            onChange={(e) => R(+e.target.value)}
-          />
-        </label>
-        <label>
-          Новые ночи · {Y}
-          <input
-            type="range"
-            min="0"
-            max="40"
-            value={Y}
-            onChange={(e) => Y(+e.target.value)}
-          />
-        </label>
-        <h3>{money(uplift)}</h3>
-        <small>Расчётное изменение маржи за кампанию. Промо не запущено.</small>
-      </div>
-    </>
-  );
+    </>)
   return (
     <div className="bs">
       {drawer && (
@@ -674,7 +661,7 @@ export default function Space({ account, go, connect, act }: any) {
           <ChevronRight size={15} />
         </button>
         <nav>
-          {pages.map(([label, Icon], i) => (
+          {[0,1,11,3,2,4,14,12,13,6,5,7,8,9,10].map(i=>{const [label,Icon]=pages[i];return (
             <button
               key={label}
               aria-current={page === i ? "page" : undefined}
@@ -684,7 +671,7 @@ export default function Space({ account, go, connect, act }: any) {
               {label}
               {i === 2 && !!queue.length && <Mark>{queue.length}</Mark>}
             </button>
-          ))}
+          )})}
         </nav>
         <button className="bsExit" onClick={() => go("Overview")}>
           Hotel Account <ArrowUpRight size={16} />
@@ -696,7 +683,8 @@ export default function Space({ account, go, connect, act }: any) {
             <Menu size={21} />
           </button>
           <span>Чепош Парк</span>
-          <Mark>Демо · без отправки</Mark>
+          {page!==1&&page!==10&&<button onClick={()=>nav(1)}><Sparkles size={16}/>Агент</button>}
+          <Mark>Демо</Mark>
           <button onClick={() => nav(page === 10 ? 0 : 10)}>
             {page === 10 ? "В отель" : "Вид гостя"} <ArrowUpRight size={16} />
           </button>
@@ -704,7 +692,7 @@ export default function Space({ account, go, connect, act }: any) {
         <article key={page}>
           <small className="bsKicker">
             {page === 0
-              ? dataLabel
+              ? "Сегодня  /  8ty Business"
               : page === 10
                 ? "8ty Personal · 11–14 октября · демо"
                 : pages[page][0] + "  /  8ty Business"}
@@ -712,49 +700,25 @@ export default function Space({ account, go, connect, act }: any) {
           <h1>{titles[page]}</h1>
           {page === 0 && (
             <>
-              <div className="bsHero">
-                <img src={hotel} alt="Чепош Парк на Алтае" />
-                <div>
-                  <span>Виртуальная поездка · 3 ночи</span>
-                  <h2>
-                    {queue.length
-                      ? "Гости ждут ответа"
-                      : open.length
-                        ? "Подготовка к заезду"
-                        : "От встречи до выезда"}
-                  </h2>
-                  <button onClick={() => nav(open.length ? 2 : 10)}>
-                    {open.length ? "К заявкам" : "Открыть план гостя"}
-                    <ArrowRight size={18} />
-                  </button>
+              <div className="opCover">
+                <img src={hotel} alt="Чепош Парк"/>
+                <div><small>{dataLabel}</small><h2>{queue.length?'Гости ждут ответа':'Сводка смены'}</h2>
+                  <div className="opNumbers">{[[stats?.today.inhouse??26,'В отеле'],[stats?.today.arriving??8,'Заезды'],[stats?.today.leaving??4,'Выезды']].map(([n,l])=><div key={l}><strong>{n}</strong>{l}</div>)}</div>
+                  <button onClick={()=>nav(queue.length?2:3)}>{queue.length?'Заявки · '+queue.length:'Открыть гостей'}<ArrowRight size={17}/></button>
                 </div>
               </div>
-              <div className="bsGrid">
-                <Metric
-                  label="В отеле"
-                  value={stats?.today.inhouse ?? 26}
-                  hint={dataLabel}
-                />
-                <Metric
-                  label="Заезды"
-                  value={stats?.today.arriving ?? 8}
-                  hint={(stats?.today.leaving ?? 4) + " выездов"}
-                />
-                <Metric
-                  label="Нужен ответ"
-                  value={queue.length}
-                  hint="Тестовые заявки"
-                />
-              </div>
+              <div className="opLead bsBox"><div><small>Агент отеля · симуляция января</small><h2>{g.status==='draft'?'Свободных ночей — '+estimate(g).free:phases[g.status]}</h2><p>{g.days.length===7?'11–17 января':g.days.join(', ')+' января'} · {g.connected?'Сравните тарифы и проверьте, справится ли смена.':'Сначала проверьте остатки.'}</p></div>
+              <button className="bsPrimary" onClick={()=>nav(g.status==='draft'?11:12)}>{g.status==='draft'?'Открыть шахматку':'К кампании'}<ArrowRight size={16}/></button></div>
+              {stats&&figures}
               <div className="bsDuo">
                 <div className="bsBox">
                   <h2>Работа отеля</h2>
                   {link("Шахматка и брони", () =>
-                    write ? go("Operations") : connect(),
+                    nav(11),
                   )}
                   {link("Витрина · " + items.length, () => nav(4))}
                   {link("Инвайты · на паузе", () => nav(3))}
-                  {link("Продажи и тарифы", () => nav(6))}
+                  {link("Продажи и тарифы", () => nav(14))}
                 </div>
                 <div className="bsBox bsTint">
                   <Sparkles size={25} />
@@ -771,56 +735,9 @@ export default function Space({ account, go, connect, act }: any) {
               </div>
             </>
           )}
-          {page === 1 && (
-            <>
-              <div className="bsBox bsTint">
-                <h2>Чем помочь отелю?</h2>
-                <p>
-                  Локальный помощник · ответы по правилам и данным этой
-                  демонстрации.
-                </p>
-                <form
-                  className="bsRow"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    ask(prompt);
-                  }}
-                >
-                  <input
-                    placeholder="Например, какой бюджет у агента?"
-                    value={prompt}
-                    onChange={(e) => F(e.target.value)}
-                  />
-                  <button className="bsPrimary" aria-label="Спросить">
-                    <Send size={18} />
-                  </button>
-                </form>
-                <div className="bsRow">
-                  {[
-                    "Кто ждёт ответа?",
-                    "Сколько стоит трансфер?",
-                    "Что с бюджетом?",
-                    "Как включить авто?",
-                  ].map((q) => (
-                    <button key={q} onClick={() => ask(q)}>
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              {chat.map(([q, r, n, name], i) => (
-                <div className="bsBox" key={i}>
-                  <small>{q}</small>
-                  <p>{r}</p>
-                  {link(name, () => nav(n))}
-                </div>
-              ))}
-              <div className="bsBox">
-                <h2>В работе</h2>
-                {jobs(queue)}
-              </div>
-            </>
-          )}
+          {[11,12,13,9,8].includes(page)&&work}
+          {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
+          {page===1&&<Desk {...{items,chat,ask,nav,queue,work,g,save,s,stats}}/>}
           {page === 2 && (
             <>
               <div className="bsBox">
@@ -878,6 +795,7 @@ export default function Space({ account, go, connect, act }: any) {
               </div>
               {stats && (
                 <>
+                  {data.shift&&<div className="bsBox"><small>Ближайшие семь дней · срез 28.12.26</small><h2>{data.shift.next7.bookings} броней</h2><p>В боте {data.shift.next7.inBot} · до проверки согласия и исключений {data.shift.next7.candidatesBeforeChecks}. Автоотправка на паузе.</p></div>}
                   <div className="bsBox">
                     <h2>Как гости используют 8ty</h2>
                     <p>Аналитика бота · 28.12.26 · всё время</p>
@@ -947,6 +865,7 @@ export default function Space({ account, go, connect, act }: any) {
 
           {page === 4 && (
             <>
+              <div className="opGallery">{[hotel,room,food].map((src,i)=><img src={src} key={i} alt={["Территория","Размещение","Ресторан"][i]}/>)}</div>
               <div className="bsBox">
                 {link("Цифровой двойник · сведения и источники", () =>
                   go("Hotel"),
@@ -996,25 +915,7 @@ export default function Space({ account, go, connect, act }: any) {
           )}
           {page === 5 && (
             <>
-              <div className="bsBox bsTint">
-                <Mark>Партнёр · симуляция</Mark>
-                <h2>Прогулка с гидом</h2>
-                <p>
-                  Два часа для двоих · 10 000 ₽. Отелю начисляется 500 ₽ за
-                  оплаченный и исполненный заказ, если гость пришёл по тестовому
-                  приглашению. При возврате начисление отменяется.
-                </p>
-                <div className="bsRow">
-                  <button className="bsPrimary" onClick={() => run("partner")}>
-                    {s.partner ? "Убрать из плана" : "Предложить в поездке"}
-                  </button>
-                  <button onClick={() => nav(s.invite === "opened" ? 10 : 3)}>
-                    {s.invite === "opened"
-                      ? "К плану гостя"
-                      : "Открыть инвайты"}
-                  </button>
-                </div>
-              </div>
+              <Plugins s={s} nav={nav} run={run} write={write} connect={connect} g={g} adjust={(patch:any)=>{if(g.status==='draft')saveGrowth({...g,...patch,version:g.version+1})}}/>
               <div className="bsBox">
                 <h2>Сервисы для задач гостя</h2>
                 <p>
@@ -1065,29 +966,10 @@ export default function Space({ account, go, connect, act }: any) {
           {page === 6 && finance}
           {page === 7 && (
             <>
-              <div className="bsDuo">
-                <div className="bsBox">
-                  <MonitorSmartphone />
-                  <h2>SberDevices</h2>
-                  <p>
-                    Экран в номере для заказа завтрака и вызова сотрудника.
-                    Сценарий гостевого интерфейса.
-                  </p>
-                  {link("Проверить как гость", () => nav(10))}
-                </div>
-                <div className="bsBox">
-                  <Store />
-                  <h2>KEENON и PUDU</h2>
-                  <p>
-                    Доставка по корпусу и уборка. Для домиков на территории
-                    сначала проверить покрытие, перепады высот и доступность
-                    маршрута.
-                  </p>
-                  <Mark>Подбор оборудования</Mark>
-                </div>
-              </div>
+              <Equipment/>
+              {link("Проверить экран от лица гостя",()=>nav(10))}
               <div className="bsBox">
-                <h2>Робот для доставки</h2>
+                <h2>Отдельный расчёт · доставка</h2>
                 <p>
                   Симуляция лизинга · 10 минут на доставку, час работы 550 ₽,
                   замещается 60%, сервис 12 000 ₽ в месяц.
