@@ -1,3 +1,4 @@
+import Guests21 from './Guests21'
 import {syncShift} from './autopilot.mjs'
 import {respond} from './mission.mjs'
 import {usePulse} from "./Pulse"
@@ -106,7 +107,7 @@ export default function Space({ account, go, connect, act }: any) {
   });
   const [finder,find]=useState(false),[filter,setFilter]=useState('Все'),[origin,remember]=useState(0)
   const [rights,rightsSet]=useState<any>(s.rights||{})
-  const [page, P] = useState(()=>document.querySelector('meta[name="8ty-operations"]')?11:document.querySelector('meta[name="8ty-cowork"]')?1:0),
+  const [page, P] = useState(()=>document.querySelector('meta[name="8ty-guests"]')?3:document.querySelector('meta[name="8ty-operations"]')?11:document.querySelector('meta[name="8ty-cowork"]')?1:0),
     [drawer, D] = useState(false),
     [query, Q] = useState(""),
     [group, G] = useState(""),
@@ -180,8 +181,10 @@ export default function Space({ account, go, connect, act }: any) {
     ),
     t = totals(s);
   const dataLabel = stats ? "Срез отеля · 28 дек 2026" : "Пример · демоданные";
+  const [guestFocus,focusGuest]=useState<any>(null)
   const [opTab,showOperations]=useState(0)
   function nav(n: number,view?:number) {
+    if(n!==3)focusGuest(null)
     if(n===11){
       const c=page===1?activeCase(s):null
       showOperations(view??c?.opsTab??0)
@@ -726,14 +729,16 @@ export default function Space({ account, go, connect, act }: any) {
           </button>
         </header>
         <article key={page}>
-          {page!==0&&page!==1&&page!==11&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
+          {page!==0&&page!==1&&page!==11&&page!==3&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
           {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
           {page===11&&<Control {...{s,save,nav,g,stats,shift:data.shift,reports:data.reports,items,photo:data.dayPhotos,tab:opTab,openTab:showOperations}}/>}
+          {page===12&&s.guests21?.draft?.length>0&&<div className="bsBox"><h2>Возврат гостей · {s.guests21.draft.length}</h2><p>Демо · сохранена аудитория с согласием. Рассылка на паузе.</p>{link("Открыть аудиторию",()=>{focusGuest("draft");nav(3)})}</div>}
           {[12,13].includes(page)&&work}
           {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
           {page===1&&<Desk {...{pulse,run,items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
           {page === 2 && (
             <>
+              {Object.values(s.guests21?.states||{}).some((t:any)=>t.status==="staff")&&<div className="bsBox"><h2>Поручения из профилей · демо</h2>{Object.entries(s.guests21.states).filter(([,t]:any)=>t.status==="staff").map(([id,t]:any)=><div key={id}>{link(t.title,()=>{focusGuest(s.guests21.events.find((e:any)=>e.id===+id)?.guest);nav(3)})}</div>)}</div>}
               <div className="bsBox">
                 <div className="bsBetween"><h2>Услуги поездки</h2><Mark>Ждут ответа · {queue.length}</Mark></div>
                 <div className="vChips">{['Все','Мой ответ','В работе','Закрытые'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div>
@@ -751,6 +756,8 @@ export default function Space({ account, go, connect, act }: any) {
           )}
           {page === 3 && (
             <>
+              <Guests21 {...{data,s,g,save,nav,plans,focus:guestFocus}}/>
+              <details className="bsBox"><summary>Учебная бронь, приглашение и отчёты предыдущего среза</summary>
               {stats&&<div className="bsGrid"><Metric label="В отеле" value={stats.today.inhouse} hint="Срез 28 декабря"/><Metric label="Заезды" value={stats.today.arriving} hint="По данным отеля"/><Metric label="Выезды" value={stats.today.leaving} hint="По данным отеля"/></div>}
               <div className="bsDuo vGuests">{stayCard}
               <div className="bsBox">
@@ -857,6 +864,7 @@ export default function Space({ account, go, connect, act }: any) {
                 {link("Брони и размещение", () => go("Operations"))}
                 {link("Подключения", () => go("Integrations"))}
               </div>
+            </details>
             </>
           )}
 
