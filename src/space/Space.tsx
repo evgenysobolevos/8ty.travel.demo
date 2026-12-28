@@ -739,6 +739,14 @@ export default function Space({ account, go, connect, act }: any) {
           {page === 2 && (
             <>
               {Object.values(s.guests21?.states||{}).some((t:any)=>t.status==="staff")&&<div className="bsBox"><h2>Поручения из профилей · демо</h2>{Object.entries(s.guests21.states).filter(([,t]:any)=>t.status==="staff").map(([id,t]:any)=><div key={id}>{link(t.title,()=>{focusGuest(s.guests21.events.find((e:any)=>e.id===+id)?.guest);nav(3)})}</div>)}</div>}
+              {s.guests21?.cases23?.some((r:any)=>r.status==='review') && (
+                <div className="bsBox">
+                  <h2>Проверить с поставщиком · демо</h2>
+                  {s.guests21.cases23.filter((r:any)=>r.status==='review').map((r:any)=>(
+                    <div key={r.number}>{link(`№ ${r.number} · ${r.chosen.name} · ${r.chosen.price.toLocaleString('ru-RU')} ₽`,()=>{focusGuest(r.gid);nav(3)})}</div>
+                  ))}
+                </div>
+              )}
               <div className="bsBox">
                 <div className="bsBetween"><h2>Услуги поездки</h2><Mark>Ждут ответа · {queue.length}</Mark></div>
                 <div className="vChips">{['Все','Мой ответ','В работе','Закрытые'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div>
