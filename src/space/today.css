@@ -139,3 +139,43 @@
  .bs.v4 .day .dayPlot button small{visibility:visible;line-height:1.35}
  .day .dayMonth{display:block}
 }
+.bs.v4 .dayBanner{min-height:180px;padding:26px 32px}
+.valCard{display:flex;flex-direction:column;container-type:inline-size}
+.bs.v4 .valLink{color:#3935c9;background:#f1f1ff}
+.valFact{margin:23px 0 15px}
+.valFact strong,.valBig b{display:block;font:500 clamp(23px,2vw,34px)/1.16 Onest;letter-spacing:-.043em;margin:7px 0}
+.bs.v4 .valFact p{font-size:15px;line-height:1.5;margin:8px 0;color:#555e70}
+.valIdeas{margin-top:auto}
+.bs.v4 .valIdeas>small{margin-bottom:9px}
+.bs.v4 .valIdeas button{display:flex;width:100%;padding:16px 0;border-radius:0;text-align:left;background:none;border-top:1px solid #e8ebf3;align-items:center;gap:12px;font-size:16px;justify-content:flex-start;white-space:normal}
+.bs.v4 .valIdeas button:last-child{padding-bottom:0}
+.valIdeas button i{border-radius:13px;width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;background:#e1f7ed;color:#008665}
+.valIdeas button+button i{background:#edf1ff;color:#456bc1}
+.valIdeas button b{font-weight:550;margin-left:auto;text-align:right;white-space:nowrap;color:#08765b;font-size:18px}
+.valIdeas button+button b{color:#284b9b}
+.valIdeas button>svg{color:#737b8f;flex-shrink:0}
+.bs.v4 .valIdeas button:hover{color:#312aec}
+.bs.v4 .valIdeas button small{font-weight:400;font-size:13px;margin-top:3px}
+.bs.v4 button.valDemo{background:#fff5da;padding:12px;color:#845315;margin-bottom:12px;font-size:14px}
+.valBig{padding:18px;border-radius:16px;background:#edfaf4;color:#11624c;margin:18px 0;font-size:14px}
+.valBig b{margin-bottom:0}
+.valRange{display:block;margin:20px 0}
+.valRange span,.moneyRows>div{display:flex;gap:8px;justify-content:space-between;font-size:15px}
+.valRange input{width:100%;margin:12px 0 0;accent-color:#3934ea}
+.moneyRows>div{border-top:1px solid #e6e9ef;padding:12px 0}
+.moneyRows b{white-space:nowrap;font-weight:550}
+.valFile{display:block;font-size:15px;font-weight:500}
+.valFile input{margin-top:12px;width:100%;font-size:14px}
+.valFile input::file-selector-button{background:#332bed;border-radius:24px;padding:12px;color:white;border:0;margin-right:8px;cursor:pointer}
+.valSecond .dayRecord{grid-template-columns:1fr;gap:16px}
+.valSecond .dayRecord button{justify-self:start}
+.valSecond .dayScore{min-height:400px}
+@container(max-width:390px){.valIdeas i{display:none!important}.bs.v4 .valIdeas button{font-size:15px;gap:6px}.valIdeas button b{font-size:16px}}
+@media(max-width:760px){.bs.v4 .dayBanner{padding:20px}.valFact{margin-top:14px}.day .dayLead .dayFocus p{font-size:15px}}
+.bs.v4 button.valText,.bs.v4 button.valScroll{font-size:14px;color:#4339dc;background:none;padding:0;gap:4px;line-height:1.55;border-radius:4px}
+.bs.v4 button.valScroll{display:none}
+.valFact strong{overflow-wrap:anywhere}
+.valCard{scroll-margin:75px}
+@media(max-width:760px){.bs.v4 button.valScroll{display:flex;align-self:start;margin:0 0 15px}}
+.valIdeas button b{flex-shrink:0}
+@container(max-width:295px){.bs.v4 .valIdeas button small{font-size:11px}.bs.v4 .valIdeas button{font-size:14px}.valIdeas button>svg{display:none}}

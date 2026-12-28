@@ -697,7 +697,7 @@ export default function Space({ account, go, connect, act }: any) {
         </header>
         <article key={page}>
           {page!==0&&<div className="vTop"><h1>{page===1?'Работа с агентом':titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
-          {page===0&&<Today {...{stats,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
+          {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
           {[11,12,13].includes(page)&&work}
           {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
           {page===1&&<Desk {...{items,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}

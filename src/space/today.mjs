@@ -30,8 +30,8 @@ export function brief({queue, shift, g, draft, prepared, reception, unconfirmed 
     label:'Проверить доступ',due:'До запуска · демо',page:8
   })
   if(shift&&shift.arrivalsInBot!=null&&shift.arrivals>shift.arrivalsInBot&&!prepared) rows.push({
-    key:'welcome',title:'Подготовьте встречу гостей',hint:'В 8ty · '+shift.arrivalsInBot+' из '+shift.arrivals,
-    detail:'Сегодня в 8ty подключено '+shift.arrivalsInBot+' из '+shift.arrivals+' броней. Рассылка на паузе. Предложите гостям 8ty при заселении.',
+    key:'welcome',title:'Предложите 8ty на стойке',hint:'В 8ty · '+shift.arrivalsInBot+' из '+shift.arrivals,
+    detail:'В 8ty — '+shift.arrivalsInBot+' из '+shift.arrivals+' заездов на сегодня. Рассылка на паузе. При заселении покажите гостям план поездки и услуги отеля.',
     label:'Подготовить приветствие',due:'До заезда',page:null
   })
   if(draft?.length)rows.push({
@@ -47,7 +47,7 @@ export function brief({queue, shift, g, draft, prepared, reception, unconfirmed 
     const a=estimate(g)
     const dates=(g.days.length===7?'11–17':g.days.join(', '))+' января'
     const plan={
-      draft:['Свободные ночи',a.free+' из '+a.fund+' доступны','Открыть шахматку',11],
+      draft:[a.gap?'Проверьте смену до акции':'Проверьте скидку', (a.net>0?'+':'')+a.net.toLocaleString('ru-RU')+' ₽ маржи','Проверить расчёт',11],
       review:['Кампания ждёт согласования','Проверьте лимиты','Согласовать условия',12],
       approved:['Кампания согласована','Показ ещё не начался','Проверить запуск',12],
       live:['Проверьте показ','Канал подтвердил запуск','К кампании',12]

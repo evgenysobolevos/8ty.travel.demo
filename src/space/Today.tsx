@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {ArrowRight,ArrowUpRight,CalendarDays,ChevronRight,Check,Clock3,Copy,Info,Inbox,Menu,MessagesSquare,Sparkles,Users,X,LogIn,LogOut,CalendarRange,ShieldCheck,BookOpen,History,LayoutGrid} from 'lucide-react'
 import {snapshotTotals,brief,greeting,inviteCheck,sample} from './today.mjs'
+import {estimate} from './growth.mjs'
+import Value from './Value'
 import './today.css'
 
 const n=(x:number)=>x.toLocaleString('ru-RU')
@@ -34,7 +36,7 @@ function Score({stats,open,nav}:any){
  </section>
 }
 
-export default function Today({stats,shift,hotel,g,nav,queue,items,write,s,save,open,toggleMenu,discuss}:any){
+export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write,s,save,open,toggleMenu,discuss}:any){
  const [panel,set]=useState(''),[text,edit]=useState(s.frontDesk?.text||greeting)
  const [copied,mark]=useState(''),[tested,test]=useState(false)
  const reception=s.homeFocus==='shift'
@@ -42,12 +44,17 @@ export default function Today({stats,shift,hotel,g,nav,queue,items,write,s,save,
  const prepared=s.frontDesk?.date===shift?.observed&&!!s.frontDesk
  const tasks=brief({queue,shift,g,draft:s.menuDraft,prepared,reception,unconfirmed:pending})
  const lead=tasks[0]
+ const model=estimate(g)
  const totals=stats&&snapshotTotals(stats.arrival)
  const broken=items.filter((x:any)=>x.mediaCheck==='failed').length
  const entries=[...g.events.map((e:any)=>({...e,target:12})),...s.log.map((e:any)=>({...e,target:e.ref==='Стойка'?0:9}))].sort((a,b)=>+new Date(b.time)-+new Date(a.time))
  const title:any={welcome:'Приветствие для стойки',week:'Заезды на семь дней',sources:'Откуда данные',growth:'Свободные ночи',shift:'Сводка смены',agent:'Обращения к агенту',actions:'План смены'}
- const action=(task:any)=>task.page===null?set(task.key):nav(task.page)
+ const action=(task:any)=>task.page===null?set(task.key):task.key==='growth'&&g.status==='draft'?set('growth'):nav(task.page)
  const close=()=>{set('');mark('');test(false);edit(s.frontDesk?.text||greeting)}
+ const prepare=(meal:any)=>{
+  edit('Добро пожаловать в Чепош Парк! Давайте проверим, входит ли завтрак в ваш тариф. Если нет, могу предложить «'+meal.name+'» за '+rub(meal.price)+'. Показать меню и план поездки в 8ty?')
+  set('welcome')
+ }
  const saveGreeting=()=>{
   const value=text.trim()
   if(!value)return
@@ -68,6 +75,8 @@ export default function Today({stats,shift,hotel,g,nav,queue,items,write,s,save,
    [ShieldCheck,'Полномочия',write?'Есть право записи':'Проверить PMS',8]
  ]
  const counts=stats?.allTime
+ const faq=reports?.topics?.find((r:any)=>r[0]==='FAQ')?.[2]
+
  const result=s.jobs.filter((j:any)=>j.status==='done'&&j.level===3).length
  return <div className="day">
    <div className="dayBanner">
@@ -88,12 +97,13 @@ export default function Today({stats,shift,hotel,g,nav,queue,items,write,s,save,
      <p>{lead.detail}</p>
      <button className="bsPrimary" onClick={()=>action(lead)}>{lead.label}<ArrowRight size={17}/></button>
     </div>
+    {!reception&&stats&&<button className="valScroll" onClick={()=>document.getElementById('agent-value')?.scrollIntoView({block:'start'})}>Вклад агента и расчёты ↓</button>}
     <div className="dayNext">{tasks.slice(1).map((task:any)=>{
       const Icon=icons[task.key]||Inbox
       return <button key={task.key} onClick={()=>action(task)}><i><Icon size={20}/></i><span><b>{task.title}</b><small>{task.hint} · {task.due}</small></span><ChevronRight size={17}/></button>
     })}</div></>:<div className="dayFocus"><h2>Нет срочных задач</h2><p>Проверьте план смены или откройте заявки гостей.</p><button onClick={()=>nav(3)}>Открыть гостей</button></div>}
    </section>
-   {!reception&&stats?<Score stats={stats} open={set} nav={nav}/>:<section className="dayCard">
+   {!reception&&stats?<Value {...{stats,shift,items,s,nav,Drawer,faq,prepare}}/>:<section className="dayCard">
     <h2>{reception?'Работа на стойке':'Работа отеля'}</h2>
     <p>{reception?'Передайте следующей смене актуальный текст и проверьте заявки.':'Подключите PMS, чтобы проверить работу с бронями.'}</p>
     {shift&&<button className="daySub" onClick={()=>set('welcome')}>{prepared?'Открыть приветствие':'Подготовить текст для стойки'} <ArrowRight size={16}/></button>}
@@ -102,6 +112,8 @@ export default function Today({stats,shift,hotel,g,nav,queue,items,write,s,save,
    </section>}
    </div>
    {prepared&&<div className="dayPrepared"><Check size={18}/><span>Приветствие готово · сохранено на этом устройстве</span><button onClick={()=>set('welcome')}>Открыть</button></div>}
+   <div className={!reception&&stats?'dayMain valSecond':''}>
+   {!reception&&stats&&<Score stats={stats} open={set} nav={nav}/>}
    <section className="dayCard dayDone">
     <div className="dayFlex"><h2>Работа агента</h2><button onClick={()=>nav(9)}>Журнал <ChevronRight size={16}/></button></div>
     {counts&&<div className="dayRecord"><div><strong>{counts.bot} из {counts.requests}</strong><p>обращений с меткой «бот» за всё время</p></div><div><div className="dayProgress"><i style={{width:100*counts.bot/counts.requests+'%'}}/></div><small>С меткой «сотрудник» · {counts.staff}</small></div><button onClick={()=>set('agent')}>Разобрать <ArrowUpRight size={15}/></button></div>}
@@ -110,6 +122,7 @@ export default function Today({stats,shift,hotel,g,nav,queue,items,write,s,save,
     {!entries.length&&<p>Пока нет выполненных действий. Первая запись появится после работы с поручением.</p>}
     </div>
    </section>
+   </div>
    {!reception&&totals&&<section className="dayCard"><div className="dayFlex"><h2>Итоги по PMS</h2><button onClick={()=>set('sources')}>27 дек. · 18:25 <Info size={16}/></button></div>
     <div className="dayFigures">{[['Сумма броней',totals.total,14],['Оплачено',totals.paid,6],['Средний чек',Math.round(totals.total/totals.count),14]].map(([l,v,to]:any)=><button key={l} onClick={()=>nav(to)}><small>{l}</small><b>{rub(v)}</b></button>)}</div>
     <small>Весь срез · {n(totals.count)} подтверждённых броней · до сверки отмен</small></section>}
@@ -117,6 +130,13 @@ export default function Today({stats,shift,hotel,g,nav,queue,items,write,s,save,
    <div className="dayBottom"><button onClick={()=>nav(11)}>Открыть шахматку</button><button onClick={()=>nav(14)}>Продажи и тарифы</button><button onClick={()=>nav(1)}>Рабочий стол агента</button><button onClick={()=>set('sources')}>Источники</button></div>
    <div className="dayMobile">{[[LayoutGrid,'Сегодня',0],[Sparkles,'Агент',1],[CalendarRange,'Операции',11],[Menu,'Ещё',-1]].map(([Icon,l,to]:any)=><button key={l} onClick={()=>to<0?toggleMenu():to?nav(to):window.scrollTo(0,0)}><Icon size={20}/>{l}</button>)}</div>
    {panel&&<Drawer title={title[panel]} close={close}>
+    {panel==='growth'&&<>
+     <p>Учебная шахматка · январь. Свободно {model.free} из {model.fund} ночей. Из них {model.organic} ожидаются без акции.</p>
+     <div className="valBig">Изменение маржи · модель<b>{rub(model.net)}</b></div>
+     <div className="moneyRows"><div>Дополнительные ночи<b>{model.nights} × {rub(model.price)}</b></div><div>Обслуживание<b>−{rub(4500*model.nights)}</b></div><div>Скидка на базовый спрос<b>−{rub(model.organic*g.rate*150)}</b></div><div>Кампания<b>−{rub(model.spend)}</b></div></div>
+     <p>{!g.rate?'Скидка отключена.':model.net<=0?'При этих условиях акцию запускать не стоит.':'Для положительной маржи нужно продать дополнительных ночей — минимум '+model.threshold+'.'} {model.gap>0?'До запуска нужно найти ещё '+model.gap+' мин на уборку.':'Проверьте доступность и лимит перед запуском.'}</p>
+     <button className="bsPrimary" onClick={()=>nav(11)}>К расчёту загрузки</button>
+    </>}
     {panel==='welcome'&&<>
      <p>Для устного приветствия на стойке. Рассылка отключена. Текст останется на этом устройстве.</p>
      <textarea aria-label="Текст приветствия" maxLength={700} value={text} onChange={e=>{edit(e.target.value);mark('')}}/>
