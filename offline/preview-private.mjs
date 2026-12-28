@@ -22,6 +22,7 @@ const snapshot={privateData:true,items:read('cms-ui'),shift,stats:{...read('chep
 }},reports:read('reports-ui'),catalog:read('catalog')}
 const image=(f,type)=>'data:image/'+type+';base64,'+fs.readFileSync(f).toString('base64')
 snapshot.spa=image(path.join(input,'photos/spa.jpg'),'jpeg')
+if(process.argv.includes('--operations'))snapshot.dayPhotos=Object.fromEntries(['barnhouse','breakfast'].map(k=>[k,fs.existsSync(path.join(input,'photos',k+'.jpg'))?image(path.join(input,'photos',k+'.jpg'),'jpeg'):snapshot.spa]))
 if(media)snapshot.devices=['keenon','pudu','sber'].map(f=>image(path.join(media,f+'.png'),'png'))
 // Keep private assets out of the web client source and build output, even during concurrent builds.
 const dir=fs.mkdtempSync(path.join(fs.realpathSync(path.dirname(path.resolve(target))),'.8ty-preview-'))

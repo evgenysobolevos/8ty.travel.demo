@@ -1,3 +1,4 @@
+import {Daily16} from './Day16'
 import {Watch} from './Watch'
 import {Insights,InventoryFacts,ValueBook,Rota} from './Insights'
 import {Brief} from './Brief'
@@ -18,7 +19,7 @@ import './operations14.css'
 import './watch15.css'
 
 const tabs=['Обзор','Шахматка','Гости в 8ty','Ресурсы']
-export function Control({s,save,nav,g,stats,shift,reports,items,tab,openTab}:any){
+export function Control({s,save,nav,g,stats,shift,reports,items,photo,tab,openTab}:any){
  const o=s.operations||{},rows=shift?.cohorts||demoRows(),real=!!shift?.cohorts
  const p=period(rows,o.from||start,o.to||plus(start,6)),reach=o.reach||initialReach()
  const m=simulate(p.candidates,reach),forecast=estimate(g)
@@ -75,9 +76,11 @@ export function Control({s,save,nav,g,stats,shift,reports,items,tab,openTab}:any
   openTab(index);window.scrollTo(0,0)
  }
  const audience='Кандидатов до проверки — '+p.candidates+'. '+(p.missing?'Есть пропуски в данных. ':'')+'Канал «'+['Бронь','До заезда','Заезд','Стойка','QR','ТВ','В отеле','После выезда'][reach.channel]+'». Модель даёт '+m.activated+' активаций и '+rub(m.hotel)+' эффекта для отеля. Проверьте согласия и исключите уже подключённых. Отправки нет.'
+ const modern=!!shift?.categories&&!!photo
  return <div className="ops13">
- <div className="opHeading"><h1>Операции</h1><span>{real?'Чепош Парк · срез 28.12.2026':'Учебный профиль'} · без отправки</span></div>
+ <div className="opHeading"><h1>Операции</h1> {modern?<div className="pills16 switch16">{['Рабочий день','Отчёты и модели'].map((l,i)=><button key={i} aria-pressed={!!o.classic===!!i} onClick={()=>persist({classic:!!i})}>{l}</button>)}</div>:<span>Демо · без отправки</span>}</div>
  <div className="nav13">{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>select(i)}>{t}</button>)}</div>
+ {modern&&!o.classic?<Daily16 {...{ctx,tab,photo}}/>:<>
  {tab===0&&real&&<><Watch ctx={ctx} proof={proof}/><ValueBook ctx={ctx} proof={proof}/><button className="more15" aria-expanded={!!o.analysis} onClick={()=>persist({analysis:!o.analysis})}>{o.analysis?'Скрыть подробности':'Аналитика, сценарии и поручения'} <ChevronRight size={17}/></button></>}
  {tab!==1&&(tab!==0||o.analysis||!real)&&<><div className="period13"><b><CalendarRange size={19}/>{p.scope}</b><div>{[1,7,30,90].map(n=><button key={n} aria-pressed={!custom&&p.days.length===n&&p.from===start} onClick={()=>{edit(false);change(start,plus(start,n-1))}}>{n===1?'Сегодня':n+' дней'}</button>)}<button aria-pressed={custom} onClick={()=>edit(!custom)}>Свой период</button></div></div>
  {custom&&<div className="range13"><label>С<input type="date" min={start} max={last} value={p.from} onChange={e=>change(e.target.value,e.target.value>p.to?e.target.value:p.to)}/></label><label>По<input type="date" min={p.from} max={last} value={p.to} onChange={e=>change(p.from,e.target.value)}/></label></div>}
@@ -115,5 +118,6 @@ export function Control({s,save,nav,g,stats,shift,reports,items,tab,openTab}:any
  {tab===1&&<><InventoryFacts ctx={ctx}/><Board ctx={ctx}/></>}
  {tab===2&&<><Activation ctx={ctx} audience={audience}/><Insights ctx={ctx}/></>}
  {tab===3&&<><Rota ctx={ctx}/><Resources ctx={ctx}/><Operations page={13} g={g} save={write} nav={nav}/></>}
+ </>}
  </div>
 }
