@@ -1,3 +1,7 @@
+import {Attach} from './Studio'
+import {append} from './cowork.mjs'
+import {TeamHub,Advisor} from './TeamHub'
+import {Expand,Shrink} from 'lucide-react'
 import {Priorities,Scan,Chart,Economics} from './Pulse'
 import {stage,steps,late} from './shift.mjs'
 import {estimate,blocks,phases} from "./growth.mjs"
@@ -17,13 +21,23 @@ import {weekly} from './morning.mjs'
 export function Desk(props:any){
  const {items,chat,ask,nav,queue,work,g,save,s,stats,place,origin,jobs}=props
  const current=activeCase(s)
+ const latest=useRef(s);latest.current=s
+ const thread=current?.id
+ const insert=(query:string,text:string)=>{
+  const state=latest.current
+  const changed=activeCase(state)?.id!==thread
+  const next=append({...state,currentCase:thread??null},[query,'Анализ модели · без исполнения\n'+text,9,'Журнал действий'],current?.kind||'general',crypto.randomUUID(),Date.now())
+  save(changed?{...next,currentCase:state.currentCase}:next)
+  write(v=>v===query?'':v)
+ }
  const all=threads(s)
  const tasks=all.filter((x:any)=>x.task&&!x.task.closed).sort((a:any,b:any)=>Number(b.task.due==='Сейчас')-Number(a.task.due==='Сейчас'))
  const count=tasks.length+queue.length
+ const [wide,expand]=useState(false)
  const [history,show]=useState(false)
  const [mobile,display]=useState(false)
  const editor=useRef<HTMLTextAreaElement>(null)
- const choose=(id:any)=>{save({...s,currentCase:id});set('Спросить');show(false);display(!!id&&!!all.find((c:any)=>c.id===id)?.task&&!all.find((c:any)=>c.id===id)?.task.closed);write('')}
+ const choose=(id:any)=>{expand(false);save({...s,currentCase:id});set('Спросить');show(false);display(!!id&&!!all.find((c:any)=>c.id===id)?.task&&!all.find((c:any)=>c.id===id)?.task.closed);write('')}
 
  const [panel,panelSet]=useState('')
  const select=(v:string)=>{
@@ -34,7 +48,8 @@ export function Desk(props:any){
  useEffect(()=>{if(panel)dialog.current?.showModal()},[panel])
  const report=weekly(stats,props.shift)
  const action=(n:number,name:string)=>{
-  if(name==='Сверить с чеками'&&props.reports?.quotes?.length)panelSet('sales')
+  if(name==='Открыть план'&&current?.kind==='plan'){display(true);expand(true)}
+  else if(name==='Сверить с чеками'&&props.reports?.quotes?.length)panelSet('sales')
   else if(name==='Открыть сверку'&&report)panelSet('payments')
   else if(name==='Открыть прайс')set('Сверить меню')
   else nav(n)
@@ -83,10 +98,10 @@ export function Desk(props:any){
   [Receipt,'Сколько оплачено по PMS?','Брони и оплаты за период'],
   [CalendarDays,'Как увеличить загрузку?','Сравнение скидок и проверка ресурсов · модель']
  ]
- return <div className="vDesk cw">
+ return <div className={"vDesk cw studio11"+(wide&&current&&mode==="Спросить"?" wide11":"")}>
  {panel&&<dialog className="dayDetail" ref={dialog} onCancel={()=>panelSet('')} aria-label="Сверка"><section>
-  <div className="dayFlex"><h2>{panel==='scan'?'Фоновые проверки':panel==='cash'?'Вклад агента':panel==='sales'?'Продажи из диалогов':'Сверка оплат'}</h2><button aria-label="Закрыть" onClick={()=>panelSet('')}><X size={17}/></button></div>
-  {panel==='scan'?<Scan ctx={props}/>:panel==='cash'?<Economics ctx={props}/>:panel==='sales'?<Evidence quotes={props.reports.quotes} records={s.quoteRecords||{}} stats={stats} save={(id:string,row:any,label:string)=>{
+  <div className="dayFlex"><h2>{panel==='attach'?'Материалы для работы':panel==='scan'?'Фоновые проверки':panel==='cash'?'Вклад агента':panel==='sales'?'Продажи из диалогов':'Сверка оплат'}</h2><button aria-label="Закрыть" onClick={()=>panelSet('')}><X size={17}/></button></div>
+  {panel==='attach'?<Attach onPick={(kind:string)=>{panelSet(kind==='cash'?'cash':'');if(kind==='menu')select('menu')}} ctx={{...props,current}}/>:panel==='scan'?<Scan ctx={props} close={()=>panelSet('')}/>:panel==='cash'?<>{!!props.reports?.quotes?.length&&<button className="bsPrimary" onClick={()=>panelSet('sales')}>Сверить цены с чеками · {props.reports.quotes.length}</button>}<Economics ctx={props}/></>:panel==='sales'?<Evidence quotes={props.reports.quotes} records={s.quoteRecords||{}} stats={stats} save={(id:string,row:any,label:string)=>{
     const rec={...s.quoteRecords}
     if(row)rec[id]=row
     else delete rec[id]
@@ -96,14 +111,14 @@ export function Desk(props:any){
     finish={(risk:number)=>{audit({review:{key:report.key,risk},inReview:null},'Сверка · просрочено '+rub(risk));panelSet('')}}/>}
  </section></dialog>}
  <div className="cwBar">
- <div className="cwTabs">{['Спросить','Сверить меню','Поручения'].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{set(m);display(false);show(false)}}>{m}{m==='Сверить меню'&&draft?.length?' · '+draft.length:m==='Поручения'&&count?' · '+count:''}</button>)}</div>
- <div className="cwActions"><button aria-expanded={history} onClick={()=>show(!history)}><History/>История</button><button onClick={()=>choose(null)}><Plus/>Новый диалог</button></div>
+ <div className="cwTabs">{['Спросить','Поручения'].map(m=><button key={m} aria-pressed={mode===m&&(m!=='Спросить'||!current)} onClick={()=>{if(m==='Спросить')choose(null);else{set(m);display(false);show(false)}}}>{m==='Спросить'?'Брифинг':'В работе'}{m==='Сверить меню'&&draft?.length?' · '+draft.length:m==='Поручения'&&count?' · '+count:''}</button>)}</div>
+ <div className="cwActions"><button aria-expanded={history} onClick={()=>show(!history)}><History/>История</button><button onClick={()=>{choose(null);requestAnimationFrame(()=>editor.current?.focus())}}><Plus/>Новый диалог</button></div>
  </div>
  {history&&<div className="cwHistory"><div className="cwLine"><b>Мои диалоги</b><button aria-label="Закрыть историю" onClick={()=>show(false)}><X/></button></div>
  {!all.length&&<p>Здесь появятся ваши вопросы и рабочие документы.</p>}
  {all.map((c:any)=><button key={c.id} onClick={()=>choose(c.id)}><span>{c.title}<small>{c.done?'Завершено':'В работе'} · сообщений от агента {c.turns.length}</small></span><ChevronRight size={16}/></button>)}</div>}
- {mode==='Спросить'&&<div className="cwMobile"><button aria-pressed={!mobile} onClick={()=>display(false)}>Диалог</button><button aria-pressed={mobile} onClick={()=>display(true)}>{current?'Результат':'Сегодня'}</button></div>}
- <div className={'deskGrid '+(mobile?'cwShow':'')+(mode==='Спросить'?' cwTalk':'')}><div className="deskMain">
+ {mode==='Спросить'&&!!current&&<div className="cwMobile"><button aria-pressed={!mobile} onClick={()=>display(false)}>Диалог</button><button aria-pressed={mobile} onClick={()=>display(true)}>{current?'Результат':'Сегодня'}</button></div>}
+ <div className={'deskGrid '+(mobile?'cwShow':'')+(mode==='Спросить'?(current?' cwTalk':' atHome11'):'')}><div className="deskMain">
    {mode==='Спросить'&&<div className={'cwChat '+(chat.length?'hasTurns':'')}>
    {!chat.length?<Priorities ctx={props} select={select} choose={choose}/>:
     <div className="cwLine cwHead"><span><i className="cwOrb"/>{current.title}</span><small>{current.done?'Завершено':'Демо'}</small></div>}
@@ -112,16 +127,18 @@ export function Desk(props:any){
     </div>}
     {chat.length>0&&<button className="cwResult" onClick={()=>display(true)}>Открыть результат <ArrowRight size={15}/></button>}
     <form className="vWrite" onSubmit={e=>{e.preventDefault();submit()}}>
-     <textarea ref={editor} rows={2} maxLength={2000} placeholder="Спросите об отеле или поручите задачу…" value={input} aria-label="Вопрос агенту" onChange={e=>write(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
-     <div className="cwLine"><button type="button" onClick={()=>set('Сверить меню')}><Paperclip size={17}/> Прайс</button>
+     <textarea ref={editor} rows={2} maxLength={2000} placeholder="Что поручить агенту?" value={input} aria-label="Вопрос агенту" onChange={e=>write(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
+     <div className="cwLine"><button type="button" onClick={()=>panelSet('attach')}><Paperclip size={17}/> Материалы</button>
      <button type="button" className="cwOrigin" onClick={()=>nav(origin)}>{place}<ArrowUpRight size={14}/></button><button className="bsPrimary" disabled={!input.trim()} aria-label="Задать вопрос"><ArrowUp size={19}/></button></div>
     </form>
+    <Advisor ctx={{...props,current}} question={input} insert={insert}/>
     {!chat.length&&<div className="cwPrompts cueTen">{prompts.map(([Icon,q,h]:any)=><button key={q} onClick={()=>{ask(q);display(false)}}><i><Icon/></i><span><span>{q}</span><small>{h}</small></span><ArrowUpRight/></button>)}
-    <details><summary>Ещё вопросы</summary>{Array.from(new Set([context,'Хватит ли смены?','Кто ждёт ответа?','Сколько стоит трансфер?','Что с бюджетом?','Как включить авто?'])).filter(q=>!prompts.some(p=>p[1]===q)).map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</details></div>}
+    <details><summary>Ещё вопросы</summary>{Array.from(new Set([context,'Как увеличить прибыль в январе на миллион?','Хватит ли смены?','Кто ждёт ответа?','Сколько стоит трансфер?','Что с бюджетом?','Как включить авто?'])).filter(q=>!prompts.some(p=>p[1]===q)).map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</details></div>}
    </div>}
    {mode==='Поручения'&&<>
+    <TeamHub tasks={tasks}/>
     {tasks.length>0&&<div className="bsBox cwPending"><h2>Поручения команды · {tasks.length}</h2><small>На устройстве · без отправки</small>{tasks.map((c:any)=><button key={c.id} onClick={()=>choose(c.id)}><span>{c.task.title}<small>{c.task.owner} · {steps[stage(c.task)]} · {late(c.task,props.pulse.now)?'Просрочено':c.task.deadline?new Date(c.task.deadline).toLocaleString('ru-RU'):c.task.due}</small></span><ChevronRight size={16}/></button>)}</div>}
-    {work}<div className="bsBox"><h2>Обращения · {queue.length}</h2>{jobs(queue)}<button onClick={()=>nav(2)}>Разобрать заявки →</button></div></>}
+    <button onClick={()=>select('menu')}>Сверить меню</button>{work}<div className="bsBox"><h2>Обращения · {queue.length}</h2>{jobs(queue)}<button onClick={()=>nav(2)}>Разобрать заявки →</button></div></>}
    {mode==='Сверить меню'&&<div className="bsBox"><FileSpreadsheet/><h2>Обновление прайса</h2><p>Загрузите CSV или TSV до 256 КБ. Код или точное название, затем цена в рублях через точку с запятой. Обработка на устройстве.</p>
    <div className="bsRow"><label className="deskLoad">Выбрать файл<input type="file" accept=".csv,.tsv,.txt" onChange={async e=>{
      const file=e.target.files?.[0];e.target.value=''
@@ -135,6 +152,7 @@ export function Desk(props:any){
    <button onClick={()=>nav(4)}>Открыть каталог →</button></div>}
   </div>
   <div className="deskRail">
+   {current&&mode==='Спросить'&&<button className="wideButton" onClick={()=>expand(!wide)}>{wide?<Shrink size={16}/>:<Expand size={16}/>}{wide?'Вернуть ширину':'Расширить документ'}</button>}
    {mode==='Спросить'?<Workfile key={(current?.id||'start')+current?.kind} ctx={{...props,current}} select={select}/>:mode==='Сверить меню'?<div className="bsBox"><small>Источник · каталог отеля</small><h2>Меню · {menu.length} с ценой</h2>
    <p>Загрузите прайс с кодами, например</p>{menu.slice(0,3).map((a:any)=><div className="bsOrder" key={a.ref}><b>{a.name}</b><code>{a.ref};{a.price}</code></div>)}
    <p>Только изменённые строки попадут на согласование.</p></div>:
@@ -146,7 +164,7 @@ export function Desk(props:any){
     {section==='Расчёт'&&<><small>Прогноз изменения маржи</small><h3>{rub(a.net)}</h3><div className="opRows">{[0,15,20].map(v=><div key={v}>{v?'Скидка '+v+'%':'Без акции'}<b>{rub(estimate(g,v).net)}</b></div>)}</div><p>Одинаковый спрос для сравнения. Расход на показ включён.</p><button onClick={()=>nav(12)}>Изменить условия</button></>}
     {section==='Источники'&&<><p>Учебная неделя из шести номеров. Учёт PMS ведётся отдельно.</p><button onClick={()=>nav(11)}>Шахматка · {scope}</button><button onClick={()=>nav(4)}>Каталог · {items.length}</button><button onClick={()=>nav(14)}>{stats?'Срез PMS · 27.12':'Продажи'}</button></>}
    </div>}
-   <div className="bsBox vMini"><button onClick={()=>set('Поручения')}><Inbox size={17}/>В очереди · {count}</button><button onClick={()=>nav(9)}>Журнал →</button></div>
+   {mode!=='Спросить'&&<div className="bsBox vMini"><button onClick={()=>set('Поручения')}><Inbox size={17}/>В очереди · {count}</button><button onClick={()=>nav(9)}>Журнал →</button></div>}
   </div>
  </div></div>
 }

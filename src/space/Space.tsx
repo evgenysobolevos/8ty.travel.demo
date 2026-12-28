@@ -1,3 +1,4 @@
+import {respond} from './mission.mjs'
 import {usePulse} from "./Pulse"
 import {append,activeCase,resolve} from "./cowork.mjs"
 import Today from "./Today"
@@ -368,6 +369,8 @@ export default function Space({ account, go, connect, act }: any) {
   function ask(q: string) {
     if(!q.trim())return
     q=q.trim().slice(0,2000)
+    const mission=respond(s,g,q,crypto.randomUUID(),Date.now())
+    if(mission){save(mission);return}
     const result=resolve(q,{stats,shift:data.shift,reports:data.reports,s,g,queue},current?.kind)
     if(result){answer([[q,...result.slice(0,3),result[4]]],String(result[3]));return}
     if(stats&&/оборот|оплачен|сколько брон|финанс|выруч/i.test(q)){
@@ -709,7 +712,7 @@ export default function Space({ account, go, connect, act }: any) {
           {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
           {[11,12,13].includes(page)&&work}
           {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
-          {page===1&&<Desk {...{pulse,items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
+          {page===1&&<Desk {...{pulse,run,items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
           {page === 2 && (
             <>
               <div className="bsBox">

@@ -1,3 +1,5 @@
+import {briefPlan} from './mission.mjs'
+import {Plan} from './Studio'
 import {greeting} from './today.mjs'
 import {Team,Summary} from "./Pulse"
 import React,{useState} from 'react'
@@ -27,15 +29,15 @@ export function Workfile({ctx,select}:any){
  const title:any={welcome:'Приветствие для стойки',payments:'Сверка заездов',sales:'Продажи из диалогов',growth:'Расчёт кампании',handover:'Передача смены',requests:'Очередь заявок',rules:'Полномочия',guests:'Приглашения',finance:'Финансовая сводка',catalog:'Услуги отеля'}
  const source:any={welcome:'Заезды · без рассылки',payments:'PMS · 27 декабря, 18:25 МСК',sales:'Аналитика бота · согласованные цены',growth:'Январь · симуляция',guests:'Отчёт по заездам',requests:'Очередь демо',catalog:'Каталог · '+items.length+' позиций',rules:'Настройки демо',handover:'Срез смены и локальные задачи'}
  const stamp=source[kind]||(kind==='finance'&&last[1].includes('PMS')?'PMS · 27 декабря':'Локальный сценарий')
- const heading=title[kind]||'Рабочая запись'
+ const heading=kind==='plan'?'План роста':title[kind]||'Рабочая запись'
  const welcome=kind==='welcome'
  const draft=welcome||kind==='handover'
- const base=welcome?s.frontDesk?.text||greeting:kind==='handover'?handover(ctx):last[1]
+ const base=kind==='plan'?briefPlan(g,c.plan):welcome?s.frontDesk?.text||greeting:kind==='handover'?handover(ctx):last[1]
  const text=c.notes?.[kind]??(draft?base:'')
  const doc=[heading,stamp,...(c.task?.history||[]).map((e:any)=>e.label+' · '+e.note),c.task?[c.task.owner,c.task.due,c.task.closed?'Закрыто':'В работе'].join(' · '):'',!draft?base:'',...rows.map(([k,v]:any)=>k+' — '+v),text].filter(Boolean).join('\n')
  const patch=(fields:any)=>save(updateCase(s,{...c,...fields}))
  return <div className="cwPaper">
-  <small>{stamp}</small><h2>{heading}</h2>
+  {kind==="plan"?<Plan ctx={ctx}/>:<><small>{stamp}</small><h2>{heading}</h2>
   {c.task&&<Team key={c.id} ctx={ctx}/>}
   {rows.map(([k,v]:any,i:number)=><div className="cwPair" key={i}>{k}<b>{v}</b></div>)}
   {kind==='sales'&&<p>По ручной сверке · {p.closed} из {q.length}. {p.closed?rub(p.net/100)+' после возвратов.':'Поступление денег не подтверждено.'}</p>}
@@ -45,6 +47,9 @@ export function Workfile({ctx,select}:any){
    <small>Для сравнения спрос фиксирован. {rate===g.rate?'Текущая скидка в модели.':rate>g.cap?'Выше лимита. Условия не изменены.':'Вариант для сравнения.'}</small>
    {rate!==g.rate&&<button disabled={g.status!=='draft'||rate>g.cap} onClick={()=>save({...s,growth:{...g,rate,version:g.version+1}})}>Применить к черновику</button>}
   </>}
+  </>}
+  {kind==="plan"&&c.task&&<Team key={c.id} ctx={ctx}/>}
+  {c.file&&<details className="proof11" open><summary>{c.file.name}</summary>{c.file.src?<img style={{width:'100%'}} src={c.file.src} alt={c.file.name}/>:<p style={{whiteSpace:'pre-wrap'}}>{c.file.text}</p>}<button onClick={()=>patch({file:null})}>Убрать вложение</button></details>}
   <label><PenLine size={15}/>{draft?'Текст для команды':'Мои заметки'}</label>
   <textarea maxLength={welcome?700:undefined} aria-label="Рабочий документ" rows={draft?10:3} placeholder="Добавьте решение или следующий шаг" value={text} onChange={e=>{mark(false);patch({notes:{...c.notes,[kind]:e.target.value}})}}/>
   {welcome&&<button disabled={!text.trim()||(s.frontDesk?.date===shift.observed&&s.frontDesk.text===text.trim())} onClick={()=>{

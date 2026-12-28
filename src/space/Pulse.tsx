@@ -1,3 +1,4 @@
+import {Welcome,Attribution,Daily,Routine} from './Studio'
 import React,{useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,Check,ChevronRight,Clock3,Receipt,CalendarDays,Users,ClipboardCheck,ShieldCheck,RefreshCw,X,History} from 'lucide-react'
 import {priority,rub,stage,late,steps,transition,policy} from './shift.mjs'
@@ -35,31 +36,38 @@ export function usePulse(ctx:any,key:string){
 
 export function Priorities({ctx,select,choose}:any){
  const {pulse,ask,nav}=ctx
- const {decisions}=priority(ctx,pulse.now)
+ const {decisions,hidden}=priority(ctx,pulse.now)
+ const [defer,delay]=useState(false)
+ const snooze=(d:any,reason:string)=>{
+  const snooze={...ctx.s.snooze}
+  if(reason)snooze[d.key]={reason,until:Date.now()+86400000}
+  else delete snooze[d.key]
+  ctx.save({...ctx.s,snooze,log:[{time:new Date().toISOString(),ref:'Решение',text:d.title+' · '+(reason||'Вернул в брифинг')},...ctx.s.log]})
+ }
  const [more,expand]=useState(false)
  const icons:any={guest:Users,sales:Receipt,payments:CalendarDays,welcome:Users,case:ClipboardCheck}
  return <div className="prior">
- <div className="cwLine"><span className="briefName"><i className="cwOrb"/>8ty · Чепош Парк</span><button onClick={()=>select('scan')}><History size={15}/>Проверки</button></div>
- <h1>{decisions.length?'Что требует решения':'Срочных решений нет'}</h1>
- <p>{ctx.shift?'28 декабря · срез отеля':'Учебная смена'} · без внешней отправки</p>
- {(more?decisions:decisions.slice(0,3)).map((d:any)=>{
+ <Welcome ctx={ctx} select={select}/>
+  {(more?decisions:decisions.slice(0,3)).map((d:any)=>{
   const Icon=icons[d.id]||Clock3
   return <button key={d.id+d.question} className="decision" onClick={()=>d.id==='case'?choose(d.question):d.id==='menu'?select('menu'):d.id==='channel'?nav(12):ask(d.question)}>
    <i><Icon size={20}/></i><span>{d.title}<small>{d.reason}</small></span><b>{d.amount}</b><ChevronRight size={16}/>
   </button>
  })}
  {decisions.length>3&&<button className="moreDec" onClick={()=>expand(!more)}>{more?'Свернуть':'Ещё · '+(decisions.length-3)}</button>}
+ {(hidden.length>0||decisions.some((d:any)=>d.key))&&<button className="defer11" onClick={()=>delay(!defer)}>{defer?'Готово':hidden.length?'Отложено · '+hidden.length:'Отложить'}</button>}
+ {defer&&<div className="routine11"><p>Скрыть на сутки или до изменения данных. Срочные заявки и задачи команды останутся.</p>{decisions.filter((d:any)=>d.key).map((d:any)=><div key={d.key}><b>{d.title}</b><button onClick={()=>snooze(d,'Уже проверяю')}>Уже проверяю</button><button onClick={()=>snooze(d,'Неактуально')}>Неактуально</button></div>)}{hidden.map((d:any)=><button key={d.key} onClick={()=>snooze(d,'')}>Вернуть · {d.title}</button>)}</div>}
  </div>
 }
 
-export function Scan({ctx}:any){
+export function Scan({ctx,close}:any){
  const {pulse:{runs,interval,warning,run},save,s}=ctx
  return <><p>Проверяю очередь, сроки поручений, суммы PMS и цены из диалогов. Использую локальный срез. Новые данные из отеля не загружаются.</p>
  <div className="cwRates">{[0,15,60,360].map(x=><button key={x} aria-pressed={interval===x} onClick={()=>save({...s,scanInterval:x})}>{x===0?'Пауза':x===15?'15 мин':x===60?'1 час':'6 часов'}</button>)}</div>
  <p>Пока открыт Business Space, проверка выполняется по таймеру браузера. Пропущенная проверка запускается при возвращении. {interval&&runs.length?'Следующая — '+stamp(runs[0].time+interval*60000)+'.':''}</p>
  <button className="bsPrimary" onClick={run}><RefreshCw size={16}/>Проверить сейчас</button>
  {warning&&<p role="alert">История доступна только в текущем сеансе.</p>}
- <h3>История проверок</h3>
+ <Routine ctx={ctx} close={close}/><h3>История проверок</h3>
  {runs.map((x:any,i:number)=><div className="scanRow" key={i}><b>{stamp(x.time)} · решений {x.actions}</b><p>Заявки · {x.waiting}　Просрочено · {x.overdue}<br/>Цены к сверке · {x.open} из {x.checked}{x.gap!=null&&<><br/>Разница PMS · {rub(x.gap)}</>}</p></div>)}</>
 }
 export function Economics({ctx}:any){
@@ -70,35 +78,20 @@ export function Economics({ctx}:any){
  return <><p>Включайте только оказанные услуги, связанные с задачей 8ty. Для партнёра укажите только комиссию отелю. Экономия учитывается по фактическому сокращению расходов.</p>
  {m&&<><small>{m.from} — {m.to} · из файла</small>{[['Продажи после возвратов',m.sales],['Комиссии',m.fees],['Экономия',m.saved],['Затраты',-m.cost],['Итого по файлу',m.net]].map(([l,v]:any)=><div className="cwPair" key={l}>{l}<b>{cash(v)}</b></div>)}
  <p>Закрыто · {m.count}. Исключено из дохода · {m.excluded}. Для оценки прироста нужен период сравнения.</p>
- <button onClick={()=>save({...s,localMoney:null})}>Убрать итог</button></>}
+ <Attribution ctx={ctx}/><button onClick={()=>save({...s,localMoney:null,attribution:null})}>Убрать итог</button></>}
  <label className="mEntry">Отчёт операций · CSV<input type="file" accept=".csv" onChange={async e=>{
  const file=e.target.files?.[0];e.target.value=''
  if(!file)return
  try{if(file.size>1000000)throw Error('Файл больше 1 МБ')
- const result=reconcile(await file.text());save({...s,localMoney:result});error('')
+ const raw=await file.text();const result=reconcile(raw);save({...s,attribution:null,localMoney:{...result,rows:raw.trim().split(/\r?\n/).slice(1)}});error('')
  }catch(e:any){error(e.message)}
  }}/></label>
  {err&&<p role="alert">{err}</p>}
  <a download="8ty.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+header+'\r\n')}>Скачать шаблон</a>
- <p>Сохраняются только итоги на этом устройстве. Новый файл заменяет предыдущий. С ручными сверками суммы не складываются.</p>
+ <p>Сохраняются строки и итоги на этом устройстве. Новый файл заменяет предыдущий. С ручными сверками суммы не складываются.</p>
  <details><summary>Как заполнить</summary><p>UTF-8, разделитель «;». Дата ГГГГ-ММ-ДД. ID операции уникален. Без ID задачи операция исключается. Виды — продажа, комиссия, экономия, расход. Статусы — закрыто, ожидание, отмена. Все суммы в копейках, включая нули. Расход укажите один раз в затратах. Затраты учитываются при любом статусе. Возврат отражается в исходной закрытой строке.</p></details></>
 }
-export function Summary({ctx,select}:any){
- const {s,shift,nav,pulse}=ctx
- const {p,tasks,lateCount}=priority(ctx,pulse.now)
- const m=s.localMoney
- return <div className="cwOverview tenSummary">
- <div className="cwLine"><b>Сегодня</b><button onClick={()=>nav(0)}>Сводка <ArrowUpRight/></button></div>
- {shift&&<div className="cwCounts">{[['В отеле',shift.inhouse],['Заезды',shift.arrivals],['Выезды',shift.departures]].map(([l,v])=><span key={l}>{l}<b>{v}</b></span>)}</div>}
- <h3>Вклад агента</h3>
- <button className="moneyTen" onClick={()=>select('cash')}>
- <span>{m?'По файлу операций':p.closed?'Ручная сверка · после возвратов':'Согласованные цены из диалогов'}<b>{m?rub(m.net/100):p.closed?rub(p.net/100):p.agreed?rub(p.agreed/100):'Нет отчёта'}</b>
- <small>{m?'Экономия '+rub(m.saved/100)+' · затраты '+rub(m.cost/100):p.closed?'Сверено оплат · '+p.closed:'Поступление денег не подтверждено'}</small></span><ArrowUpRight/>
- </button>
- <button onClick={()=>select('queue')}><span>Поручения · {tasks.length}<small>На проверке · {tasks.filter((x:any)=>stage(x.task)===2).length}　Просрочено · {lateCount}</small></span><ChevronRight/></button>
- <button onClick={()=>select('scan')}><span>{pulse.interval?'Автопроверка включена':'Проверки приостановлены'}<small>{pulse.runs.length?'Последняя · '+stamp(pulse.runs[0].time):'Нет проверок'} · локально</small>{pulse.runs.length>0&&<small>Проверено цен · {pulse.runs[0].checked}　Просрочено · {pulse.runs[0].overdue}</small>}</span><ChevronRight/></button>
- </div>
-}
+export function Summary({ctx,select}:any){return <Daily ctx={ctx} select={select}/>}
 export function Chart({ctx}:any){
  const {current:c,g,reports}=ctx
  const {r,p}=priority(ctx,Date.now())
@@ -125,7 +118,7 @@ export function Team({ctx}:any){
  const [minutes,limit]=useState(120)
  const [note,write]=useState('')
  const [edit,form]=useState(false)
- const terms=policy(c.kind,ctx,c.turns[0][4])
+ const terms=policy(c.kind==='plan'?'growth':c.kind,ctx,c.kind==='plan'?c.plan.rate:c.turns[0][4])
  const commit=(task:any)=>{
   const event=task.history.at(-1)
   save(updateCase({...s,log:[{time:new Date(event.time).toISOString(),ref:'Команда',text:task.owner+' · '+task.title+' · '+event.label},...s.log]},{...c,task}))

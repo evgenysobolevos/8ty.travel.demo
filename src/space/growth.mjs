@@ -19,14 +19,15 @@ export function estimate(g,rate=g.rate){
   const nights=rate?Math.min(g.demand,capacity):0
   const price=15000-150*rate
   const spend=rate?20000:0
-  const net=nights*(price-4500)-organic*150*rate-spend
+  const resources=rate?Math.round(g.extra*(g.labour||0)/60)+(g.robot?g.lease||0:0):0
+  const net=nights*(price-4500)-organic*150*rate-spend-resources
   const visits=Math.ceil(nights/2)
   const work=visits*40-(g.robot?Math.floor(visits/6)*45:0)
   const portions=nights*2
-  return {...inventory,organic,capacity,nights,price,spend,net,work,portions,visits,
+  return {...inventory,resources,organic,capacity,nights,price,spend,net,work,portions,visits,
     packs:Math.ceil(Math.max(0,portions+4-9-3)/6),gap:Math.max(0,work-g.staff-g.extra),
     forecast:inventory.sold+organic+nights,
-    threshold:rate?Math.floor((spend+organic*150*rate)/(price-4500))+1:0}
+    threshold:rate?Math.floor((spend+resources+organic*150*rate)/(price-4500))+1:0}
 }
 export const phases={draft:'Расчёт',review:'На согласовании',approved:'Согласовано',unknown:'Проверяем канал',live:'Идёт показ',closed:'Остановлено'}
 export function blocks(g){

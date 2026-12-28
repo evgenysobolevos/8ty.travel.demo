@@ -1,0 +1,94 @@
+.bs.v4 .studio11 .cwChat:not(.hasTurns){background:radial-gradient(ellipse at 92% -12%,#dfe4ff,transparent 43%),white;padding:clamp(20px,2.4vw,36px)}
+.bs.v4 .studio11 .cwLine .briefName{font-weight:550;letter-spacing:-.03em}
+.bs.v4 .studio11 .hello11 h1{font-size:clamp(30px,2.8vw,46px);margin:24px 0 9px;color:#151722}
+.bs.v4 .studio11 .hello11 p{font-size:17px;line-height:1.55;color:#45495e;margin-bottom:12px}
+.bs.v4 .studio11 .hello11 h3,.bs.v4 .studio11 .plan11 h3{margin:26px 0 2px;font:550 19px/1.35 Onest;letter-spacing:-.025em}
+.bs.v4 .studio11 .hello11 button.insight11{display:flex;width:100%;text-align:left;background:#f5f7fb;padding:12px;border-radius:16px;gap:10px;color:#40495e;font:450 14px/1.5 Onest;white-space:normal;justify-content:start}
+.insight11>span{display:grid;place-items:center;border-radius:40px;background:#d6f5eb;color:#027857;flex:0 0 25px;height:25px}
+.insight11>svg{margin-left:auto;flex-shrink:0}
+.bs.v4 .studio11 .decision{padding:14px 0}
+.bs.v4 .studio11 .decision small,.bs.v4 .studio11 .daily11 small,.insight11 small,.routine11 small{display:block;color:#656c7f;font-size:14px;line-height:1.45;margin-top:4px;font-weight:400}
+.bs.v4 .studio11 .prior{margin-bottom:13px}
+.bs.v4 .studio11 .vWrite textarea{min-height:48px}
+.bs.v4 .studio11 .vWrite{border-radius:23px}
+.bs.v4 .studio11 .vWrite button{font-size:14px}
+.bs.v4 .studio11 .daily11{padding:clamp(20px,2vw,32px);background:white;border:1px solid #e8ebf3;border-radius:26px;min-width:0}
+.daily11 .cwLine>b{font:550 23px Onest;letter-spacing:-.04em}
+.bs.v4 .studio11 .daily11 button,.bs.v4 .routine11 button{background:none;padding:0;display:flex;align-items:center;text-align:left;white-space:normal;gap:10px}
+.bs.v4 .studio11 .daily11 .moneyTen{display:flex;width:100%;background:#f1f3ff;padding:19px;color:#3021cc;justify-content:start;line-height:1.4;margin:20px 0 10px}
+.bs.v4 .studio11 .moneyTen b{font:550 clamp(30px,2.6vw,42px)/1.2 Onest;letter-spacing:-.05em}
+.bs.v4 .studio11 .daily11 .link11{color:#3824c9;font-size:14px;padding:4px 1px}
+.bs.v4 .studio11 .daily11 .row11,.bs.v4 .routine11 button{width:100%;justify-content:space-between;font:500 16px/1.35 Onest;padding:15px 0}
+.row11 span{overflow:hidden}
+.bs.v4 .studio11 .row11 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daily11 svg{flex-shrink:0;width:18px}
+.bs.v4 .studio11 .daily11 .row11 svg{color:#85899e}
+.sep11,.bs.v4 .studio11 .row11+.row11,.routine11 button+button{border-top:1px solid #ebedf3}
+.sep11{margin-top:19px}
+.bs.v4 .studio11 .daily11 .planCard11{background:#24254d;color:white;border-radius:18px;padding:18px 15px;margin:12px 0 20px;width:100%;justify-content:space-between;font-size:16px}
+.bs.v4 .studio11 .daily11 .planCard11 small{color:#d8dbfc}
+.bs.v4 .studio11 .planCard11:hover{background:#38318d}
+.bs.v4 .studio11 .daily11 .row11:hover{color:#3021cc}
+.bs.v4 .studio11 .wideButton{margin:0 0 10px auto;font:500 14px Onest;display:flex;gap:7px;align-items:center;background:transparent;color:#4a4b64}
+.bs.v4 .studio11 .plan11 strong{font:550 34px Onest;display:block;color:#3021cc;letter-spacing:-.045em}
+.plan11 small,.bs.v4 .studio11 .plan11 p{display:block;font:400 14px/1.5 Onest;color:#63697e}
+.plan11 progress{width:100%;accent-color:#4437ea;height:13px;margin:10px 0}
+.plan11 .cwLine{font-size:14px}
+.bs.v4 .studio11 .plan11 label,.bs.v4 .attr11 label{font:500 15px/1.45 Onest;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+.plan11 input,.attr11 input,.hub11 input,.hub11 select{font:500 16px Onest;accent-color:#3631da;min-width:0;max-width:100%}
+.plan11 input[type=number],.attr11 input,.hub11 input,.hub11 select{border:1px solid #dfe3ef;padding:9px 10px;border-radius:12px;width:100%}
+.plan11 input[type=range]{width:100%}
+.bs.v4 .studio11 .plan11 .scenario11{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:10px;width:100%;padding:10px;text-align:left;background:transparent;font:500 15px Onest}
+.scenario11 i,.scenario11 em{display:block;border-radius:8px;height:8px;background:#e8e9f4}
+.scenario11 em{background:#a5acf6}
+.bs.v4 .studio11 .plan11 button[aria-pressed=true]{background:#f0f1ff;color:#3525cf}
+.scenario11[aria-pressed=true] em{background:#4436ee}
+.bs.v4 .studio11 .plan11 details,.attr11 details,.hub11{margin:16px 0}
+.plan11 summary,.attr11 summary,.hub11 summary{cursor:pointer;font:500 16px Onest;color:#343394}
+.bs.v4 .studio11 .plan11 button:not(.scenario11),.bs.v4 .studio11 .hub11 button{padding:10px 12px;border-radius:14px;background:#f0f2fc;color:#3324c4;white-space:normal;font-size:14px;margin:4px 4px 4px 0}
+.bs.v4 .studio11 .plan11 button.bsPrimary{background:#3424de;color:white;width:100%}
+.bs.v4 .studio11 .plan11 button:disabled{opacity:.55}
+.decision11{padding:16px;background:#f6f7fb;border-radius:18px;margin:18px 0}
+.bs.v4 .studio11 .deskRail,.bs.v4 .studio11 .deskMain{min-width:0;overflow-wrap:anywhere}
+@media(min-width:1121px){
+.bs.v4 .studio11.wide11 .deskGrid{grid-template-columns:minmax(320px,1fr) minmax(0,1.65fr)}
+.bs.v4 .studio11 .cwTalk:has(.hasTurns) .deskMain{position:sticky;top:15px}
+.bs.v4 .studio11 .cwTalk:has(.hasTurns) .cwChat{min-height:min(74vh,820px)}
+.bs.v4 .studio11 .cwTalk:has(.hasTurns) .vMessages{max-height:51vh}
+}
+@media(max-width:1120px){.bs.v4 .studio11 .wideButton{display:none}}
+@media(max-width:680px){
+.bs.v4 .studio11 .hello11 p{font-size:16px}
+.bs.v4 .studio11 .hello11 h1{font-size:28px;letter-spacing:-.05em}
+.bs.v4 .studio11 .decision{display:grid;grid-template-columns:1fr auto;gap:4px 6px}
+.bs.v4 .studio11 .decision>i,.bs.v4 .studio11 .decision>svg{display:none}
+.bs.v4 .studio11 .decision b{grid-column:1;margin:0;color:#3630c4}
+.bs.v4 .studio11 .decision>svg{display:block;grid-column:2;grid-row:1/3}
+.bs.v4 .studio11 .cwChat:not(.hasTurns){padding:16px}
+.bs.v4 .studio11 .briefName{font-size:14px;gap:6px}
+.bs.v4 .studio11 .prior .cwLine button{padding:6px;font-size:13px}
+.bs.v4 .studio11 .cwActions button{padding:7px 5px}
+.bs.v4 .studio11 .cwActions svg{display:none}
+.bs.v4 .studio11 .cwTabs button{flex:1}
+.bs.v4 .studio11 .cwOrigin{display:none}
+}
+.bs.v4 .studio11 .compact11{display:none}
+.bs.v4 .studio11 .defer11{background:none;color:#626880;font-size:14px;padding:8px;float:right}
+.bs.v4 .studio11 .prior:after{display:block;content:'';clear:both}
+.bs.v4 .studio11 .daily11 .row11{border-radius:0;color:#242638}
+.routine11 input,.proof11{max-width:100%;margin:12px 0}
+.bs.v4 .studio11 .routine11 button{font-size:14px;display:inline-flex;width:auto;margin-right:8px;color:#4337c8}
+.bs.v4 .studio11 .routine11 b{display:block}
+@media(max-width:1120px){
+.bs.v4 .studio11 .compact11{display:flex;font-size:15px;flex-wrap:wrap;width:100%;padding:11px 0;background:none;color:#3121cc;justify-content:space-between}
+.bs.v4 .studio11 .compact11 small{font-size:13px;color:#626880;margin:0}
+.bs.v4 .studio11 .hello11 h3{margin:12px 0 0}
+}
+@media(max-width:670px){
+.bs.v4 .studio11 .cwTabs,.bs.v4 .studio11 .cwActions{width:auto;flex-wrap:wrap}
+.bs.v4 .studio11 .cwTabs button{flex:auto}
+.bs.v4 .studio11 .cwBar{gap:4px}
+.bs.v4 .studio11 .cwActions button{font-size:12px;padding:7px 4px}
+.bs.v4 .studio11 .cwTabs button{font-size:12px;padding:7px 5px}
+.bs.v4 .studio11 .hello11 h1{margin-top:16px}
+}

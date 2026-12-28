@@ -12,6 +12,7 @@ const runtime=path.join(root,'offline/runtime.mjs').replaceAll('\\','/');
 const plugin={name:'portable-html',setup(b){
  b.onLoad({filter:/\.(tsx|mjs)$/},args=>{
   if(args.path.includes('node_modules'))return;
+  if(args.path.endsWith('TeamHub.tsx'))return {contents:'export function Advisor(){return null} export function TeamHub(){return <div className="bsBox">Локальная смена · для совместной работы нужен сервер команды.</div>}',loader:'tsx'};
   let contents=fs.readFileSync(args.path,'utf8');
   if(args.path.endsWith('Space.tsx'))contents="import {offlineStorage} from '"+runtime+"';\n"+contents.replaceAll('localStorage','offlineStorage');
   if(args.path.endsWith('App.tsx')){

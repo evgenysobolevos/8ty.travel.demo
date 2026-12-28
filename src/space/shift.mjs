@@ -27,7 +27,15 @@ export function priority({s,stats,shift,reports,g,queue},now){
  if(s.menuDraft?.length)add('menu','Проверить новый прайс','Публикация ждёт решения',String(s.menuDraft.length),'')
  if(shift?.arrivals>shift?.arrivalsInBot&&s.frontDesk?.date!==shift.observed)add('welcome','Подготовить встречу гостей','Заезды в 8ty · рассылка на паузе',shift.arrivalsInBot+' из '+shift.arrivals,'Подготовь приветствие для стойки')
  if(g.status==='draft'&&g.connected&&a.gap)add('growth','Проверить ресурс уборки','Январская акция · модель',a.gap+' мин','Хватит ли смены?')
- return {decisions,tasks,p,r,lateCount:tasks.filter(c=>late(c.task,now)).length}
+ const hidden=[]
+ const visible=decisions.filter(d=>{
+  if(['guest','case','channel'].includes(d.id))return true
+  const version=d.id==='payments'?r?.key:d.id==='welcome'?shift?.observed:d.id==='growth'?g.version:d.id==='menu'?JSON.stringify(s.menuDraft):p.open
+  d.key=[d.id,d.amount,version].join('/')
+  if(s.snooze?.[d.key]?.until>now){hidden.push(d);return false}
+  return true
+ })
+ return {decisions:visible,hidden,tasks,p,r,lateCount:tasks.filter(c=>late(c.task,now)).length}
 }
 export function policy(kind,ctx,rate){
  const {s,g}=ctx
