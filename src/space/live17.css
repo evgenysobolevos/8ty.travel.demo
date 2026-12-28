@@ -1,0 +1,23 @@
+.bs.v4 .ops13 .live17 .job17{display:grid;grid-template-columns:38px minmax(0,1fr) auto 18px;gap:14px;align-items:center;text-align:left;width:100%;padding:17px 4px;color:#151629;border-bottom:1px solid #eef0f6;border-radius:0}
+.live17 .job17 b,.live17 .job17 strong,.live17 .choices17 strong{font:550 16px Onest;letter-spacing:-.02em}
+.live17 .job17 small,.live17 .choices17 small{display:block;color:#6b7489;margin-top:3px}
+.live17 .mark17{display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:#efefff;color:#493cea}
+.live17 .mark17.done{background:#e5f7ef;color:#078462}
+.bs.v4 .ops13 .live17 .back17{justify-self:start;padding:0}
+.live17 .choices17{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0}
+.bs.v4 .ops13 .live17 .choices17 button{background:#f6f7fa;padding:18px;display:grid;gap:6px;color:#151629;text-align:left;border:1px solid transparent}
+.bs.v4 .ops13 .live17 .choices17 button[aria-pressed=true]{border-color:#443ee8;color:#3231bb;background:#f2f1ff}
+.bs.v4 .ops13 .live17 .sum17{font-size:clamp(34px,4vw,52px);margin:16px 0;color:#2828bc}
+.live17 .bars17{display:grid;grid-template-columns:repeat(7,1fr);margin:12px 0;gap:6px}
+.bs.v4 .ops13 .live17 .bars17 button{display:grid;gap:8px;min-width:0;padding:4px}
+.live17 .bars17 i{display:flex;flex-direction:column;justify-content:end;background:#f1f3fa;height:110px;border-radius:10px;overflow:hidden}
+.live17 .bars17 em{background:#5ad2a8}.live17 .bars17 span{background:#635af0}
+.live17 .bars17 small{font-size:13px}
+.bs.v4 .ops13 .live17 .controls16{margin:16px 0}
+.live17 .line16 b{text-align:right}
+.live17 .prices16{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.live17 .sub16 button[aria-pressed=true]{background:#e6e5ff}
+@media(max-width:760px){.bs.v4 .ops13 .live17 .job17{grid-template-columns:minmax(0,1fr) auto;gap:6px}.live17 .job17 .mark17,.live17 .job17>svg{display:none}.live17 .choices17{grid-template-columns:1fr}.live17 .bars17{gap:2px}.live17 .bars17 small{font-size:11px}.bs.v4 .ops13 .live17 .job17 strong{font-size:14px}.bs.v4 .ops13 .switch16 button{font-size:12px;padding:7px}.bs.v4 .ops13 .opHeading{flex-wrap:wrap;gap:12px}.live17 .line16 b{text-align:left}}
+
+.bs.v4 .ops13 .live17 .prices16:has(>button:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:850px){.bs.v4 .ops13 .live17 .prices16:has(>button:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}

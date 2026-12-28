@@ -4,7 +4,7 @@ import {names16,stages16,phase16} from './hotel16.mjs'
 import {ArrowRight,ChevronRight} from 'lucide-react'
 const signed=(n:number)=>(n>0?'+':'')+rub(n)
 function Lines({rows}:any){return <>{rows.map(([k,n]:any)=><div className="line16" key={k}><span>{k}</span><b>{n}</b></div>)}</>}
-export function Board16({a,x,v,send,choose,owner,talk}:any){
+export function Board16({a,x,v,send,choose,owner,talk,live}:any){
  const [group,select]=useState(-1),[focus,show]=useState<any>(),[layer,switchTo]=useState(0)
  const rows=group<0?a.t.rooms:a.t.rooms.filter((r:any)=>r.k===group)
  const tab=['Загрузка','Тариф','Потенциал','8ty','Услуги','Уборка','Риски']
@@ -35,7 +35,7 @@ export function Board16({a,x,v,send,choose,owner,talk}:any){
  <section><div className="line16"><h2>Ещё одна ночь в отеле</h2><small>{phase16[offer.status]}</small></div>
  <p>Нашёл {a.t.open.length} свободных ночей рядом с выездом. Предлагаю {a.rates.best.rate?'скидку '+a.rates.best.rate+'%':'оставить базовый тариф'}. Учитываю переменные расходы и скидку для гостей, которые продлили бы проживание сами.</p>
  <div className="prices16">{a.rates.grid.map((z:any)=><button key={z.rate} disabled={x.stage>0||x.blocked||!owner} aria-pressed={z.rate===a.offer.rate} onClick={()=>send('rate','offer',z.rate)}><small>{z.rate?'−'+z.rate+'%':'Без скидки'}</small><b>{signed(z.net)}</b><span>{z.nights} ночей</span><em>{z.rate===a.rates.best.rate?'Выбор агента':z.rate>15?'Выше лимита':''}</em></button>)}</div>
- <div className="note16">Прогноз {signed(a.offer.net)} · диапазон {signed(a.offer.low)} … {signed(a.offer.high)}. {x.stage>=2?'Получено в модели '+signed(v.lift)+'.':'Изменение скидки снимает прежний резерв.'}</div>
+ <div className="note16">Прогноз {signed(a.offer.net)} · диапазон {signed(a.offer.low)} … {signed(a.offer.high)}. {(!live||offer.status==='done')&&x.stage>=2?'Получено в модели '+signed(v.lift)+'.':'Изменение скидки снимает прежний резерв.'}</div>
  <button onClick={()=>choose('offer')}>К решению →</button><button onClick={()=>talk(offer)}>Обсудить в Cowork ↗</button>
  <details><summary>Как проверен прогноз</summary><p>Учебная история · четыре группы по 100 предложений на тариф для оценки конверсии, пятая для проверки. Средняя абсолютная ошибка {a.rates.mae.toFixed(1)} п. п. по пяти тарифам. Влияние спроса проверено при ±30%. Исторические результаты Чепоша по скидкам неизвестны.</p>
  {a.rates.grid.map((r:any)=><div key={r.rate} className="line16"><span>−{r.rate}% · {r.sample.slice(0,4).join(' / ')}</span><b>{Math.round(r.share*100)}% → {r.sample[4]}%</b></div>)}<p>Вычитается 4 500 ₽ за каждую занятую ночь и маржа {a.offer.base} ожидаемых естественных продлений. Возврат к ставке без скидки оставляет прирост нулевым.</p></details></section></>
@@ -57,7 +57,7 @@ export function Guests16({stats,a,x,v,price,meal,photo,choose}:any){
  <div className="table16"><table><thead><tr>{['Бронь','Номер','Событие','Задача','Оплата','Доля отеля'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{list.map((b:any)=>{const valid=v.actual.includes(b);return <tr key={b.id}><td>{b.id}</td><td>{b.room}</td><td>{b.reason|| (v.refunded===b?'Возврат':valid?'Исполнено':v.fresh.includes(b)?'Новый гость':v.active.includes(b)?'Уже в 8ty':v.sent.includes(b)?'Отправлено':'Кандидат')}</td><td>{v.active.includes(b)&&b.service?b.service:'—'}</td><td>{valid?rub(b.pay):'—'}</td><td>{valid?rub(b.fee):'—'}</td></tr>})}</tbody></table></div>
  {!list.length&&<p>По фильтру пока нет событий.</p>}<small>Только первая поездка нового гостя по приглашению отеля и исполненный партнёрский заказ дают право на выплату. Возврат снимает комиссию обеих сторон.</small></section></>
 }
-export function Service16({x,a,v,choose,send,owner}:any){
+export function Service16({x,a,v,choose,send,owner,live}:any){
  const [d,set]=useState(a.t.rows.indexOf(a.t.peak))
  const focus=v.rows[d],units=v.rows.reduce((n:number,r:any)=>n+r.turns,0)
  const times=[.1,.2,.4,.2,.1]
@@ -76,7 +76,7 @@ export function Service16({x,a,v,choose,send,owner}:any){
  <small>Бригада самостоятельно может закрыть до 300 дополнительных минут. Подрядчик покрывает резерв целиком.</small>
  <div className="controls16"><button onClick={()=>choose('clean')}>Решение по уборке →</button><button disabled={x.blocked||!!x.stage||!owner} onClick={()=>send('robot')}>{x.failure?'Вернуть робота':'Проверить отказ робота'}</button></div></section>
  <section><h2>Кухня и закупки</h2><p>Первые завтраки после заездов · около {Math.round(a.t.guests.length*1.3)} порций при двух гостях и доле 65%. Из них оплачено через 8ty — {kitchen}. В прогноз второй раз не добавляем.</p>
- <Lines rows={[['Склад и поставки', '90 + 30 порций'],['Страховой запас','12 порций'],['Заявка на закупку',Math.ceil(Math.max(0,Math.round(a.t.guests.length*1.3)+12-120)/6)+' уп. по 6 порций']]}/><small>Проект закупки без размещения заказа. Себестоимость завтраков уже заложена в расчёт маржи.</small></section></>
+ <Lines rows={[['Склад и поставки', '90 + 30 порций'],['Страховой запас','12 порций'],['Заявка на закупку',Math.ceil(Math.max(0,Math.round(a.t.guests.length*1.3)+12-120)/6)+' уп. по 6 порций']]}/><small>{live?'Закупка в модели смены.':'Проект закупки без размещения заказа.'} Себестоимость завтраков уже заложена в расчёт маржи.</small></section></>
 }
 export function Ledger16({x,a,v,s,nav,choose,jump}:any){
  const [internal,toggle]=useState(false)

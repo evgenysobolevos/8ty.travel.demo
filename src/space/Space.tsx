@@ -185,8 +185,8 @@ export default function Space({ account, go, connect, act }: any) {
     if(n===11){
       const c=page===1?activeCase(s):null
       showOperations(view??c?.opsTab??1)
-      if(c?.dayRun&&view===c.opsTab){
-        save({...s,operations:{...s.operations,classic:false}})
+      if((c?.dayRun||c?.liveRun)&&view===c.opsTab){
+        save({...s,operations:{...s.operations,classic:false,trainer:!!c.dayRun}})
       }else if(c?.opsPeriod&&view===c.opsTab){
         const [from,to]=c.opsPeriod
         if(from!==s.operations?.from||to!==s.operations?.to)save({...s,operations:{...s.operations,from,to,batch:null}})
