@@ -81,3 +81,17 @@ export function evaluateStay(g,actual){
  const net=kept*(a.price-4500)-baseline*(a.rackRate-4500)-a.spend-expense
  return {net,delta:net-a.net,kept,baseline,expense,returned,sold}
 }
+
+export function prepareOffer(g){
+ if(g.status!=='draft'||!g.connected)return null
+ const {best}=pricing(g)
+ if(!best.rate||best.adjusted<=0)return null
+ const rate=best.rate
+ // Reprice the complete reserve, including any previously selected free minutes.
+ const model={...g,rate,labour:g.labour||600,extra:0}
+ const base=estimate(model)
+ model.extra=base.gap
+ const result=estimate(model)
+ if(blocks(model).length)return null
+ return {model,result}
+}

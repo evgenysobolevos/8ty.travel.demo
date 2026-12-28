@@ -1,3 +1,4 @@
+import {syncShift} from './autopilot.mjs'
 import {respond} from './mission.mjs'
 import {usePulse} from "./Pulse"
 import {append,activeCase,resolve} from "./cowork.mjs"
@@ -475,6 +476,10 @@ export default function Space({ account, go, connect, act }: any) {
   const amount = (field: string) =>
     weeks.reduce((n: number, a: any) => n + a[field], 0);
   
+  useEffect(()=>{
+    const next=syncShift(s,data.shift,Date.now(),data.reports)
+    if(next!==s)save(next)
+  },[s])
   const g=s.growth||initialGrowth()
   const pulse=usePulse({s,g,queue,stats,reports:data.reports,shift:data.shift},key)
   const saveGrowth=(growth:any)=>save({...s,growth})

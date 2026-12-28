@@ -34,7 +34,7 @@ export function Operations({page,g,save,nav}:any){
  if(page===12)return <>
   <div className="bsBox">{context}<h2>Заполнить свободные ночи</h2>
   <p>СберПремьер · модель прямой продажи. Выберите условия для сравнения с учётом реакции спроса на скидку.</p>
-  <div className="opRates">{[0,5,10,15,20].map(r=>{const a=estimate(g,r);return <button key={r} aria-pressed={r===g.rate} disabled={locked} onClick={()=>adjust({rate:r,extra:0})}><span>{r?'Скидка '+r+'%':'Без акции'}</span><strong>{margin(a.net)}</strong><small>{rub(a.price)} / ночь</small></button>})}</div>
+  <div className="opRates">{[0,5,10,15,20].map(r=>{const a=estimate(g,r);return <button key={r} aria-pressed={r===g.rate} disabled={locked} onClick={()=>r!==g.rate&&adjust({rate:r,extra:0})}><span>{r?'Скидка '+r+'%':'Без акции'}</span><strong>{margin(a.net)}</strong><small>{rub(a.price)} / ночь</small></button>})}</div>
   {g.rate>0&&<label className="opRange">Спрос при скидке 15% · {g.demand} ночей. При выбранном тарифе ожидаем {p.nights} из {p.capacity}<input type="range" min="0" max={Math.max(24,p.capacity)} value={g.demand} disabled={locked} onChange={e=>adjust({demand:+e.target.value,extra:0})}/></label>}
   <div className="vMeter"><i style={{width:100*p.forecast/Math.max(1,p.fund)+'%'}}/></div>
   <div className="opRows">{[['Прогноз загрузки',p.forecast+' / '+p.fund],['Маржа дополнительных ночей',rub(p.nights*(p.price-4500))],['Скидка для органического спроса',rub(-p.loss)],['Бюджет кампании',rub(-p.spend)],...(p.resources?[['Ресурсы',rub(-p.resources)]]:[]),['Изменение маржи',margin(p.net)]].map(([l,v])=><div key={l}><span>{l}</span><b>{v}</b></div>)}</div>

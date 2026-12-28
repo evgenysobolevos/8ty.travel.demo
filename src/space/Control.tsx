@@ -1,3 +1,5 @@
+import {Watch} from './Watch'
+import {Insights,InventoryFacts,ValueBook,Rota} from './Insights'
 import {Brief} from './Brief'
 import {Rules} from './Rules'
 import React,{useState} from 'react'
@@ -13,6 +15,7 @@ import {Board,Resources} from './Portfolio'
 import {Operations} from './Operations'
 import './control.css'
 import './operations14.css'
+import './watch15.css'
 
 const tabs=['Обзор','Шахматка','Гости в 8ty','Ресурсы']
 export function Control({s,save,nav,g,stats,shift,reports,items,tab,openTab}:any){
@@ -26,17 +29,17 @@ export function Control({s,save,nav,g,stats,shift,reports,items,tab,openTab}:any
  const write=(growth:any)=>save({...s,growth})
  const proof=evidence(reports?.quotes||[],s.quoteRecords)
  const noun=(n:number)=>n%100>=11&&n%100<=14?'броней':n%10===1?'бронь':[2,3,4].includes(n%10)?'брони':'броней'
- const discuss=(topic:string,detail:string,plan=false,assign?:any)=>{
-  const title=topic+' · '+(plan?g.days.join(', ')+' января':p.scope)
-  const summary=(plan?'Учебный фонд · '+forecast.free+' свободных ночей. ':p.scope+' · '+(real?'отчёт по заездам':'учебный пример')+' · '+p.count+' броней, '+p.bot+' в боте. ')+detail
+ const discuss=(topic:string,detail:string,plan=false,assign?:any,fixed=false)=>{
+  const title=fixed?topic:topic+' · '+(plan?g.days.join(', ')+' января':p.scope)
+  const summary=fixed?detail:(plan?'Учебный фонд · '+forecast.free+' свободных ночей. ':p.scope+' · '+(real?'отчёт по заездам':'учебный пример')+' · '+p.count+' броней, '+p.bot+' в боте. ')+detail
   const n=append(s,[title,summary+(plan?'\n\n'+briefPlan(g,seedPlan(g)):''),11,'Вернуться в операции'],'general',crypto.randomUUID(),Date.now(),true)
   const record=activeCase(n)
   const updated=updateCase(n,{...record,opsDecision:assign?.key,opsTab:tab,opsReport:summary,opsPeriod:[p.from,p.to],...(plan?{kind:'plan',plan:seedPlan(g),versions:[{plan:seedPlan(g),time:Date.now()}]}:{}),...(assign?{task:{owner:assign.owner,title,due:'Через 2 часа',stage:0,closed:false,deadline:Date.now()+7200000,history:[{time:Date.now(),label:'Назначено',note:assign.owner+' · без отправки'}]}}:{})})
   save(assign?{...updated,operations:{...o,decisions:{...o.decisions,[assign.key]:{id:record.id}}},log:[{time:new Date().toISOString(),ref:'Операции',text:'Поручение · '+title},...s.log]}:updated)
   nav(1)
  }
- const verifySales=()=>{const next=append(s,['Проверь продажи из диалогов',proof.open+' позиций к сверке. Согласованные цены — '+rub(proof.agreed/100)+'. Сопоставьте с чеками.',0,'Сверить с чеками'],'sales',crypto.randomUUID(),Date.now(),true);save(next);nav(1)}
- const ctx={verifySales,p,m,real,change,reach,o,persist,s,save,nav,g,write,openTab,stats,shift,items,discuss}
+ const verifySales=()=>{const existing=s.cases?.find((x:any)=>x.kind==='sales'&&(x.title==='Проверь продажи из диалогов'||x.id?.endsWith('-payments'))&&!x.done);if(existing){save({...s,currentCase:existing.id});nav(1);return}const next=append(s,['Проверь продажи из диалогов',proof.open+' позиций к сверке. Согласованные цены — '+rub(proof.agreed/100)+'. Сопоставьте с чеками.',0,'Сверить с чеками'],'sales',crypto.randomUUID(),Date.now(),true);save(next);nav(1)}
+ const ctx={reports,verifySales,p,m,real,change,reach,o,persist,s,save,nav,g,write,openTab,stats,shift,items,discuss}
  const money=stats?.arrival?.filter((x:any)=>x.fromDate&&x.fromDate>=p.from&&plus(x.fromDate,6)<=p.to)||[]
  const sum=(k:string)=>money.reduce((a:number,r:any)=>a+r[k],0)
  const spend=sum('totalRub'),paid=sum('paidRub')
@@ -75,10 +78,11 @@ export function Control({s,save,nav,g,stats,shift,reports,items,tab,openTab}:any
  return <div className="ops13">
  <div className="opHeading"><h1>Операции</h1><span>{real?'Чепош Парк · срез 28.12.2026':'Учебный профиль'} · без отправки</span></div>
  <div className="nav13">{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>select(i)}>{t}</button>)}</div>
- {tab!==1&&<><div className="period13"><b><CalendarRange size={19}/>{p.scope}</b><div>{[1,7,30,90].map(n=><button key={n} aria-pressed={!custom&&p.days.length===n&&p.from===start} onClick={()=>{edit(false);change(start,plus(start,n-1))}}>{n===1?'Сегодня':n+' дней'}</button>)}<button aria-pressed={custom} onClick={()=>edit(!custom)}>Свой период</button></div></div>
+ {tab===0&&real&&<><Watch ctx={ctx} proof={proof}/><ValueBook ctx={ctx} proof={proof}/><button className="more15" aria-expanded={!!o.analysis} onClick={()=>persist({analysis:!o.analysis})}>{o.analysis?'Скрыть подробности':'Аналитика, сценарии и поручения'} <ChevronRight size={17}/></button></>}
+ {tab!==1&&(tab!==0||o.analysis||!real)&&<><div className="period13"><b><CalendarRange size={19}/>{p.scope}</b><div>{[1,7,30,90].map(n=><button key={n} aria-pressed={!custom&&p.days.length===n&&p.from===start} onClick={()=>{edit(false);change(start,plus(start,n-1))}}>{n===1?'Сегодня':n+' дней'}</button>)}<button aria-pressed={custom} onClick={()=>edit(!custom)}>Свой период</button></div></div>
  {custom&&<div className="range13"><label>С<input type="date" min={start} max={last} value={p.from} onChange={e=>change(e.target.value,e.target.value>p.to?e.target.value:p.to)}/></label><label>По<input type="date" min={p.from} max={last} value={p.to} onChange={e=>change(p.from,e.target.value)}/></label></div>}
  {p.missing>0&&<div className="warn13">Нет строк за {p.missing} дн. из {p.days.length}. Итоги только по доступным датам. Запуск модели ограничен.</div>}</>}
- {tab===0&&<>
+ {tab===0&&(o.analysis||!real)&&<>
  <Brief {...{ctx,proof,spend,paid,work,bundle}}/>
  <div className="duo13">
  <section className="sheet13">
@@ -108,8 +112,8 @@ export function Control({s,save,nav,g,stats,shift,reports,items,tab,openTab}:any
  <details className="sheet13"><summary>Данные по дням · {p.days.length-p.missing} из {p.days.length}</summary><p>«Конверсия и боты» → «По заселению». Корзины отделены от броней. «Выдано» не означает доставку.</p>
  <div className="flowScroll"><table><thead><tr>{['Дата','Брони','PAID','CONFIRMED','В боте','Уник.','Корзины','Выдано'].map(l=><th key={l}>{l}</th>)}</tr></thead><tbody>{p.list.map((d:any)=><tr key={d.date}><td>{short(d.date)}</td>{[d.count,d.paid,d.missing?null:d.count-d.paid,d.bot,d.unique,d.baskets,d.issued].map((v,i)=><td key={i}>{v??'—'}</td>)}</tr>)}</tbody></table></div></details>
  </>}
- {tab===1&&<Board ctx={ctx}/>}
- {tab===2&&<Activation ctx={ctx} audience={audience}/>}
- {tab===3&&<><Resources ctx={ctx}/><Operations page={13} g={g} save={write} nav={nav}/></>}
+ {tab===1&&<><InventoryFacts ctx={ctx}/><Board ctx={ctx}/></>}
+ {tab===2&&<><Activation ctx={ctx} audience={audience}/><Insights ctx={ctx}/></>}
+ {tab===3&&<><Rota ctx={ctx}/><Resources ctx={ctx}/><Operations page={13} g={g} save={write} nav={nav}/></>}
  </div>
 }
