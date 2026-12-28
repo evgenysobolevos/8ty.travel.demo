@@ -1,0 +1,141 @@
+.bs.v4[data-view="0"]{--muted:#656c7c;--indigo:#332bed;background:#f6f7fa}
+.bs.v4[data-view="0"] article{margin-top:20px;max-width:1280px}
+.bs.v4[data-view="0"] header{height:64px;border:0}
+.bs.v4[data-view="0"] .vFind{background:#fff;border-color:#e8eaf1}
+.bs.v4 .day{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.day *{min-width:0}
+.bs.v4 .day button{transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+.bs.v4 .day button:focus-visible{outline-offset:1px}
+.dayBanner{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;padding:32px 36px;min-height:220px;display:flex;align-items:flex-end;justify-content:space-between;gap:22px;background:#1a2934;color:white}
+.dayBanner img,.dayBanner:before{content:'';position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%;z-index:-2}
+.dayBanner:before{z-index:-1;background:linear-gradient(90deg,rgba(8,21,30,.57),transparent 80%),linear-gradient(0deg,#0d162182,transparent 90%)}
+.bs.v4 .dayIdentity h1{font:500 clamp(38px,3.8vw,60px)/1.14 Onest;letter-spacing:-.055em;margin:10px 0}
+.bs.v4 .dayIdentity>span{font-size:13px;color:#fffe}
+.bs.v4 .dayStamp{background:none;color:#fff;padding:0;gap:8px;font-size:14px;font-weight:450}
+.dayShift{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;background:rgba(16,28,39,.32);backdrop-filter:blur(24px) saturate(135%);border:1px solid #ffffff4d;border-radius:21px;padding:12px 0}
+.bs.v4 .dayShift button{border-radius:0;color:white;background:transparent;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:3px clamp(18px,2.1vw,36px);position:relative}
+.bs.v4 .dayShift button:hover{background:#ffffff14}
+.dayShift button+button{border-left:1px solid #fff4!important}
+.dayShift span{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:14px;color:#fffffff5;font-weight:400}
+.dayShift b{font-size:clamp(30px,2.8vw,42px);line-height:1;font-weight:500;letter-spacing:-.04em}
+.dayFlex{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bs.v4 .day h2{margin:0;font:500 22px/1.26 Onest;letter-spacing:-.038em}
+.bs.v4 .dayMode{margin:9px 0 -3px}
+.bs.v4 .dayMode h2{font-size:33px;letter-spacing:-.05em}
+.daySwitch{display:flex;background:#e9ebf1;border-radius:14px;padding:3px;width:fit-content}
+.bs.v4 .daySwitch button{padding:8px 15px;white-space:nowrap;font-size:14px;line-height:1.3;border-radius:11px;background:none;color:var(--muted)}
+.bs.v4 .daySwitch button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #232b4014}
+.dayMain{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:19px}
+.dayCard{background:white;border:1px solid #e8eaf0;border-radius:24px;padding:clamp(22px,2vw,32px);box-shadow:0 2px 6px #10192b03}
+.bs.v4 .dayLead{background:radial-gradient(ellipse at 82% -15%,#e0e0ff 0%,transparent 53%),linear-gradient(#f2f4ff,#fff 72%);border-color:#e1e3f6;display:flex;flex-direction:column}
+.bs.v4 .dayCard .dayFlex button{padding:8px 12px;font-size:13px;gap:5px}
+.bs.v4 .dayLead .dayDiscuss{background:#ffffffb5;color:#383494}
+.dayAgent,.dayJump,.dayKey,.dayEvents button,.dayPrepared,.dayBottom{display:flex;align-items:center;gap:11px}
+.dayAgent{font-weight:550;font-size:17px;color:#342ece;letter-spacing:-.025em}
+.dayAgent i{width:30px;height:30px;border-radius:50%;box-shadow:0 3px 11px #372ada38,inset 0 0 3px #ffffffc7;background:radial-gradient(circle at 30% 25%,white 0%,#d1f6ff 10%,transparent 36%),radial-gradient(at 75% 22%,#ffaef7,transparent 52%),radial-gradient(at 26% 86%,#1d91ff,transparent 55%),#3815ee}
+.dayFocus{padding:24px 0}
+.bs.v4 .dayFocus small{color:#6561a2;font-weight:450}
+.bs.v4 .dayFocus h2{font-size:clamp(23px,2vw,32px);letter-spacing:-.046em;margin:5px 0 9px}
+.bs.v4 .dayFocus p{color:#4d5267;margin:0 0 19px;font-size:16px;line-height:1.5;max-width:47ch}
+.bs.v4 .dayFocus .bsPrimary{background:var(--indigo);box-shadow:0 4px 12px #2923e51a;gap:13px}
+.bs.v4 .dayFocus .bsPrimary:hover{background:#1d16be}
+.dayNext{margin-top:auto}
+.bs.v4 .dayNext button,.bs.v4 button.dayJump,.bs.v4 .dayEvents button{width:100%;background:none;display:flex;gap:14px;align-items:center;text-align:left;justify-content:flex-start;border-radius:0;padding:15px 0;border-top:1px solid #eceef4;font-size:16px}
+.bs.v4 .dayNext button:last-child{padding-bottom:0}
+.dayNext button>svg,.dayJump>svg:last-child,.dayEvents button small{margin-left:auto;color:#878b9b}
+.dayNext i{width:40px;height:40px;flex-shrink:0;border-radius:13px;display:grid;place-items:center;background:#ebf6f2;color:#138467}
+.dayNext button:nth-child(2) i{color:#5550db;background:#efefff}
+.dayNext b{font-weight:500}
+.bs.v4 .dayNext button:hover,.bs.v4 .dayJump:hover,.bs.v4 .dayEvents button:hover{color:var(--indigo)}
+.bs.v4 .dayNext small,.bs.v4 .dayJump small{font-size:13px;margin-top:3px}
+.bs.v4 .dayScore{display:flex;flex-direction:column}
+.bs.v4 .dayScore .dayFlex button{padding:8px}
+.dayScore .daySwitch{margin:17px 0 22px;background:#f1f2f6}
+.bs.v4 .dayScore .daySwitch button{padding:7px 12px;font-size:13px}
+.dayAmount{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap}
+.dayAmount strong{font:500 clamp(28px,2.5vw,39px)/1.13 Onest;letter-spacing:-.05em}
+.bs.v4 .dayAmount small{color:#343b49}
+.dayPeriod,.dayNote{font-size:13px;color:var(--muted);margin:5px 0 0}
+.dayPlot{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:17px 0 10px;flex:1}
+.bs.v4 .dayPlot button{flex-direction:column;background:none;padding:0;border-radius:0;gap:8px}
+.dayPlot span{flex:1;width:100%;display:flex;align-items:end;justify-content:center;gap:3px;min-height:134px;position:relative;background:repeating-linear-gradient(to top,#eef1f7 0 1px,transparent 1px 33%)}
+.dayPlot span i{width:34%;max-width:24px;background:#8581fc;border-radius:5px 5px 1px 1px}
+.dayPlot span i+i{background:#92d8c6}
+.dayPlot button.partial i{background-image:repeating-linear-gradient(130deg,#ffffff85 0 2px,transparent 2px 5px)}
+.dayPlot button:is(:hover,[aria-pressed=true]) i{background-color:#392df1}
+.dayPlot button:is(:hover,[aria-pressed=true]) i+i{background-color:#1aaa84}
+.bs.v4 .dayPlot small{font-size:clamp(10px,.83vw,13px);white-space:nowrap;letter-spacing:-.02em}
+.bs.v4 .dayPlot button[aria-pressed=true] small{font-weight:600;color:#3027df}
+.dayKey{font-size:13px;gap:16px;flex-wrap:wrap;margin-top:6px}
+.dayKey span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:6px;background:#5148ee}
+.dayKey span+span:before{background:#3ebc9c}
+.bs.v4 .dayKey button{background:none;padding:3px;margin-left:auto;color:var(--dim)}
+.dayRecord,.dayFigures,.dayShortcuts{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:24px;margin-top:20px}
+.dayRecord strong,.dayFigures b{font:500 clamp(22px,2vw,32px)/1.2 Onest;letter-spacing:-.04em}
+.bs.v4 .dayRecord p{margin:4px 0}
+.dayProgress{background:#e8ecf1;height:9px;border-radius:20px;margin-bottom:8px}
+.dayProgress i{display:block;border-radius:20px;background:#4f48ee;height:100%}
+.dayEvents{margin-top:22px;padding-top:18px;border-top:1px solid #eceef4}
+.bs.v4 .dayEvents button{font-size:14px;border:0}
+.bs.v4 .dayEvents p{margin-bottom:0}
+.dayFigures{grid-template-columns:repeat(3,1fr);margin:14px 0}
+.bs.v4 .dayFigures button{border-radius:14px;background:#f6f7fa;align-items:flex-start;flex-direction:column;padding:17px;gap:6px}
+.bs.v4 .dayFigures button:hover{background:#eeefff}
+.dayShortcuts{grid-template-columns:repeat(2,1fr);gap:12px;margin:0}
+.bs.v4 .dayShortcuts button{background:white;border:1px solid var(--stroke);border-radius:17px;padding:16px 21px}
+.bs.v4 .dayPrepared{border-radius:16px;background:#e3f7ef;padding:12px 20px;color:#116c50}
+.bs.v4 .dayPrepared button{margin-left:auto;background:white}
+.dayBottom{flex-wrap:wrap}
+.bs.v4 .dayBottom button{padding:8px 0;margin-right:15px;color:var(--muted)}
+.dayDetail{padding:0;border:none;border-radius:25px;box-shadow:0 20px 96px #14173533;width:min(510px,94%);max-height:88dvh;color:var(--ink)}
+.dayDetail::backdrop{background:#12163254;backdrop-filter:blur(6px)}
+.dayDetail section{padding:28px}
+.bs.v4 .dayDetail h3{font-size:20px}
+.bs.v4 .dayDetail textarea{font:16px/1.5 Onest;width:100%;min-height:170px;border:1px solid #daddea;border-radius:16px;padding:16px;resize:vertical;color:inherit}
+.bs.v4 .dayDetail button{padding:11px 15px}
+.bs.v4 .dayDetail .dayFlex h2{margin:0;font-size:22px}
+.dayMobile{display:none}
+@media(min-width:951px) and (max-width:1210px){
+.dayBanner{padding:26px}.dayShift span svg{display:none}.bs.v4 .dayShift button{padding-inline:16px}.dayMain{gap:13px}.bs.v4 .dayCard{padding:19px}.bs.v4 .dayPlot small{font-size:10px}.bs.v4 .dayPlot button:nth-child(odd) small{visibility:hidden}
+}
+@media(max-width:950px){.dayBanner{padding:24px}.dayShift span svg{display:none}.bs.v4 .dayShift button{padding-inline:16px}.dayMain{gap:14px}.dayCard{padding:20px}}
+@media(max-width:760px){
+.bs.v4[data-view="0"] article{margin-top:6px;padding-bottom:58px}.bs.v4[data-view="0"] header{height:56px}
+.dayBanner{min-height:214px;flex-direction:column;align-items:flex-start;padding:21px;gap:16px;border-radius:21px}
+.bs.v4 .dayIdentity h1{font-size:35px;margin:6px 0}
+.bs.v4 .dayIdentity>span{font-size:12px}
+.bs.v4 .dayStamp{font-size:13px}
+.dayShift{width:100%;background:none;backdrop-filter:none;border:0;padding:0;border-radius:0}
+.bs.v4 .dayShift button{padding:1px 0 1px 17px;gap:5px}
+.bs.v4 .dayShift button:first-child{padding-left:0}
+.dayShift span{font-size:13px}.dayShift b{font-size:30px}
+.dayMain,.dayShortcuts,.dayRecord,.dayFigures{grid-template-columns:minmax(0,1fr)}
+.dayRecord,.dayFigures{gap:10px}
+.bs.v4 .dayFigures button{flex-direction:row;justify-content:space-between;align-items:center;gap:8px}
+.bs.v4 .dayFigures b{font-size:20px}
+.bs.v4 .day{gap:14px}
+.bs.v4 .dayMode{margin:5px 0 0}
+.bs.v4 .dayMode h2{font-size:26px}
+.bs.v4 .daySwitch button{font-size:12px;padding:7px 10px}
+.bs.v4 .dayFocus{padding:17px 0}
+.bs.v4 .dayFocus p{font-size:15px;margin-bottom:15px}
+.bs.v4 .dayNext button{padding-top:12px;gap:10px}
+.bs.v4 .dayNext button small{font-size:12px}
+.bs.v4 .dayPlot button:nth-child(odd) small{visibility:hidden}
+.bs.v4 .dayPlot small{font-size:10px}
+.dayDetail section{padding:20px}
+.dayKey{gap:8px}
+.dayMobile{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:space-around;backdrop-filter:blur(20px);background:#fffffff5;border-top:1px solid #e9ebf1;padding:5px 0 max(env(safe-area-inset-bottom),5px)}
+.bs.v4 .dayMobile button{flex-direction:column;gap:4px;font-size:11px;padding:7px;background:none;color:#626673}
+.bs.v4 .dayMobile button:first-child{color:#2820ed}
+}
+@media(max-width:375px){.bs.v4 .dayMode h2{font-size:22px}.bs.v4 .daySwitch button{padding-inline:6px}.dayCard{padding:15px}.bs.v4 .dayAgent{font-size:15px}.bs.v4 .dayFocus .bsPrimary{font-size:13px;padding:11px 13px}.dayKey{font-size:12px}.dayShift span{font-size:12px}.bs.v4 .dayFigures button{padding-inline:10px}.bs.v4 .dayFigures b{font-size:18px}}
+
+
+.day .dayPlot button small{display:block;width:100%;text-align:center;min-width:0}
+.day .dayMonth{font-style:normal}
+.day .dayScore{container-type:inline-size}
+@container(max-width:370px){
+ .bs.v4 .day .dayPlot button small{visibility:visible;line-height:1.35}
+ .day .dayMonth{display:block}
+}

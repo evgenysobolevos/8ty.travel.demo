@@ -20,25 +20,6 @@ export function Trend({stats,nav,axis='arrival',selected,select,compact=false}:a
   {compact&&<small>Данные за ноябрь и начало декабря неполные. Отмены не поступали.</small>}
  </div>
 }
-export function Today({stats,shift,hotel,g,nav,queue,items,write}:any){
- const a=estimate(g),busy=g.status!=='draft'
- const shiftRows=[[stats?.today.inhouse??26,'В отеле'],[stats?.today.arriving??8,'Заезды'],[stats?.today.leaving??4,'Выезды']]
- const actions=[
- [Inbox,queue.length?'Ответить гостям':'Заявки гостей',queue.length?queue.length+' ждут решения':'Нет ожидающих в демо',2],
- [Users,'Приглашения',shift?shift.next7.bookings+' броней на неделю · на паузе':'Рассылка на паузе',3],
- [BookOpen,'Каталог отеля',items.length+' записей · проверить цены',4],
- [ShieldCheck,'Полномочия',write?'Доступна запись в Demo PMS':'Проверить доступ к PMS',8]]
- return <><div className="vPair">
- <div className="vScenic"><img src={hotel} alt="Чепош Парк"/><div><span>{stats?'28 декабря 2026 · срез смены':'Демонстрационная смена'}</span><h2>Чепош Парк</h2></div>
- <div className="vShift">{shiftRows.map(([v,l])=><button key={l} onClick={()=>nav(3)}><b>{v}</b>{l}</button>)}<button aria-label="Открыть гостей" onClick={()=>nav(3)}><ArrowUpRight size={21}/></button></div></div>
- <div className="vBrief"><div className="bsBetween"><span><Sparkles size={18}/>Агент отеля</span><small>Симуляция</small></div>
- <h2>{queue.length?'Гости ждут ответа':busy?phases[g.status]:!g.connected?'Нужна сверка PMS':a.free+' свободных ночей'}</h2>
- <p>{queue.length?'В очереди заявок · '+queue.length+'. Начните с проверки неподтверждённых заказов.':busy?'Кампания № '+g.number+' · проверьте статус и ограничения показа.':!g.connected?'Проверьте синхронизацию, прежде чем менять тариф.':(g.days.length===7?'11–17':g.days.join(', '))+' января. Без акции ожидаем ещё '+a.organic+' проданных ночей. '+(a.net>0?'При скидке '+g.rate+'% прогноз прироста маржи — '+rub(a.net)+'.':'Сохраните прямой тариф и проверьте канал.')}</p>
- <div className="bsRow"><button className="bsPrimary" onClick={()=>nav(queue.length?2:busy?12:g.connected?11:8)}>{queue.length?'К заявкам':busy?'К кампании':g.connected?'Открыть шахматку':'Сверить остатки'}<ArrowRight size={16}/></button><button onClick={()=>nav(1)}>Обсудить</button></div></div>
- </div>
- <div className="vPair">{stats?<Trend {...{stats,nav}} compact/>:<div className="bsBox"><h2>Связать отель с PMS</h2><p>Проверьте, как поступают брони и меняется доступность услуг в демонстрационной системе.</p><button onClick={()=>nav(8)}>Проверить доступ</button></div>}
- <div className="bsBox vActions"><h2>На контроле</h2>{actions.map(([Icon,title,description,to]:any)=><button key={title} onClick={()=>nav(to)}><i><Icon size={19}/></i><span>{title}<small>{description}</small></span><ChevronRight size={16}/></button>)}</div></div></>
-}
 export function Switcher({pages,nav,close,items,openItem}:any){
  const [q,set]=useState(''),ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{const el=ref.current!;el.showModal();return ()=>el.close()},[])

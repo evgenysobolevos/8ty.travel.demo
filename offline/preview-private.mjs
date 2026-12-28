@@ -31,6 +31,7 @@ try{
  fs.writeFileSync(path.join(dir,'src/space/data.json'),JSON.stringify(snapshot))
  execFileSync(process.execPath,['offline/build.mjs'],{cwd:dir,stdio:'pipe'})
  const html=fs.readFileSync(path.join(dir,'outputs/8ty-hotel-account-offline.html'),'utf8')
+  .replace('<head>','<head><meta name="8ty-private-preview" content="today">')
   .replace('<title>8ty — офлайн-демо двух отелей</title>','<title>8ty Business Space · Чепош Парк</title>')
  fs.writeFileSync(target,html,{mode:0o600,flag:'wx'})
 }finally{fs.rmSync(dir,{recursive:true,force:true})}

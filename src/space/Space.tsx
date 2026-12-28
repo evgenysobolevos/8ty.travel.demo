@@ -1,4 +1,5 @@
-import {Today, HotelProfile, Switcher, Trend, Timeline} from './Workday'
+import Today from "./Today"
+import {HotelProfile, Switcher, Trend, Timeline} from './Workday'
 import './refine.css'
 import {Desk} from "./Desk"
 import React, { useState, useEffect } from "react";
@@ -348,6 +349,16 @@ export default function Space({ account, go, connect, act }: any) {
   function answer(rows:any[]){
     H(rows.slice(0,30)); save({...s,conversation:rows.slice(0,30)})
   }
+  function discuss(lead:any) {
+    if(lead.key==='menu'){nav(1);return}
+    const tips:Record<string,string>={
+      welcome:'Спросите, удобно ли гостю открыть план поездки. Если да, покажите, где найти услуги отеля. Сохранение текста на главной не отправляет сообщений.',
+      week:'Без списка броней могу показать проверку только на учебной группе. Не включайте отправку по одному лишь числу заездов.'
+    }
+    const row=['Что делать сейчас? '+lead.title, [lead.detail,tips[lead.key]].filter(Boolean).join(' '),lead.page??0,lead.page===null?'Вернуться к задаче':lead.label]
+    if(chat[0]?.[1]!==row[1])answer([row,...chat])
+    nav(1)
+  }
   function ask(q: string) {
     if(!q.trim())return
     q=q.slice(0,2000)
@@ -685,8 +696,8 @@ export default function Space({ account, go, connect, act }: any) {
           </button>
         </header>
         <article key={page}>
-          <div className="vTop"><h1>{page===0?'Сегодня':page===1?'Работа с агентом':titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>
-          {page===0&&<><Today {...{stats,shift:data.shift,hotel,g,nav,queue,items,write}}/>{stats&&figures}<div className="bsRow">{link("Рабочий стол агента",()=>nav(1))}{link("Продажи и тарифы",()=>nav(14))}</div></>}
+          {page!==0&&<div className="vTop"><h1>{page===1?'Работа с агентом':titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
+          {page===0&&<Today {...{stats,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
           {[11,12,13].includes(page)&&work}
           {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
           {page===1&&<Desk {...{items,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
