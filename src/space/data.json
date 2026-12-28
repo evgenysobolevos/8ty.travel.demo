@@ -1,0 +1,89 @@
+{
+  "privateData": false,
+  "items": [
+    {
+      "ref": "SIM-0",
+      "name": "Трансфер из аэропорта",
+      "group": "Трансфер",
+      "priceKop": 550000
+    },
+    {
+      "ref": "SIM-1",
+      "name": "Завтрак на двоих",
+      "group": "Меню",
+      "priceKop": 240000
+    },
+    {
+      "ref": "SIM-2",
+      "name": "Массаж спины",
+      "group": "СПА",
+      "priceKop": 350000
+    },
+    {
+      "ref": "SIM-3",
+      "name": "Баня у реки",
+      "group": "Бани",
+      "priceKop": 850000
+    },
+    {
+      "ref": "SIM-4",
+      "name": "Прогулка с гидом",
+      "group": "Экскурсии",
+      "priceKop": 450000
+    }
+  ],
+  "catalog": [
+    {
+      "stage": "Трансфер",
+      "solution": "Заказать автомобиль",
+      "candidates": [
+        "Такси отеля"
+      ],
+      "estimatedKop": 85,
+      "id": "SIM-0",
+      "level": "L2",
+      "unit": "запрос",
+      "wallet": "demo",
+      "ledger": "usage.demo"
+    },
+    {
+      "stage": "Отель",
+      "solution": "Сравнить тарифы",
+      "candidates": [
+        "TravelLine · Отелло · Trip.com"
+      ],
+      "estimatedKop": 108,
+      "id": "SIM-1",
+      "level": "L2",
+      "unit": "запрос",
+      "wallet": "demo",
+      "ledger": "usage.demo"
+    },
+    {
+      "stage": "Вылет",
+      "solution": "Отследить рейс",
+      "candidates": [
+        "AeroDataBox"
+      ],
+      "estimatedKop": 70,
+      "id": "SIM-2",
+      "level": "L2",
+      "unit": "запрос",
+      "wallet": "demo",
+      "ledger": "usage.demo"
+    },
+    {
+      "stage": "Прогулка",
+      "solution": "Найти кафе",
+      "candidates": [
+        "2ГИС · Google Places"
+      ],
+      "estimatedKop": 108,
+      "id": "SIM-3",
+      "level": "L2",
+      "unit": "запрос",
+      "wallet": "demo",
+      "ledger": "usage.demo"
+    }
+  ]
+}

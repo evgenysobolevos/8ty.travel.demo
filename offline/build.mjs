@@ -13,6 +13,7 @@ const plugin={name:'portable-html',setup(b){
  b.onLoad({filter:/\.(tsx|mjs)$/},args=>{
   if(args.path.includes('node_modules'))return;
   let contents=fs.readFileSync(args.path,'utf8');
+  if(args.path.endsWith('Space.tsx'))contents="import {offlineStorage} from '"+runtime+"';\n"+contents.replaceAll('localStorage','offlineStorage');
   if(args.path.endsWith('App.tsx')){
    const call="await fetch('/api/crawl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})})";
    if(!contents.includes(call))throw Error('The crawl boundary changed; review the offline adapter.');

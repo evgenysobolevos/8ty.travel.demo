@@ -1,0 +1,589 @@
+.bs {
+  --ink: #191b25;
+  --dim: #676e7f;
+  --faint: #f5f6fa;
+  --stroke: #eaecf2;
+  --tint: #ededff;
+  min-height: 100vh;
+  background: var(--faint);
+  color: var(--ink);
+  font:
+    16px/1.5 Onest,
+    Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.bs button,
+.bsEnter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 19px;
+  border: none;
+  border-radius: 26px;
+  font:
+    500 14px/1.4 Onest,
+    sans-serif;
+  color: var(--ink);
+  background: var(--faint);
+  transition: 0.18s;
+}
+.bs button:hover,
+.bsEnter:hover {
+  background: #e2e4ff;
+  color: #130ad6;
+}
+.bs button svg {
+  flex-shrink: 0;
+}
+.bs small {
+  display: block;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.bs aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 254px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  padding: 28px 16px 16px;
+  overflow: auto;
+  z-index: 16;
+  border-right: 1px solid var(--stroke);
+}
+.bsLogo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 12px 30px;
+}
+.bsLogo .brand {
+  width: 72px;
+  height: auto;
+}
+.bsLogo small,
+.bs .bsKicker {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 12px;
+}
+.bs aside button {
+  border-radius: 14px;
+  justify-content: start;
+  padding: 13px 15px;
+  gap: 15px;
+  font-size: 15px;
+  min-height: 46px;
+  color: var(--dim);
+  background: transparent;
+  text-align: left;
+  width: 100%;
+  font-weight: 400;
+}
+.bs aside .bsHotel {
+  background: var(--faint);
+  color: var(--ink);
+  padding: 11px;
+  gap: 12px;
+  margin-bottom: 24px;
+  min-height: 64px;
+}
+.bsHotel img {
+  width: 39px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.bsHotel svg {
+  margin-left: auto;
+}
+.bsHotel span small {
+  font-size: 12px;
+}
+.bs nav {
+  display: grid;
+  gap: 3px;
+}
+.bs nav button:last-child {
+  margin: 12px 0;
+}
+.bs aside .bsExit {
+  margin-top: auto;
+}
+.bs button[aria-current],
+.bs button.bsSelected,
+.bsMark,
+.bsEnter {
+  background: var(--tint);
+  color: var(--blue);
+}
+.bsMark {
+  display: inline-flex;
+  padding: 5px 11px;
+  font-size: 12px;
+  border-radius: 14px;
+  line-height: 1.4;
+  align-items: center;
+}
+.bs main {
+  margin-left: 254px;
+  padding: 0 clamp(22px, 5vw, 95px) 90px;
+}
+.bs header,
+.bsBetween,
+.bsRow,
+.bsLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bs header {
+  height: 86px;
+  font-size: 14px;
+  color: var(--dim);
+  border-bottom: 1px solid #e6e8ef;
+}
+.bs header button:last-child {
+  background: white;
+  margin-left: auto;
+}
+.bs button.bsMenu {
+  display: none;
+}
+.bs article {
+  max-width: 1120px;
+  margin: 42px auto;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bs h1,
+.bs h2,
+.bs h3 {
+  margin: 0;
+  font:
+    300 clamp(38px, 4.2vw, 66px) / 1.12 Wide,
+    Onest,
+    sans-serif;
+  letter-spacing: -0.043em;
+}
+.bs h1 {
+  margin: -6px 0 10px;
+}
+.bs h2 {
+  font-size: clamp(23px, 2.1vw, 33px);
+  margin: 7px 0 14px;
+  line-height: 1.25;
+}
+.bs h3 {
+  font-size: clamp(26px, 3vw, 44px);
+  margin: 15px 0;
+}
+.bs p {
+  margin: 10px 0 18px;
+  font-size: 16px;
+  color: #62697a;
+  line-height: 1.6;
+}
+.bsHero {
+  position: relative;
+  min-height: 285px;
+  border-radius: 28px;
+  overflow: hidden;
+  color: white;
+  display: flex;
+  align-items: end;
+  isolation: isolate;
+  background: #324446;
+}
+.bsHero img,
+.bsHero:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.bsHero:after {
+  content: "";
+  background: linear-gradient(80deg, #081717cc, #04161238 72%, transparent);
+  z-index: -1;
+}
+.bsHero > div {
+  padding: clamp(22px, 3vw, 44px);
+}
+.bs .bsHero h2 {
+  font-size: clamp(30px, 3.3vw, 50px);
+  margin: 8px 0 24px;
+  color: white;
+}
+.bsHero span {
+  font-size: 15px;
+  color: #fff;
+}
+.bsHero button {
+  background: white;
+}
+.bsGrid,
+.bsDuo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.bsDuo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bsBox {
+  background: white;
+  padding: clamp(20px, 2.3vw, 36px);
+  border-radius: 26px;
+  min-width: 0;
+}
+.bsMetric strong {
+  font:
+    400 clamp(26px, 2.45vw, 40px) / 1.25 Onest,
+    sans-serif;
+  display: block;
+  letter-spacing: -0.04em;
+  margin: 12px 0 8px;
+}
+.bsTint {
+  background: linear-gradient(115deg, #ececff, #f2f1ff);
+}
+.bsTint > svg {
+  color: var(--blue);
+  margin: 2px 0 12px;
+}
+.bs button.bsPrimary {
+  background: var(--blue);
+  color: white;
+  padding: 14px 21px;
+}
+.bs button.bsPrimary:hover {
+  background: #201fb8;
+}
+.bsBetween,
+.bs button.bsLine {
+  justify-content: space-between;
+}
+.bs button.bsLine {
+  width: 100%;
+  background: transparent;
+  padding: 16px 2px;
+  border-radius: 0;
+  text-align: left;
+  border-bottom: 1px solid var(--stroke);
+  font-size: 16px;
+  font-weight: 400;
+}
+.bs button.bsLine:hover {
+  color: var(--blue);
+}
+.bs button.bsLine.bsSelected {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+.bsRow {
+  margin: 14px 0;
+}
+.bsOrder,
+.bsPlan,
+.bs details {
+  padding: 19px 0;
+  border-bottom: 1px solid var(--stroke);
+}
+.bsOrder:last-child,
+.bsPlan:last-child {
+  border: 0;
+}
+.bsOrder b,
+.bsPlan b {
+  display: block;
+  font-weight: 500;
+  font-size: 18px;
+  margin: 5px 0;
+}
+.bsOrder .bsBetween > b {
+  flex: 1;
+}
+.bsOrder .bsBetween > b + b {
+  flex: none;
+}
+.bsPlan {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+}
+.bsSymbol {
+  border-radius: 15px;
+  color: var(--blue);
+  background: var(--tint);
+  height: 52px;
+  width: 52px;
+  display: grid;
+  place-items: center;
+}
+.bs .bsPlan button {
+  color: var(--blue);
+  background: var(--tint);
+}
+.bs input:not([type="checkbox"]),
+.bs select,
+.bsFilters label {
+  font: inherit;
+  background: #f6f7fa;
+  border: 1px solid #ebeef3;
+  padding: 13px;
+  border-radius: 14px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+}
+.bs input:not([type="checkbox"]) {
+  width: 100%;
+}
+.bs input[type="range"],
+.bs input[type="checkbox"],
+.bs progress {
+  accent-color: var(--blue);
+}
+.bs progress {
+  width: 100%;
+  height: 10px;
+}
+.bs label {
+  display: block;
+  margin: 15px 0;
+  font-size: 15px;
+}
+.bs form input,
+.bsFilters label {
+  flex: 1;
+}
+.bsFilters label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+}
+.bs .bsFilters label input {
+  padding: 0;
+  border: 0;
+}
+.bs details summary {
+  cursor: pointer;
+  list-style: none;
+  padding-right: 25px;
+  position: relative;
+}
+.bs details summary:after {
+  content: "+";
+  position: absolute;
+  right: 2px;
+  top: 3px;
+  color: var(--blue);
+  font-size: 23px;
+}
+.bs details[open] summary:after {
+  content: "−";
+}
+.bs details summary b {
+  display: block;
+  font-size: 18px;
+  font-weight: 500;
+  margin-top: 6px;
+}
+.bsInset {
+  background: var(--faint);
+  border-radius: 16px;
+  margin: 18px 0;
+  padding: 20px;
+}
+.bs .bsScrim,
+.bsShade {
+  position: fixed;
+  inset: 0;
+  background: #191c3055;
+  border-radius: 0;
+  z-index: 15;
+}
+.bsShade {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 30;
+}
+.bsShade .bsBox {
+  width: min(490px, 100%);
+  max-height: 90dvh;
+  overflow: auto;
+  box-shadow: 0 20px 70px #1719381c;
+}
+.bsFood {
+  width: 100%;
+  height: 146px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+.bs .bsToast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  z-index: 40;
+  width: max-content;
+  max-width: 90vw;
+}
+.bsChart {
+  height: 160px;
+  display: flex;
+  align-items: end;
+  gap: 2%;
+  margin: 24px 0 12px;
+}
+.bsChart button {
+  padding: 0;
+  flex: 1;
+  background: #d9dcff;
+  border-radius: 6px;
+}
+.bsChart .chosen {
+  background: var(--blue);
+}
+.bsEnter {
+  margin: 15px auto;
+  display: flex;
+}
+@media (max-width: 950px) {
+  .bs aside {
+    display: none;
+  }
+  .bs aside.bsOpen {
+    display: flex;
+  }
+  .bs main {
+    margin: 0;
+  }
+  .bs button.bsMenu {
+    display: flex;
+    padding: 5px;
+  }
+  .bs article {
+    margin-top: 32px;
+  }
+}
+@media (max-width: 670px) {
+  .bs main {
+    padding: 0 16px 50px;
+  }
+  .bs header {
+    height: 68px;
+    gap: 6px;
+  }
+  .bs header > span:first-of-type {
+    display: none;
+  }
+  .bs header button:last-child {
+    padding: 10px;
+  }
+  .bs article {
+    gap: 14px;
+  }
+  .bsGrid,
+  .bsDuo {
+    gap: 10px;
+    grid-template-columns: 1fr;
+  }
+  .bsGrid .bsMetric {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 17px 20px;
+  }
+  .bsMetric strong {
+    grid-row: 1/3;
+    grid-column: 2;
+    margin: 0;
+    font-size: 24px;
+  }
+  .bs small {
+    font-size: 13px;
+  }
+  .bsPlan {
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+  }
+  .bsPlan button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .bsHero {
+    min-height: 248px;
+  }
+  .bsFilters label,
+  .bsFilters select {
+    flex: auto;
+    width: 100%;
+  }
+  .bs .bsLine {
+    font-size: 15px;
+  }
+  .bsBox {
+    border-radius: 20px;
+  }
+  .bs h1 {
+    font-size: 35px;
+  }
+  .bs .bsKicker {
+    font-size: 11px;
+  }
+  .bsOrder b {
+    font-size: 16px;
+  }
+  .bs .bsRow button {
+    max-width: 100%;
+  }
+  .bsMark {
+    font-size: 11px;
+  }
+  .bsShade {
+    padding: 12px;
+  }
+}
+
+body:has(.bs) .offline-banner {
+  display: none;
+}
+.bs .bsScrim:hover {
+  background: #191c3055;
+}
+.bsEnter {
+  background: #e8e8ff;
+  color: #1714d9;
+}
+.bs .bsToast {
+  pointer-events: none;
+}
+.bs button.bsToast {
+  cursor: default;
+}
+.bs .bsToast svg {
+  display: none;
+}
+
+.bs .bsToast {
+  border-radius: 18px;
+  padding: 13px 18px;
+  font-size: 14px;
+}

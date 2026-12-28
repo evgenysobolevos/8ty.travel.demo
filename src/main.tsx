@@ -4,3 +4,5 @@ import App from './App';
 import './style.css';
 import './account.css';
 createRoot(document.getElementById('root')!).render(<App/>);
+
+import './space/space.css';
