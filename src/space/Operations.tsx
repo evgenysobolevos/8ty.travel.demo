@@ -10,33 +10,9 @@ export function Operations({page,g,save,nav}:any){
  const adjust=(changes:any)=>{if(!locked)save({...g,...changes,version:g.version+1})}
  const fire=(action:string)=>save(transitionGrowth(g,action,g.version))
  const scope=g.days.length===7?'11–17 января':g.days.join(', ')+' января'
- const context=<div className="opLine"><span className="bsMark">Симуляция · № {g.number}</span><b>{scope} 2027</b><span>{phases[g.status]}</span></div>
+ const context=<div className="opLine"><span className="bsMark">Симуляция · № {g.number}</span><b>{scope} 2027</b><span>{phases[g.status]}</span>{g.units&&<small>Номера {g.units.join(", ")}</small>}</div>
  const primary=(label:string,dest:number)=><button className="bsPrimary" onClick={()=>nav(dest)}>{label}<ArrowRight size={17}/></button>
- const changeDay=(d:number)=>{const days=g.days.includes(d)?g.days.filter((x:number)=>x!==d):[...g.days,d].sort((a,b)=>a-b); if(days.length)adjust({days,extra:0})}
  const margin=(n:number)=>(n>0?'+':'')+rub(n)
- const insight=<div className="bsBox bsTint">
-  <div className="opLine"><Sparkles size={20}/>Агент отеля · модель спроса</div>
-  <h2>{!g.connected?'Нужна сверка остатков':p.net>0?'До '+margin(p.net)+' дополнительной маржи':'Сохраните прямой тариф'}</h2>
-  <p>{p.free} свободно. По модели треть свободных ночей продастся без акции ({p.organic}). {g.rate?('При скидке '+g.rate+'% нужно продать ещё '+p.threshold+' ночей для выхода в плюс. Потенциал — '+p.capacity+'.'):'Расходов на продвижение нет.'}</p>
-  <div className="bsRow">{primary('Сравнить тарифы',12)}<button onClick={()=>nav(1)}>Обсудить с агентом</button></div>
- </div>
- if(page===11)return <>
-  <div className="bsBox opTable">{context}
-   <div className="bsBetween"><h2>Занято {p.sold} из {p.fund} ночей</h2><strong>{Math.round(100*p.sold/p.fund)}%</strong></div>
-   <div className="vMeter"><i style={{width:100*p.sold/p.fund+"%"}}/></div><div className="opLegend">{Object.entries(types).map(([k,label])=><span key={k}><i className={'night'+k}/>{label} · {({B:p.sold,F:p.free,H:p.held,X:p.repair} as any)[k]}</span>)}</div>
-   <div className="opScroll"><div className="opCells">
-    <strong>Номер</strong>{dates.map((d,i)=><button key={d} disabled={locked} aria-pressed={g.days.includes(d)} onClick={()=>changeDay(d)}><small>{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</small>{d}</button>)}
-    {Object.entries(rooms).map(([id,row])=><React.Fragment key={id}><b>№ {id}</b>{[...row].map((c,i)=><button key={i} aria-label={id+', '+dates[i]+' января, '+types[c]} aria-pressed={g.selected?.id===id&&g.selected?.i===i} className={'night'+c+(g.days.includes(dates[i])?'':' mutedNight')} onClick={()=>save({...g,selected:{id,i,c}})}>{types[c]}</button>)}</React.Fragment>)}
-    <strong>Свободно</strong>{dates.map(d=><b key={d}>{stock([d]).free}</b>)}
-   </div></div>
-   {g.selected&&<div className="opPick"><b>№ {g.selected.id} · {dates[g.selected.i]} января · {types[g.selected.c]}</b><p>{tips[g.selected.c]}</p>
-    {!locked&&<button onClick={()=>adjust({days:[dates[g.selected.i]],extra:0})}>Выбрать только эту дату</button>}</div>}
-   <div className="bsBetween"><small>{locked?'Даты зафиксированы в поручении.':'Нажмите на дату, чтобы изменить период расчёта.'}</small><button disabled={locked} onClick={()=>adjust({days:dates,demand:12,extra:0})}>Вся неделя</button></div>
-  </div>
-  {insight}
-  <div className="bsBox"><h2>Смена и фонд</h2><p>Учебная неделя на шесть номеров. Расчёт изолирован от броней отеля. Ремонт исключён из фонда, резерв не продаётся.</p>
-  <div className="bsRow"><button onClick={()=>nav(13)}>Проверить смену</button><button onClick={()=>nav(3)}>Гости и размещение</button><button onClick={()=>nav(8)}>Доступ PMS</button></div></div>
- </>
  if(page===8)return <div className="bsBox">{context}<h2>Права на продвижение</h2><p>Одна кампания на выбранные даты. Требуется подтверждение владельца. Изменения разрешены до отправки на согласование.</p>
  <div className="bsRow"><label>Потолок скидки <select disabled={locked} value={g.cap} onChange={e=>adjust({cap:+e.target.value})}>{[0,15,20].map(v=><option key={v} value={v}>{v}%</option>)}</select></label>
  <label>Бюджет <select disabled={locked} value={g.limit} onChange={e=>adjust({limit:+e.target.value})}>{[0,20000].map(v=><option key={v} value={v}>{rub(v)}</option>)}</select></label>
@@ -50,7 +26,7 @@ export function Operations({page,g,save,nav}:any){
    <div className="bsRow"><button disabled={locked} aria-pressed={g.robot} onClick={()=>adjust({robot:!g.robot,extra:0})}><Bot size={18}/>{g.robot?'Убрать робота':'Добавить робота'}</button><button onClick={()=>nav(7)}>Сравнить оборудование</button></div>
   </div>
   <div className="bsDuo"><div className="bsBox bsTint"><Clock3/><h2>{p.gap?'Не хватает '+p.gap+' мин':'Времени достаточно'}</h2>
-  <p>В учебной смене доступно 180 минут и до 60 резервных минут без доплаты. Проверяем общий объём, без изменения графика.</p>
+  <p>В учебной смене доступно {g.staff} минут. {g.labour?'Доп. время · '+g.labour+' ₽/ч.':'До 60 резервных минут без доплаты.'} График не изменён.</p>
   {!locked&&(p.gap>0||g.extra>0)&&<button onClick={()=>adjust({extra:p.gap?g.extra+p.gap:0})}>{p.gap?'Добавить резерв':'Снять резерв'}</button>}</div>
   <div className="bsBox"><small>Черновик закупки</small><h2>{p.packs} уп. по 6 порций</h2><p>Запас 4 порции. На складе 9, в пути 3. Потребность округлена вверх. Заказ поставщику не отправлен.</p></div></div>
   <div className="bsRow">{primary('К кампании',12)}<button onClick={()=>nav(11)}>К шахматке</button></div></>
@@ -59,7 +35,7 @@ export function Operations({page,g,save,nav}:any){
   <p>СберПремьер · модель прямой продажи. Выберите условия для сравнения при одинаковом спросе.</p>
   <div className="opRates">{[0,15,20].map(r=>{const a=estimate(g,r);return <button key={r} aria-pressed={r===g.rate} disabled={locked} onClick={()=>adjust({rate:r,extra:0})}><span>{r?'Скидка '+r+'%':'Без акции'}</span><strong>{margin(a.net)}</strong><small>{rub(a.price)} / ночь</small></button>})}</div>
   {g.rate>0&&<label className="opRange">Новых ночей · {p.nights} из {p.capacity}<input type="range" min="0" max={p.capacity} value={p.nights} disabled={locked} onChange={e=>adjust({demand:+e.target.value,extra:0})}/></label>}
-  <div className="vMeter"><i style={{width:100*p.forecast/p.fund+'%'}}/></div>
+  <div className="vMeter"><i style={{width:100*p.forecast/Math.max(1,p.fund)+'%'}}/></div>
   <div className="opRows">{[['Прогноз загрузки',p.forecast+' / '+p.fund],['Маржа дополнительных ночей',rub(p.nights*(p.price-4500))],['Скидка для органического спроса',rub(-p.organic*150*g.rate)],['Бюджет кампании',rub(-p.spend)],...(p.resources?[['Ресурсы',rub(-p.resources)]]:[]),['Изменение маржи',margin(p.net)]].map(([l,v])=><div key={l}><span>{l}</span><b>{v}</b></div>)}</div>
   <small>Ночь 15 000 ₽ · переменные расходы 4 500 ₽. Предположение о спросе можно менять. Прирост проверяется после проживания по контрольной группе.</small></div>
   <div className="bsBox bsTint"><div className="opLine"><ShieldCheck size={19}/>Условия запуска · симуляция</div><h2>{phases[g.status]}</h2>

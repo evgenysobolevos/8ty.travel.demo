@@ -93,15 +93,15 @@ export function Rehearsal({ctx,back}:any){
 }
 
 export function Inventory({plan,g,change}:any){
- const [selected,set]=useState(['101',g.days[0]])
+ const [selected,set]=useState([g.units?.[0]||'101',g.days[0]])
  const days=plan.days?.filter((d:number)=>g.days.includes(d)).length?plan.days.filter((d:number)=>g.days.includes(d)):g.days
  const labels:any={B:'Занято',F:'Свободно',H:'Резерв',X:'Ремонт'}
  const room=String(selected[0]),day=Number(selected[1])
- const a=stock(days)
+ const a=stock(days,g.units)
  return <details className="board12"><summary>Шахматка · {a.free} свободно из {a.fund}</summary>
  <p>Выберите даты в верхней строке. Нажмите на ячейку, чтобы узнать статус номера.</p>
  <div><span>№</span>{dates.map(d=><button key={d} disabled={!g.days.includes(d)||days.length===1&&days.includes(d)} aria-pressed={days.includes(d)} onClick={()=>change({days:days.includes(d)?days.filter((x:number)=>x!==d):[...days,d].sort((a,b)=>a-b)})}>{d}</button>)}
- {Object.entries(rooms).map(([id,line])=><React.Fragment key={id}><span>{id}</span>{dates.map(d=><button className={'cell12 c'+line[d-11]} key={d} aria-label={id+' · '+d+' января · '+labels[line[d-11]]} aria-pressed={day===d&&room===id} onClick={()=>set([id,d])}>{({F:'+',B:'●',X:'×',H:'◷'} as any)[line[d-11]]}</button>)}</React.Fragment>)}</div>
+ {Object.entries(rooms).filter(([id])=>!g.units||g.units.includes(id)).map(([id,line])=><React.Fragment key={id}><span>{id}</span>{dates.map(d=><button className={'cell12 c'+line[d-11]} key={d} aria-label={id+' · '+d+' января · '+labels[line[d-11]]} aria-pressed={day===d&&room===id} onClick={()=>set([id,d])}>{({F:'+',B:'●',X:'×',H:'◷'} as any)[line[d-11]]}</button>)}</React.Fragment>)}</div>
  <p aria-live="polite">№ {room} · {day} января · {labels[(rooms as any)[room][day-11]]}</p>
  <button onClick={()=>change({days:g.days})}>Вернуть даты кампании</button></details>
 }

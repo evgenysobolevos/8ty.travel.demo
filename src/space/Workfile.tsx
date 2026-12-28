@@ -37,6 +37,7 @@ export function Workfile({ctx,select}:any){
  const doc=[heading,stamp,...(c.task?.history||[]).map((e:any)=>e.label+' · '+e.note),c.task?[c.task.owner,c.task.due,c.task.closed?'Закрыто':'В работе'].join(' · '):'',!draft?base:'',...rows.map(([k,v]:any)=>k+' — '+v),text].filter(Boolean).join('\n')
  const patch=(fields:any)=>save(updateCase(s,{...c,...fields}))
  return <div className="cwPaper">
+  {c.opsReport&&<details open><summary>Из раздела «Операции»</summary><p>{c.opsReport}</p><button onClick={()=>nav(11,c.opsTab)}>Назад к задаче →</button></details>}
   {kind==="plan"?<Plan ctx={ctx}/>:<><small>{stamp}</small><h2>{heading}</h2>
   {c.task&&<Team key={c.id} ctx={ctx}/>}
   {rows.map(([k,v]:any,i:number)=><div className="cwPair" key={i}>{k}<b>{v}</b></div>)}

@@ -7,6 +7,7 @@ import './refine.css'
 import {Desk} from "./Desk"
 import React, { useState, useEffect } from "react";
 import { CalendarRange, ChartNoAxesCombined, Megaphone, Layers3 } from "lucide-react"
+import {Control} from './Control'
 import {Operations} from "./Operations"
 import {Equipment, Plugins} from "./Showcase"
 import {initialGrowth, estimate, phases} from "./growth.mjs"
@@ -104,7 +105,7 @@ export default function Space({ account, go, connect, act }: any) {
   });
   const [finder,find]=useState(false),[filter,setFilter]=useState('Все'),[origin,remember]=useState(0)
   const [rights,rightsSet]=useState<any>(s.rights||{})
-  const [page, P] = useState(()=>document.querySelector('meta[name="8ty-cowork"]')?1:0),
+  const [page, P] = useState(()=>document.querySelector('meta[name="8ty-operations"]')?11:document.querySelector('meta[name="8ty-cowork"]')?1:0),
     [drawer, D] = useState(false),
     [query, Q] = useState(""),
     [group, G] = useState(""),
@@ -178,7 +179,17 @@ export default function Space({ account, go, connect, act }: any) {
     ),
     t = totals(s);
   const dataLabel = stats ? "Срез отеля · 28 дек 2026" : "Пример · демоданные";
-  function nav(n: number) {
+  const [opTab,showOperations]=useState(0)
+  function nav(n: number,view?:number) {
+    if(n===11){
+      const c=page===1?activeCase(s):null
+      showOperations(view??c?.opsTab??1)
+      if(c?.opsPeriod&&view===c.opsTab){
+        const [from,to]=c.opsPeriod
+        if(from!==s.operations?.from||to!==s.operations?.to)save({...s,operations:{...s.operations,from,to,batch:null}})
+      }
+    }
+
     if(n===1&&page!==1)remember(page)
     M("");setFilter("Все")
     P(n);
@@ -681,7 +692,7 @@ export default function Space({ account, go, connect, act }: any) {
             <button
               data-nav={i} key={label}
               aria-current={page === i ? "page" : undefined}
-              onClick={() => nav(i)}
+              onClick={() => nav(i,0)}
             >
               <Icon size={19} />
               {label}
@@ -708,9 +719,10 @@ export default function Space({ account, go, connect, act }: any) {
           </button>
         </header>
         <article key={page}>
-          {page!==0&&page!==1&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
+          {page!==0&&page!==1&&page!==11&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
           {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
-          {[11,12,13].includes(page)&&work}
+          {page===11&&<Control {...{s,save,nav,g,stats,shift:data.shift,reports:data.reports,items,tab:opTab,openTab:showOperations}}/>}
+          {[12,13].includes(page)&&work}
           {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
           {page===1&&<Desk {...{pulse,run,items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
           {page === 2 && (

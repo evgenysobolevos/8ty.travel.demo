@@ -6,14 +6,14 @@ export const initialGrowth=()=>({
   selected:null,status:'draft',cap:15,limit:20000,connected:true,
   version:1,events:[],number:1,history:[],role:'owner'
 })
-export function stock(days){
-  const cells=Object.values(rooms).flatMap(row=>days.map(day=>row[day-11]))
+export function stock(days,units=Object.keys(rooms)){
+  const cells=Object.entries(rooms).filter(([id])=>units.includes(id)).map(([,row])=>row).flatMap(row=>days.map(day=>row[day-11]))
   const count=code=>cells.filter(x=>x===code).length
   const fund=cells.length-count('X')
   return {fund,sold:count('B'),free:count('F'),held:count('H'),repair:count('X')}
 }
 export function estimate(g,rate=g.rate){
-  const inventory=stock(g.days)
+  const inventory=stock(g.days,g.units)
   const organic=Math.round(inventory.free/3)
   const capacity=inventory.free-organic
   const nights=rate?Math.min(g.demand,capacity):0

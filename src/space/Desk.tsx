@@ -52,7 +52,8 @@ export function Desk(props:any){
  useEffect(()=>{if(panel)dialog.current?.showModal()},[panel])
  const report=weekly(stats,props.shift)
  const action=(n:number,name:string)=>{
-  if(name==='Открыть план'&&current?.kind==='plan'){display(true);expand(true)}
+  if(name==='Вернуться в операции')nav(11,current.opsTab)
+  else if(name==='Открыть план'&&current?.kind==='plan'){display(true);expand(true)}
   else if(name==='Сверить с чеками'&&props.reports?.quotes?.length)panelSet('sales')
   else if(name==='Открыть сверку'&&report)panelSet('payments')
   else if(name==='Открыть прайс')set('Сверить меню')
