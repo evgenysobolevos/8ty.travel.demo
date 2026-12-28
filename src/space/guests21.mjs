@@ -226,6 +226,33 @@ export function economics22(s,ts,g){
  const forecast=Math.round((past||g.price)/Math.max(1,g.visits-(g.kind==='past'?0:1))*.55*returns)
  return {paid,pending,expense,variable,partner,auto,margin,returns,forecast,ltv:Math.round(past*.55)+margin+forecast}
 }
+const contexts25=[
+ ['Ранний рейс',1800,10,'early'],['Деловая встреча',2100,15,'work'],['Завтрак включён',0,45,'included'],['Неспешная прогулка',1500,60,'walk'],
+ ['Поздний подъём',2000,45,'sleep'],['Ограниченный бюджет',1000,30,'budget'],['Нужен детский стул',1900,30,'child'],['Предпочитает ресторан',2400,60,'stay'],
+ ['Самостоятельное питание',0,45,'own'],['Завтрак перед экскурсией',1700,20,'tour'],['Уточняет состав блюд',2300,40,'ask'],['Хочет попробовать местную кухню',1550,60,'local']
+]
+export function meal25(g,s,p,ts){
+ const [purpose,cap,minutes,mode]=contexts25[g.id%12]
+ const h=record25(g,s),own=p.food?.hidden?Infinity:(p.food?.price||800)*2
+ const output=(decision,why,provider=null)=>({purpose,cap,minutes,decision,why,provider})
+ const orders=ts.filter(t=>t.g.id===g.id)
+ if(g.kind==='past'||s.off[g.id]||!g.marketing)return output('Не предлагать','Визит завершён или нет разрешения на предложения')
+ if(s.cases23?.some(a=>a.gid===g.id&&a.kind==='meal')||orders.some(t=>t.key==='food'||t.service?.includes('Завтрак')))return output('Не дублировать','Уже есть запрос, заказ или отказ')
+ if(orders.some(t=>['open','staff','sent'].includes(t.status)))return output('Отложить','Сначала решить вопрос гостя')
+ if(mode==='included')return output('Без доплаты','Питание уже в тарифе. Достаточно показать часы ресторана')
+ if(mode==='own')return output('Не предлагать','Гость выбрал самостоятельное питание')
+ if(mode==='sleep'&&s.tick<3)return output('Напомнить после 10:00','Гость попросил дать ему выспаться')
+ if(mode==='ask'||mode==='child')return output('Сначала уточнить',mode==='child'?'Проверить наличие детского стула':'Запросить состав у кухни')
+ if(g.kind==='in'&&!g.end&&s.tick>=3)return output('Не предлагать','До выезда нет подтверждённого окна')
+ if(mode==='early'||h.wish.includes('с собой'))return output('Спросить о выдаче с собой','Нужно проверить время кухни до раннего выезда')
+ const travel=s.snow?38:24,market=travel<=minutes&&(!s.snow||!g.family)&&cap>=1460
+ const hotel=own<=cap
+ if(!market&&!hotel)return output('Не покупать','Подходящего предложения в бюджете и по времени нет')
+ const w=priority24(g,s)==='budget'?0:priority24(g,s)==='fast'?80:(g.family?8:3)+(s.snow?8:0)
+ const prefer=priority24(g,s)==='balance'&&(g.breakfast||mode==='stay')
+ if(hotel&&(!market||prefer||own<=1460+w*travel))return output('Ресторан отеля',!market?'Поездка в кафе не подходит по времени или погоде':prefer?'Учёл пожелание остаться в отеле':'Экономия времени оправдывает разницу в цене','hotel')
+ return output('Кафе рядом',!hotel?'Ресторан недоступен или выше бюджета':'С учётом времени кафе выгоднее','cafe')
+}
 export function compare22(g,s,pol,ts){
  const c=context22(s)
  const open=ts.some(t=>t.g.id===g.id&&['sent','open','staff'].includes(t.status))
@@ -233,18 +260,20 @@ export function compare22(g,s,pol,ts){
  const list=[]
  const add=(name,hotel,market,title,local,remote,chance,why)=>{
   const candidates=[{name:'Чепош Парк',price:hotel,time:local,external:false},{name:title,price:market,time:remote,external:true}].filter(p=>p.price>0)
-  const weight=(g.family?8:3)+(c.snow?8:0)
+  const weight=priority24(g,s)==='budget'?0:priority24(g,s)==='fast'?80:(g.family?8:3)+(c.snow?8:0)
   candidates.sort((a,b)=>a.price-b.price+weight*(a.time-b.time))
+  if(name==='Завтрак на двоих')candidates.sort((a,b)=>Number(a.external!==(meal.provider==='cafe'))-Number(b.external!==(meal.provider==='cafe')))
   const win=candidates[0]
   if(!win)return
   const history=ts.filter(t=>t.key==='proposal'&&t.service===name&&['paid','declined'].includes(t.status))
   const probability=Math.round((chance*8+100*history.filter(t=>t.status==='paid').length)/(8+history.length))
   const other=candidates[1]
-  const explanation=!other?'Единственное доступное предложение':win.price<=other.price?'Дешевле на '+money21(other.price-win.price):'Экономит '+(other.time-win.time)+' мин за '+money21(win.price-other.price)
+  const explanation=!other?'В условиях запроса остался один вариант':win.price<=other.price?'Дешевле на '+money21(other.price-win.price):'Экономит '+(other.time-win.time)+' мин за '+money21(win.price-other.price)
   list.push({name,win,candidates,probability,history:history.length,why,explanation,weight})
  }
  const ownFood=pol.food?.hidden?0:(pol.food?.price||800)*2
- if(!ts.some(t=>t.g.id===g.id&&t.key==='food'))add('Завтрак на двоих',ownFood,1460,'Кафе рядом',0,24,g.breakfast?78:45,g.breakfast?'Учитываю пожелание о завтраке в номере':'Сравниваю завтрак на двоих')
+ const meal=meal25(g,s,pol,ts)
+ if(meal.provider)add('Завтрак на двоих',ownFood<=meal.cap?ownFood:0,meal.cap>=1460&&meal.minutes>=(c.snow?38:24)&&!(g.family&&c.snow)?1460:0,'Кафе рядом',0,c.snow?38:24,g.breakfast?78:45,meal.why)
  if(g.spa)add('SPA · 60 минут',c.load>90?0:4600,4950,'Студия рядом',0,30,69,'В диалоге был интерес к SPA')
  add('Обратный трансфер',pol.ride?.hidden?0:pol.ride?.price||6500,c.snow?7100:5700,'Служба такси',0,c.snow?40:15,g.family?74:55,'Выезд '+date21(g.end)+' · один класс машины')
  return list.sort((a,b)=>b.probability-a.probability)
@@ -348,11 +377,16 @@ export function transact23(old,people,p,cmd){
   s.preference24??={}
   s.preference24[g.id]=cmd.choice
   s.events.unshift({guest:g.id,text:'Гость уточнил приоритет · '+({budget:'цена',fast:'время',balance:'баланс цены и времени'})[cmd.choice]+'. Только для новых запросов.',kind:'journey',value:0,at:s.tick})
+ }else if(cmd.type==='correct25'){
+  if(g.visits<2)return old
+  s.correction25??={};s.correction25[g.id]=!s.correction25[g.id]
+  if(s.promises23)delete s.promises23[g.id]
+  s.events.unshift({guest:g.id,text:s.correction25[g.id]?'Гость снял прошлую просьбу. План пересмотрен.':'Гость заново подтвердил пожелание.',kind:'journey',value:0,at:s.tick})
  }else if(cmd.type==='promise23'){
   s.promises23??={}
-  if(s.promises23[g.id])return old
+  if(g.kind==='past'||s.promises23[g.id])return old
   s.promises23[g.id]=true
-  s.events.unshift({guest:g.id,text:'Сотрудник проверил · '+memory23(g).promise,kind:'manual',value:0,at:s.tick})
+  s.events.unshift({guest:g.id,text:'Сотрудник проверил · '+(g.kind==='in'?'Пожелания по проживанию':record25(g,s).promise),kind:'manual',value:0,at:s.tick})
  }else{
   if(!r||cmd.number!==r.number)return old
   if(r.origin24&&cmd.type==='paid23'&&s.tick<(r.kind==='ride'?5:2))return old
@@ -404,8 +438,25 @@ export function party24(people){
  const ride=out.find(g=>g.family)||out[0]
  return {ride,meal:out.find(g=>g!==ride)}
 }
+const episodes25=[
+ ['Шум со стороны дороги','Переселили в тихий дом','Стало тихо, 5/5','Проверить тихое размещение до выдачи ключей','Тихий дом вдали от дороги'],
+ ['Не успели на завтрак перед выездом','Собрали ранний завтрак без доплаты','Просили повторить в следующей поездке','Сверить время выезда с кухней','Завтрак с собой до выезда'],
+ ['Водитель задержался на 40 минут','Подали резервную машину, вернули доплату','Попросили сообщать номер машины заранее','Запросить подтверждение водителя за сутки','Машина с фиксированной ценой'],
+ ['В бане не осталось вечерних мест','Освободили бронь при отмене другого гостя','Понравилось время после 19:00','Уточнить интерес к вечерней бане','Свободное время после 19:00'],
+ ['Долгое ожидание ключей','Предоставили камеру хранения и кофе','Просили заранее сообщить готовность','Сверить готовность дома до приезда','Уведомление о готовности дома']
+]
+export function record25(g,s){
+ const old=memory23(g)
+ if(g.visits<2)return old
+ const history=old.history.map((_,i)=>{
+  const a=episodes25[((g.id===4?0:Math.floor(g.id/5)+g.id)+i)%episodes25.length]
+  return {date:(g.winter?'Февраль ':'Май ')+(2026-i),detail:a[0],result:a[1],feedback:a[2],promise:a[3],wish:a[4]}
+ })
+ const ignored=!!s.correction25?.[g.id],last=history[0]
+ return {...old,history,ignored,evidence:ignored?'Гость уточнил · 28 дек':'Запись отеля · '+last.date,promise:ignored?'Уточнить новые пожелания при встрече':last.promise,wish:ignored?'Прошлую просьбу не повторять':last.wish}
+}
 export function memory24(g,s,people){
- const party=party24(people), m=memory23(g), recent=(s.cases23||[]).filter(a=>a.gid===g.id)
+ const party=party24(people), m=record25(g,s), recent=(s.cases23||[]).filter(a=>a.gid===g.id)
  const key=g===party.ride?'ride':g===party.meal?'meal':null
  const requests=recent.filter(a=>a.status!=='closed')
  const last=recent.at(-1), active=requests.find(a=>a.status!=='paid')
@@ -478,6 +529,25 @@ export function shift24(source,people,p){
  return s
 }
 
+export function portrait25(g,s,people,ts){
+ const m=memory24(g,s,people),row=index25(g,s,ts),h=record25(g,s),pending=row.tasks.filter(t=>['open','staff','sent','booked'].includes(t.status)).sort((a,b)=>Number(b.status==='open')-Number(a.status==='open')||rank22(b,s)-rank22(a,s))[0]
+ const inhouse=g.kind==='in',past=g.kind==='past',connected=g.bot||s.joined?.[g.id],urgent=pending?.status==='open'
+ const stage=past?'Визит завершён':inhouse?(g.end?'Проживает':'Выезд по плану сегодня'):g.start?'Заезд '+date21(g.start):'Заезд по плану сегодня'
+ const issue=row.job?.late24?'Нужна сверка с поставщиком':urgent?pending.why:row.job?row.why:pending?pending.title:m.last?m.next:past?'Уточнить пожелания при следующей брони':inhouse?'Проверить впечатления от проживания':s.promises23?.[g.id]?'Подготовка проверена':h.promise
+ const next=row.job?.late24?'Уточнить у поставщика выполнение и оплату · '+title23[row.job.kind]:urgent?pending.action:row.job?title23[row.job.kind]+' · '+states23[row.job.status]:pending?({staff:'Сверить результат с сотрудником',booked:'Дождаться оказания и оплаты',sent:'Жду согласия гостя'})[pending.status]:past||m.last?'Повторные предложения отложены':inhouse?'Уточнить удобное время выезда':s.promises23?.[g.id]?'Встретить гостя при заезде':'До встречи · '+h.wish
+ const items=[
+ ['Бронь',stage+' · '+g.code+' · '+fee23(g.price),'PMS · демо · 28 дек · '+(past?'архив':'подтверждено')],
+ ['Состав',g.family?'Взрослый с ребёнком':'Двое взрослых','Бронь · 28 дек · подтверждено'],
+ ['Цель',h.purpose,'По составу и истории · 28 дек · гипотеза'],
+ ['Связь',connected?'Диалог в 8ty':inhouse?'Через стойку':'Контакт через отель','Состояние смены · 28 дек · без личных контактов'],
+ ['Условия',m.signals[0],m.key?'Поручение · 28 дек · модель':h.evidence+' · '+date21(g.start>0?0:g.start)+' · уточнить'],
+ ['Впечатление',pending?.key==='move'?'Повторная жалоба · оценку запросить после решения':g.review?g.review+' из 5':'Оценки пока нет',g.review?'Отзыв · '+date21(g.end)+' · модель':'Журнал отеля · 28 дек'],
+ ['Приоритет',({fast:'Время',budget:'Цена',balance:'Цена и время'})[priority24(g,s)],s.preference24?.[g.id]?'Ответ гостя · 28 дек · подтверждено':'Настройка по умолчанию · 28 дек · уточнить'],
+ ['Предыдущие визиты',String(g.visits-1)+' · '+fee23(g.previous),'Архив PMS · на 28 дек · модель'],
+ ['Услуги оплачены',fee23(economics22(s,ts,g).paid+value23(s,g).direct),'Сверка отеля · 28 дек · модель']
+ ]
+ return {stage,issue,next,items}
+}
 export function index25(g,s,ts){
  const tasks=ts.filter(t=>t.g.id===g.id)
  const open=tasks.filter(t=>t.status==='open').sort((a,b)=>rank22(b,s)-rank22(a,s))[0]
@@ -486,7 +556,7 @@ export function index25(g,s,ts){
  const urgent=job&&(job.late24||['review','empty'].includes(job.status))
  const promise=g.kind==='arrival'&&g.visits>1&&!s.promises23?.[g.id]
  const extend=g.kind==='in'&&g.end<=1&&!open&&!wait&&!job&&g.marketing&&!s.off[g.id]&&context22(s).load<90
- const why=urgent?(job.late24?'Пропущен срок сверки':states23[job.status]):open?open.key==='ride'&&s.snow?'Снег · встреча без водителя':open.why:job?title23[job.kind]+' · '+states23[job.status]:wait?wait.title:promise?memory23(g).promise:extend?'Можно уточнить продление · проверить наличие':g.kind==='future'?'Заезд '+date21(g.start):memory23(g).purpose
+ const why=urgent?(job.late24?'Пропущен срок сверки':states23[job.status]):open?open.key==='ride'&&s.snow?'Снег · встреча без водителя':open.why:job?title23[job.kind]+' · '+states23[job.status]:wait?wait.title:promise?record25(g,s).promise:extend?'Можно уточнить продление · проверить наличие':g.kind==='future'?'Заезд '+date21(g.start):record25(g,s).purpose
  const score=urgent?job.late24?400:220:open?100+rank22(open,s):wait?.status==='staff'?92:promise?85:job||wait?76:extend?55:g.kind==='past'?0:g.end===0?50:g.start===0?47:Math.max(1,38-g.start)
  const managed=!!(job?.auto&&job.status==='booked'&&!job.late24)||tasks.some(t=>t.by==='8ty'&&['booked','sent'].includes(t.status))
  const tag=urgent||open?'Решить':wait?.status==='staff'?'У сотрудника':job?.status==='quote'||wait?.status==='sent'?'Ждём гостя':managed?'Ведёт 8ty':job||wait?'Проверить':promise?'Обещание':extend?'Продление':''
@@ -501,7 +571,7 @@ export function find25(row,q,s){
  if(id&&!([g.code.toLowerCase(),'№'+g.unit].includes(id.replace(/\s/g,''))))return false
  const tests=checks.filter(([r])=>r.test(x))
  if(tests.length)return tests.every(([,ok])=>ok)
- return !!id||match21(g,x,s)||[row.why,memory23(g).wish,g.name].join(' ').toLowerCase().replace(/ё/g,'е').includes(x)
+ return !!id||match21(g,x,s)||[row.why,record25(g,s).wish,g.name].join(' ').toLowerCase().replace(/ё/g,'е').includes(x)
 }
 export function brief25(s,people,p){
  const tasks=tasks21(s,people,p),jobs=s.cases23||[]
@@ -587,7 +657,7 @@ export function mountGuests21(host,opts){
  }
  function story24(g){
   const m=memory24(g,s,people),last=m.last
-  return `<div class="memory24"><small>${g.visits>1?'Из прошлого визита':'Передано отелю'} · модель</small><strong>${m.signals[0]}</strong><p>${m.signals[1]} · ${m.signals[2]}</p><small>${m.next}</small>${g.kind==='past'?'':'<details><summary>Пожелание гостя · '+({budget:'дешевле',fast:'быстрее',balance:'цена и время'})[priority24(g,s)]+'</summary><small>Смоделировать новый ответ гостя. Учитывается со следующего запроса, текущий заказ сохраняется.</small><div class="tools">'+[['budget','Дешевле'],['fast','Быстрее'],['balance','Баланс']].map(([key,l])=>btn('pref24:'+g.id,l,'ghost',disabled+' data-pref="'+key+'" aria-pressed="'+(priority24(g,s)===key)+'"')).join('')+'</div></details>'}${last?btn('case23:'+g.id,'История решения →','link','data-order="'+last.number+'"'):''}</div>`
+  return `<div class="memory24"><small>${g.visits>1?'Из прошлого визита':'Передано отелю'} · модель</small><strong>${m.signals[0]}</strong><p>${m.signals[1]} · ${m.signals[2]}</p><small>${esc(portrait25(g,s,people,all()).next)}</small>${g.kind==='past'?'':'<details><summary>Пожелание гостя · '+({budget:'дешевле',fast:'быстрее',balance:'цена и время'})[priority24(g,s)]+'</summary><small>Смоделировать новый ответ гостя. Учитывается со следующего запроса, текущий заказ сохраняется.</small><div class="tools">'+[['budget','Дешевле'],['fast','Быстрее'],['balance','Баланс']].map(([key,l])=>btn('pref24:'+g.id,l,'ghost',disabled+' data-pref="'+key+'" aria-pressed="'+(priority24(g,s)===key)+'"')).join('')+'</div></details>'}${last?btn('case23:'+g.id,'История решения →','link','data-order="'+last.number+'"'):''}</div>`
  }
  function impact24(){
   const d=delta24(s,share24),paid=pilot24().filter(a=>a.status==='paid')
@@ -660,16 +730,26 @@ export function mountGuests21(host,opts){
   }).join('')
   return `<div class="count23"><small>${rows.length} · по приоритету · демо</small>${view!=='priority'&&rows.some(g=>eligible21(g,s))?btn('audience','Аудитория ↗','link'):''}</div>${body||'<p class="empty">Нет совпадений. Проверьте другой запрос</p>'}${rows.length>limit?btn('more','Показать ещё · '+(rows.length-limit),'link'):''}`
  }
+ function preference25(g){
+  if(g.kind==='past')return ''
+  const a=meal25(g,s,pol,all())
+  return `<details class="offer22"><summary>Завтрак · ${a.decision}</summary><p>${a.why}.</p><small>План гостя · модель · ${a.purpose}. До ${rub(a.cap)} на двоих, на дорогу до ${a.minutes} мин. ${s.snow?'Снег':'Ясно'}. Приоритет меняется в пожеланиях.</small></details>`
+ }
+ function portraitCard25(g){
+  const v=portrait25(g,s,people,all())
+  return `<section class="portrait25"><small>${v.stage} · ${g.family?'С ребёнком':'Вдвоём'} · визит ${g.visits} · демо</small><h3>${esc(v.issue)}</h3><p>${esc(v.next)}</p>
+  <details><summary>Факты, пожелания и источники</summary>${v.items.map(([l,x,a])=>stat(l+'<small>'+esc(a)+'</small>',esc(x))).join('')}${story24(g)}</details>${preference25(g)}</section>`
+ }
  function passport23(g){
   if(!g)return `<div class="empty">Выберите другую группу или сбросьте поиск.<br>${btn('clear','Все гости','link')}</div>`
-  const m=memory23(g),r=active23(g),t=special(g),checks=tasksFor(g).filter(t=>['booked','sent','staff'].includes(t.status))
+  const m=record25(g,s),r=active23(g),t=special(g),checks=tasksFor(g).filter(t=>['booked','sent','staff'].includes(t.status))
   const promise=s.promises23?.[g.id],inTrip=signal(g)==='connected'
   return `<div class="line">${person23(g)}<div class="tools">${!r&&g.kind!=='past'?btn('new23:'+g.id,'Запрос гостя','ghost',disabled):''}${btn('discuss:'+g.id,'Обсудить','link')}${btn('guest:'+g.id,'Профиль ↗','link')}</div></div><div class="dates23">${g.cat} · ${day(g.start)} — ${day(g.end)}<small>${m.purpose} · визит ${g.visits} · ${inTrip?'В 8ty':'Без входа'}</small></div>
   <div class="tabs">${[['now','Сейчас'],['plan','Поездка'],['past','История'],['money','Ценность']].map(([a,b])=>pick('detail:'+a,b,detail===a)).join('')}</div>
-  ${detail==='past'?chronology(g):detail==='money'?ledger(g):detail==='plan'?renderCase23(g)+exchange(g,tasksFor(g))+personal(g):
-   (t?decision(t):'')+(r?renderCase23(g):'')+checks.map(decision).join('')+story24(g)+
-   `<div class="promise23"><small>${m.evidence}</small><h3>${m.promise}</h3><div class="line"><small>${m.wish}</small>${promise?flag('Проверено','green'):btn('promise23:'+g.id,'Подтвердить проверку','link',disabled)}</div></div>
-   `+
+  ${detail==='now'?portraitCard25(g):''}${detail==='past'?chronology(g):detail==='money'?ledger(g):detail==='plan'?renderCase23(g)+exchange(g,tasksFor(g))+personal(g):
+   (t?decision(t):'')+(r?renderCase23(g):'')+checks.map(decision).join('')+
+   (g.kind==='past'?'':`<div class="promise23"><small>${m.evidence}</small><h3>${g.kind==='in'?'Проверить пожелания по проживанию':!t&&!r&&!checks.length?'Подготовка к встрече':m.promise}</h3><div class="line"><small>${m.wish}</small>${promise?flag('Проверено','green'):btn('promise23:'+g.id,'Подтвердить проверку','link',disabled)}</div></div>
+   `)+
    (!r&&!t?offersView(g,tasksFor(g)):'')}
   `
  }
@@ -686,7 +766,7 @@ export function mountGuests21(host,opts){
   const r=journeys(g).find(a=>a.number===number)||active23(g)||journeys(g).at(-1)
   if(!r)return g.kind==='past'?'':card('Запрос из поездки',`<p>${promise22(g)}.</p>`+btn('new23:'+g.id,'Смоделировать запрос','primary',disabled))
   const a=options23(g,s,pol,r),use=(k,l,cl='ghost')=>btn(k+':'+g.id,l,cl,disabled+' data-order="'+r.number+'"')
-  return `<section class="case23"><div class="line"><small>8ty Connect · № ${r.number}</small>${flag(states23[r.status],r.status==='review'?'amber':'green')}</div>
+  return `<section class="case23"><div class="line"><small>8ty Connect · № ${r.number}</small>${flag(r.late24&&!['paid','closed'].includes(r.status)?'Требуется сверка':states23[r.status],r.status==='review'||r.late24?'amber':'green')}</div>
   <h2>${title23[r.kind]}</h2><p>До ${rub(r.max)} · ${r.priority==='budget'?'важна цена':r.priority==='fast'?'важно время':'цена и время'}${r.fixed?' · фиксированный тариф':''}</p>${r.origin24?'<small>Поручение гостя · демо · '+(r.kind==='ride'?'фиксированный тариф, можно найти замену':'горячий завтрак в отеле')+'</small>':''}
   ${['quote','empty'].includes(r.status)?`<small>Выбор личного агента · модель · ${a[0].weight} ₽ за минуту удобства. Комиссии исключены.</small>`+a.map((o,i)=>`<div class="stat"><div><strong>${o.name}</strong><small>${o.reason||(!i?'Рекомендация · ':'')+'+'+o.minutes+' мин · '+(can23({...r,chosen:o},s,pol)?'автозаказ доступен':'через сотрудника')}</small></div><div><b>${rub(o.price)}</b>${!o.reason?'<br>'+btn('choose23:'+g.id,'Выбрать','link',disabled+' data-order="'+r.number+'" data-provider="'+o.key+'"'):''}</div></div>`).join(''):
   !r.chosen?'<p>Подходящего предложения не было. Списаний нет.</p>':`<div class="box"><h3>${r.chosen.name} · ${rub(r.chosen.price)}</h3><small>${r.receipt?'Подтверждение '+r.receipt:'Ожидает проверки'} · ${r.chosen.hotel?'Услуга отеля':'Внешний поставщик'}</small></div>`}
@@ -713,7 +793,7 @@ export function mountGuests21(host,opts){
   <section class="card queue22"><div class="line"><div class="tools">${['Решить','На контроле','Закрыто'].map((l,i)=>pick('lane:'+i,l+' · '+[todo.length,a.length,all().length-todo.length-a.length][i],lane===i)).join('')}</div>${!lane&&todo.length?btn('batch','Выбрать несколько','link',disabled):''}</div>
   ${lines([todo,a,all().filter(t=>!['open','booked','sent','staff'].includes(t.status))][lane].map(t=>row(t.g,{...t,action:label(t),reason:t.status==='open'?t.reason:status[t.status]})),'Очередь пуста')}</section>`+
   (queue().length?card('Запросы из поездок · '+review.length+' на проверку',queue().slice().reverse().map(r=>stat(btn('case23:'+r.gid,people[r.gid].name+' · '+title23[r.kind],'link','data-order="'+r.number+'"'),states23[r.status])).join('')):'')+
-  card('Обещания перед встречей · '+unattended.length,`<p>Повторные гости сегодняшнего заезда. Проверяю пожелания, записанные отелем.</p>`+unattended.slice(0,4).map(g=>stat(memory23(g).promise,btn('locate:'+g.id,g.name+' →','link'))).join('')+btn('promises','Весь список','link'))+
+  card('Обещания перед встречей · '+unattended.length,`<p>Повторные гости сегодняшнего заезда. Проверяю пожелания, записанные отелем.</p>`+unattended.slice(0,4).map(g=>stat(record25(g,s).promise,btn('locate:'+g.id,g.name+' →','link'))).join('')+btn('promises','Весь список','link'))+
   card('Хронология смены',history())
  }
  function valueView23(){
@@ -760,8 +840,11 @@ export function mountGuests21(host,opts){
   `<details><summary>Как посчитано</summary><p>Доход отеля учитывается один раз после оказания услуги и оплаты. Для новых запросов использую себестоимость предложения. Для остальных услуг расходы от цены в модели — 12% для раннего заезда, 40% для завтрака, 75% для трансфера, 35% для прочих услуг. Дополнительные расходы вычитаю после исполнения. Внешние платежи и сэкономленные минуты отдельно.</p>${g?'<p>LTV складывается из 55% стоимости завершённых визитов, маржи услуг и одного возможного повторного визита с учётом шанса возврата. Шанс зависит от повторов, сезона, отзыва и нерешённой жалобы. Это гипотеза, без калибровки на реальных гостях.</p>':''}</details>`)
  }
  function chronology(g){
-  const m=memory23(g)
-  return card('История отношений','<div class="timeline22">'+history(g)+stat('Проживание · '+day(g.start)+' — '+day(g.end),rub(g.price))+m.history.map(a=>stat(a.date+' · '+a.detail+'<small>'+a.result+'</small>',rub(g.previous/(g.visits-1)))).join('')+(g.review?stat('Оценка',g.review+'/5'):'')+'</div><small>Пожелания и история смоделированы</small>')
+  const m=record25(g,s)
+  const records=m.history.map((a,i)=>stat(a.date+' · '+a.detail+'<small>'+a.result+'</small><small>'+a.feedback+' · запись отеля</small>',rub(g.previous/(g.visits-1)))).join('')
+  return card('История отношений','<small>Модель · суммы прошлых визитов распределены поровну</small>'+
+  (m.history.length?'<div class="memory24"><small>Как прошлый визит изменил план</small><strong>'+m.promise+'</strong><p>'+m.wish+'</p>'+btn('correct25:'+g.id,m.ignored?'Гость снова подтвердил просьбу':'Гость снял прошлую просьбу','ghost',disabled)+'</div>':'')+
+  '<div class="timeline22">'+history(g)+stat((g.kind==='past'?'Завершено':'Бронь')+' · '+day(g.start)+' — '+day(g.end),rub(g.price))+(g.review?stat('Оценка',g.review+'/5'):'')+records+stat('Первый контакт · '+(m.history.length?m.history.at(-1).date:day(Math.min(0,g.start)-5)),'Сайт отеля')+'</div>')
  }
  function exchange(g,ts){
   return card('Путь решения · демо',`<div class="timeline22">${stat('Личный агент',signal(g)==='connected'?'В поездке':'Предпросмотр')}${stat('8ty Connect',ts.some(t=>t.service)?'Вариант выбран':'Проверка вариантов')}${stat('Агент отеля',ts.some(t=>t.status==='open')?'Нужно решение':'Ведёт план')}</div>`+
@@ -797,8 +880,8 @@ export function mountGuests21(host,opts){
   const plan=stat('Заезд · '+day(g.start),g.kind==='in'||g.kind==='past'?'Заселён ранее':'Ожидается')+ts.filter(t=>!['declined','withdrawn'].includes(t.status)).map(t=>stat(label(t),status[t.status])).join('')+stat('Выезд · '+day(g.end),g.kind==='past'?'Завершён':'До 12:00')
   return card('',who(g)+`<p>${g.cat} · ${day(g.start)} — ${day(g.end)}</p>${flag('Визит '+g.visits)} ${flag(signal(g)==='connected'?'В 8ty':'Без входа')} ${flag(promo?'Промо разрешено':'Без промо',promo?'green':'amber')}<div class="choices pad">${(!active23(g)&&g.kind!=='past'?btn('new23:'+g.id,'Запрос гостя','ghost',disabled):'')+btn('askguest','Обсудить с 8ty','link')}${btn('trip','План гостя →','link')}</div><small>Профиль и история смоделированы. Память личного агента недоступна.</small>`)+
    `<div class="tabs">${['Обзор','Поездка','История','Ценность'].map((l,i)=>pick('sub:'+i,l,i===sub)).join('')}</div>`+
-   (sub===0?story24(g):'')+(sub===1?card('План поездки',plan)+renderCase23(g):sub===2?chronology(g):sub===3?ledger(g):
-   card('Решения 8ty',info)+card('Обещание гостю','<p>'+memory23(g).promise+'</p>'+(s.promises23?.[id]?flag('Проверено','green'):btn('promise23:'+id,'Подтвердить проверку','link',disabled)))+renderCase23(g)+card('Что известно отелю',`<p>${g.family?'Путешествует с семьёй':'Размещение для двоих'}<small>Бронь · ${day(g.start)} · подтверждено</small></p>${g.spa?'<p>Интерес к SPA<small>Диалог · 12 декабря · гипотеза</small></p>':''}${g.breakfast?'<p>Хочет завтрак в номер<small>Пожелание при бронировании · 21 декабря · подтверждено</small></p>':''}${g.winter?'<p>Приезжал прошлой зимой<small>История PMS · февраль 2026 · подтверждено</small></p>':''}${promo?btn('block:'+g.id,'Смоделировать отказ от промо','link',disabled):'<small>Коммерческие сообщения исключены.</small>'}`)+
+   (sub===0?portraitCard25(g):'')+(sub===1?card('План поездки',plan)+renderCase23(g):sub===2?chronology(g):sub===3?ledger(g):
+   card('Решения 8ty',info)+(g.kind==='past'?'':card('Обещание гостю','<p>'+(['past','in'].includes(g.kind)?'Проверить пожелания по проживанию':record25(g,s).promise)+'</p>'+(s.promises23?.[id]?flag('Проверено','green'):btn('promise23:'+id,'Подтвердить проверку','link',disabled))))+renderCase23(g)+card('Что известно отелю',`<p>${g.family?'Путешествует с семьёй':'Размещение для двоих'}<small>Бронь · ${day(g.start)} · подтверждено</small></p>${g.spa?'<p>Интерес к SPA<small>Диалог · 12 декабря · гипотеза</small></p>':''}${g.breakfast?'<p>Хочет завтрак в номер<small>Пожелание при бронировании · 21 декабря · подтверждено</small></p>':''}${g.winter?'<p>Приезжал прошлой зимой<small>История PMS · февраль 2026 · подтверждено</small></p>':''}${promo?btn('block:'+g.id,'Смоделировать отказ от промо','link',disabled):'<small>Коммерческие сообщения исключены.</small>'}`)+
    offersView(g,ts)+personal(g))
  }
  function modal(){
@@ -830,7 +913,7 @@ export function mountGuests21(host,opts){
   }
  }
 
- root.innerHTML='<style>'+".brief25{background:linear-gradient(112deg,#f9faff,#edf2ff);border:1px solid #dfe5f5;border-radius:22px;padding:12px 22px 18px}.top25,.main25,.priority25{display:flex;align-items:center;gap:12px}.top25{font-size:14px;color:#403eb5;font-weight:550;gap:7px}.top25>div{margin-left:auto}.main25{justify-content:space-between;margin:9px 0 20px}.main25 h2,.money25 strong{font-size:clamp(22px,2vw,29px);font-weight:600;letter-spacing:-.04em}.brief25 p{color:#454b62;margin:4px 0 0}.money25{background:none;text-align:right;padding:0;white-space:normal;color:#146959}.money25 small{color:#4b546b;font-size:14px}.priority25{border-radius:15px;background:white;padding:14px 18px}.priority25>div{flex:1}.priority25 strong{font-size:17px}.priority25 p{font-size:14px}.priority25 .primary{order:3}.brief25 button:focus-visible{outline:3px solid #5956ed}.brief25 .orb{display:block;flex-shrink:0}@media(max-width:790px){.main25,.priority25,.top25{flex-wrap:wrap}.brief25{padding:10px 14px 14px}.main25{margin:4px 0 12px}.money25{text-align:left}.priority25{padding:12px;gap:6px;justify-content:space-between}.priority25>div{flex-basis:100%}.priority25 .primary{order:0}.top25>div{margin:0}.top25 button{padding:3px 6px}.main25 h2{line-height:1.2}.brief25 p{font-size:14px}.money25 small{font-size:13px}}"+"#passport23>.line:first-child{flex-wrap:wrap}#passport23>.line .tools{flex-wrap:wrap;gap:3px}#passport23 .tools button{padding-inline:9px}.desk23 button:focus-visible{outline:2px solid #4441db;outline-offset:-2px}.wrap .book23 .search:focus-within{box-shadow:0 0 0 2px #5856dc}"+style21+style22+style23+"@media(min-width:791px){.caption23{padding:16px 24px}.caption23 p{margin:5px 0 10px;max-width:65ch}.caption23 .kicker{margin-bottom:5px}.track24 .rail24{margin:2px 0}.track24 .path24{padding:8px 14px}.track24 .line button{min-height:34px}.mast23{margin-bottom:12px}}.memory24 details{margin-top:8px;font-size:13px;color:#363cc4}.memory24 summary{cursor:pointer}.memory24 .tools{flex-wrap:wrap}.track24,.memory24{background:white;border:1px solid #e6e9f1;border-radius:20px;padding:14px 20px;margin-top:14px}.rail24{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0}.path24,.memory24{background:#f4f6fb;border:0;text-align:left;border-radius:14px;padding:14px 16px;white-space:normal;display:block}.path24 strong,.memory24 strong{display:block;font-size:17px;font-weight:600;line-height:1.35;margin:5px 0}.path24:hover{background:#edf0ff}.track24 p,.memory24 p{font-size:14px;margin:8px 0 0}.memory24 p{margin-bottom:6px}.delta24 .line strong{font-size:30px;color:#186659}.bar24{display:grid;grid-template-columns:92px 1fr 88px;gap:10px;align-items:center;font-size:14px;margin:16px 0}.bar24 div{background:#f0f3f9;height:12px;border-radius:8px}.bar24 i{display:block;height:100%;background:#4343ed;border-radius:8px}.bar24+.bar24 i{background:#a9b5d3}.bar24 b{text-align:right}.delta24 details{margin:18px 0 0}.delta24 summary{cursor:pointer;color:#393bd4}.delta24 .tools{flex-wrap:wrap;margin-bottom:8px}@media(max-width:650px){.track24{padding:10px 12px}.rail24{grid-template-columns:1fr;gap:6px}.path24{padding:9px 12px}.track24 .line,.delta24 .line{flex-wrap:wrap}.bar24{grid-template-columns:80px 1fr 66px}.path24 strong{font-size:16px}}"+'</style><div class="wrap"></div><dialog aria-label="Гости · детали"></dialog>'
+ root.innerHTML='<style>'+".brief25{background:linear-gradient(112deg,#f9faff,#edf2ff);border:1px solid #dfe5f5;border-radius:22px;padding:12px 22px 18px}.top25,.main25,.priority25{display:flex;align-items:center;gap:12px}.top25{font-size:14px;color:#403eb5;font-weight:550;gap:7px}.top25>div{margin-left:auto}.main25{justify-content:space-between;margin:9px 0 20px}.main25 h2,.money25 strong{font-size:clamp(22px,2vw,29px);font-weight:600;letter-spacing:-.04em}.brief25 p{color:#454b62;margin:4px 0 0}.money25{background:none;text-align:right;padding:0;white-space:normal;color:#146959}.money25 small{color:#4b546b;font-size:14px}.priority25{border-radius:15px;background:white;padding:14px 18px}.priority25>div{flex:1}.priority25 strong{font-size:17px}.priority25 p{font-size:14px}.priority25 .primary{order:3}.brief25 button:focus-visible{outline:3px solid #5956ed}.brief25 .orb{display:block;flex-shrink:0}@media(max-width:790px){.main25,.priority25,.top25{flex-wrap:wrap}.brief25{padding:10px 14px 14px}.main25{margin:4px 0 12px}.money25{text-align:left}.priority25{padding:12px;gap:6px;justify-content:space-between}.priority25>div{flex-basis:100%}.priority25 .primary{order:0}.top25>div{margin:0}.top25 button{padding:3px 6px}.main25 h2{line-height:1.2}.brief25 p{font-size:14px}.money25 small{font-size:13px}}"+"#passport23>.line:first-child{flex-wrap:wrap}#passport23>.line .tools{flex-wrap:wrap;gap:3px}#passport23 .tools button{padding-inline:9px}.desk23 button:focus-visible{outline:2px solid #4441db;outline-offset:-2px}.wrap .book23 .search:focus-within{box-shadow:0 0 0 2px #5856dc}"+".portrait25{padding:16px;background:#eef2ff;border-radius:16px;margin:12px 0}.portrait25 h3{margin:5px 0;font-size:19px}.portrait25 p{margin:5px 0;color:#404954}.portrait25 summary{cursor:pointer;color:#3934cb;font-size:14px}.portrait25 .stat{flex-wrap:wrap;overflow-wrap:anywhere}.portrait25 .stat>*{max-width:100%}"+style21+style22+style23+"@media(min-width:791px){.caption23{padding:16px 24px}.caption23 p{margin:5px 0 10px;max-width:65ch}.caption23 .kicker{margin-bottom:5px}.track24 .rail24{margin:2px 0}.track24 .path24{padding:8px 14px}.track24 .line button{min-height:34px}.mast23{margin-bottom:12px}}.memory24 details{margin-top:8px;font-size:13px;color:#363cc4}.memory24 summary{cursor:pointer}.memory24 .tools{flex-wrap:wrap}.track24,.memory24{background:white;border:1px solid #e6e9f1;border-radius:20px;padding:14px 20px;margin-top:14px}.rail24{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0}.path24,.memory24{background:#f4f6fb;border:0;text-align:left;border-radius:14px;padding:14px 16px;white-space:normal;display:block}.path24 strong,.memory24 strong{display:block;font-size:17px;font-weight:600;line-height:1.35;margin:5px 0}.path24:hover{background:#edf0ff}.track24 p,.memory24 p{font-size:14px;margin:8px 0 0}.memory24 p{margin-bottom:6px}.delta24 .line strong{font-size:30px;color:#186659}.bar24{display:grid;grid-template-columns:92px 1fr 88px;gap:10px;align-items:center;font-size:14px;margin:16px 0}.bar24 div{background:#f0f3f9;height:12px;border-radius:8px}.bar24 i{display:block;height:100%;background:#4343ed;border-radius:8px}.bar24+.bar24 i{background:#a9b5d3}.bar24 b{text-align:right}.delta24 details{margin:18px 0 0}.delta24 summary{cursor:pointer;color:#393bd4}.delta24 .tools{flex-wrap:wrap;margin-bottom:8px}@media(max-width:650px){.track24{padding:10px 12px}.rail24{grid-template-columns:1fr;gap:6px}.path24{padding:9px 12px}.track24 .line,.delta24 .line{flex-wrap:wrap}.bar24{grid-template-columns:80px 1fr 66px}.path24 strong{font-size:16px}}"+'</style><div class="wrap"></div><dialog aria-label="Гости · детали"></dialog>'
  const el=k=>root.querySelector(k),dialog=el('dialog')
  function draw(){
   const prev=el('#results')?.scrollTop
@@ -878,7 +961,7 @@ async function query(text){
   const prefix=g?g.name+' · ':''
   const context={profile:g?memory24(g,s,people).signals:null,impact:delta24(s,share24),connect:queue().filter(a=>!g||a.gid===g.id).slice(-8).map(a=>[title23[a.kind],states23[a.status],a.chosen?.name,a.chosen?.price]),shift:byTime[s.tick],scope:g?.code||'смена',conditions:context22(s),level:pol.mode,cap:Math.min(pol.limit,context22(s).limit),economics:e,decisions:ts.map(t=>[t.why,t.action,status[t.status],t.reason]),offers:o}
   const last=g?journeys(g).at(-1):null
-  const answer=(!byName&&relevant.length>1?'Уточните код брони — '+relevant.map(g=>g.name+' '+g.code).join(', '):talk24(x,g))??(last&&/заказ|статус|что с |трансфер|поставщик|почему/.test(x)?title23[last.kind]+' · '+states23[last.status]+'. '+last.trail.at(-1).text:/кого встрет|пригла/.test(x)?'На стойке можно предложить план для '+people.filter(p=>p.kind==='arrival'&&signal(p)==='ready').length+' гостей. Автоматической рассылки нет.':/обещан/.test(x)?(g?memory23(g).promise:'Перед встречей осталось проверить обещания для '+people.filter(p=>p.kind==='arrival'&&p.visits>1&&!s.promises23?.[p.id]).length+' повторных гостей.'):limit?((proposal=+limit[1]*(limit[2]?1000:1))>pol.limit?(proposal=null,'Максимум по полномочиям — '+rub(pol.limit)+'. Для повышения измените полномочия.'):'Лимит '+rub(proposal)+'. Открытых действий дороже лимита — '+ts.filter(t=>t.status==='open'&&t.price>proposal).length+'. Применю только после подтверждения. Существующие заказы сохраню.'):
+  const answer=(!byName&&relevant.length>1?'Уточните код брони — '+relevant.map(g=>g.name+' '+g.code).join(', '):talk24(x,g))??(last&&/заказ|статус|что с |трансфер|поставщик|почему/.test(x)?title23[last.kind]+' · '+states23[last.status]+'. '+last.trail.at(-1).text:/кого встрет|пригла/.test(x)?'На стойке можно предложить план для '+people.filter(p=>p.kind==='arrival'&&signal(p)==='ready').length+' гостей. Автоматической рассылки нет.':/обещан/.test(x)?(g?record25(g,s).promise:'Перед встречей осталось проверить обещания для '+people.filter(p=>p.kind==='arrival'&&p.visits>1&&!s.promises23?.[p.id]).length+' повторных гостей.'):limit?((proposal=+limit[1]*(limit[2]?1000:1))>pol.limit?(proposal=null,'Максимум по полномочиям — '+rub(pol.limit)+'. Для повышения измените полномочия.'):'Лимит '+rub(proposal)+'. Открытых действий дороже лимита — '+ts.filter(t=>t.status==='open'&&t.price>proposal).length+'. Применю только после подтверждения. Существующие заказы сохраню.'):
    /марж|доход|выруч|оплат|заработ|ценност|прибыл|ltv/.test(x)?'Оплачено отелю '+rub(e.paid)+', расходы '+rub(e.variable+e.expense)+', маржа '+rub(e.margin)+'. Ждём оплату '+rub(e.pending)+'. Внешние платежи '+rub(e.partner)+'. '+(g?'Оценка LTV '+rub(e.ltv)+'.':''):
    /сам|выполн/.test(x)?actions.map(a=>a.g.name+' · '+label(a)).join('\n')||'Пока ничего не выполнил самостоятельно.':
    /альтер|иначе|другой/.test(x)&&t?'Второй вариант — '+(t.alt||'проверить у администратора')+'. '+focus[1]:
@@ -942,6 +1025,7 @@ async function query(text){
   if(k==='case23'){orderView=+b.dataset.order||null;id=n;return show('case23')}
   if(k==='new23'){id=n;service=null;return show('new23')}
   if(k==='resolve25'){task25=n;return show('resolve25')}
+  if(k==='correct25'){send23(k,n);return draw()}
   if(k==='pref24'){send23('preference24',n,{choice:b.dataset.pref});return draw()}
   if(k==='promise23'){send23(k,n);return draw()}
   if(['choose23','failed23','paid23','manual23','cancel23'].includes(k)){
