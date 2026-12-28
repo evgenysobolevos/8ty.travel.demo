@@ -1,0 +1,29 @@
+.bs.v4 .ops13 .pulse18 section.out20{display:grid;grid-template-columns:1fr minmax(210px,29%);gap:22px;align-items:center;padding:clamp(20px,2vw,30px);background:linear-gradient(112deg,#fff 40%,#edf6ff);border-color:#dbe5f5}
+.kicker20,.send20,.check20{display:flex;align-items:center;gap:8px}
+.kicker20{color:#3f37d7;font:500 14px Onest;margin-bottom:12px}
+.bs.v4 .ops13 .pulse18 .out20 h2{font-size:clamp(22px,1.9vw,30px);letter-spacing:-.043em}
+.bs.v4 .ops13 .pulse18 .out20 p{margin:8px 0 16px}
+.bs.v4 .ops13 .pulse18 button.outGraph20{display:grid;gap:9px;text-align:left;padding:19px;border-radius:20px;background:#ffffffbc;color:#191d35;border:1px solid #e6ecf8}
+.outGraph20>b{font:550 clamp(24px,2.1vw,34px)/1.15 Onest;letter-spacing:-.05em}
+.outGraph20 i{display:flex;height:12px;border-radius:9px;background:#e8edf8;overflow:hidden}
+.outGraph20 i em{background:#6054ec}.outGraph20 i span{background:#33b793}
+.steps20{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:18px 0}
+.steps20>div{text-align:center;color:#697188;font-size:12px;overflow-wrap:anywhere}
+.steps20 i{display:grid;place-items:center;margin:auto auto 6px;border-radius:50px;background:#f1f3f9;width:26px;height:26px;font-style:normal}
+.steps20 .now20{color:#3f30da;font-weight:600}.now20 i{background:#493ce4;color:white}.done20 i{background:#def6eb;color:#086c53}
+.hint20{padding:16px;border-radius:16px;background:#f2f3ff;color:#2c3050;margin:13px 0;line-height:1.45}
+.bs.v4 .ops13 .pulse18 .hint20 p{margin:6px 0 12px;font-size:15px}
+.hint20 label{display:grid;margin:10px 0;gap:4px}
+.bs.v4 .ops13 .pulse18 .check20{padding:9px 0;cursor:pointer;font-size:15px}
+.bs.v4 .ops13 .pulse18 .check20 input{accent-color:#5146eb;width:18px;height:18px}
+.option20{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-radius:13px;font-size:15px}
+.option20 small{display:block}.best20{background:#eef1ff;color:#3329b2}.option20>b{white-space:nowrap}
+.bs.v4 .ops13 .pulse18 .bars17 button[aria-pressed=true]{background:#e8ebff}
+.dialog20{margin:15px 0;max-height:48dvh;overflow-y:auto;padding-right:6px;overflow-wrap:anywhere}
+.dialog20 p{white-space:pre-wrap}
+.user20{padding:12px 16px;width:fit-content;margin-left:auto;border-radius:17px 17px 3px 17px;color:#332996;background:#efefff}
+.send20{margin:15px 0}
+.send20 input{min-width:0;flex:1}
+.bs.v4 .ops13 .pulse18 .send20 button.primary16{padding:13px;flex-shrink:0;display:grid;place-items:center}
+@media(max-width:760px){.bs.v4 .ops13 .pulse18 section.out20{grid-template-columns:minmax(0,1fr);gap:10px;order:1}.bs.v4 .ops13 .pulse18 button.outGraph20{padding:12px;gap:5px}.kicker20{font-size:13px}.steps20>div{font-size:10px}.option20{padding:10px 5px;font-size:14px}.hint20{padding:12px}.out20 .buttons18{gap:4px}}
+

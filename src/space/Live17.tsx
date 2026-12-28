@@ -1,3 +1,4 @@
+import {Plan20,Chat20,useDirector20} from './Director20'
 import {Monitor19,Effect19,Linen19,Explain19} from './Insight19'
 import {observe19,why19} from './monitor19.mjs'
 import React,{useEffect,useState} from 'react'
@@ -68,6 +69,7 @@ export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  },[s,panel,expanded,tab,owner])
  const q=tasks.find(q=>q.id===panel)
  const first=pending[0],paused=z.blocked||z.paused||a.t.incomplete
+ const director=useDirector20(ctx,z,paused,panel)
  const annual=[...done.filter(q=>z.records[q.id].actor==='agent'),...m.linen.orders.filter(r=>r.actor==='agent')]
  const needsHelp=z.fault&&z.records.support?.status!=='done'
  const calc=(k:string)=>tasks.find(q=>q.id===k)
@@ -103,10 +105,12 @@ export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  return <>
  <Top18 {...{tab,select,tabs,open,paused,z,expand,expanded}}/>
  <div className="daily16 live17 pulse18">
- {tab===0&&<Pulse18 {...{m,z,open,jump,talk,first,paused,photo,shift,team,entry,needsHelp,focus,setFocus,expand}}/>}
+ {tab===0&&<Pulse18 {...{director,m,z,open,jump,talk,first,paused,photo,shift,team,entry,needsHelp,focus,setFocus,expand}}/>}
  {panel&&<Sheet18 panel={panel} close={()=>open()} back={trail.length?()=>{set(trail.at(-1)!);remember(trail.slice(0,-1))}:null}>
- {panel==='Меню'&&<section><h2>Инструменты смены</h2>{['Наблюдение','Эффект','Итог','Журнал','Данные','Connect','Правила'].map(l=><button key={l} className="cashrow18" onClick={()=>open(l)}>{l==='Connect'?'Сервисы 8ty Connect':l} <ChevronRight size={16}/></button>)}<button className="cashrow18" onClick={()=>expand('data')}>Подробная аналитика →</button><button className="cashrow18" onClick={()=>expand('guide')}>Разобрать смену по шагам →</button></section>}
+ {panel==='Меню'&&<section><h2>Инструменты смены</h2>{[...(director.p?['План','Диалог']:[]),'Наблюдение','Эффект','Итог','Журнал','Данные','Connect','Правила'].map(l=><button key={l} className="cashrow18" onClick={()=>open(l)}>{l==='Connect'?'Сервисы 8ty Connect':l} <ChevronRight size={16}/></button>)}<button className="cashrow18" onClick={()=>expand('data')}>Подробная аналитика →</button><button className="cashrow18" onClick={()=>expand('guide')}>Разобрать смену по шагам →</button></section>}
  {paused&&<section><h2>{z.blocked?'Связь с PMS потеряна':'Исполнение на паузе'}</h2><p>Сохраняю резервы. Перед продолжением проверю записи и исключу повторные операции.</p><button disabled={!owner} className="primary16" onClick={()=>send(z.blocked?'pms':'pause')}>{z.blocked?'Восстановить PMS':'Продолжить работу'}</button></section>}
+ {panel==='План'&&director.p&&<Plan20 d={director} open={open}/>}
+ {panel==='Диалог'&&director.p&&<Chat20 d={director} open={open}/>}
  {panel==='Наблюдение'&&<Monitor19 {...{m,z,open,owner,send,paused}}/>}
  {panel==='Эффект'&&<Effect19 {...{m,z,open}}/>}
  {panel==='linen'&&!q&&<Linen19 {...{m,z,open}}/>}
@@ -151,7 +155,7 @@ export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  <Rows rows={[[ 'Сумма заказа',rub(b.pay)],...(reversed?[[ 'Возврат гостю',sign(-b.pay)]]:[]),...(b.partner?[[ 'Комиссия 8ty',rub(1500)],['Выплата отелю',rub(b.fee)],...(reversed?[[ 'Отмена комиссии',sign(-1500)],['Отмена выплаты',sign(-b.fee)]]:[])]:[['Кухня',sign(-Math.round(b.pay*.4))]]),['Вклад отелю до стоимости контакта',sign(reversed?0:b.partner?b.fee:b.pay-Math.round(b.pay*.4))],['Вклад 8ty до затрат канала',sign(reversed||!b.partner?0:1500-b.fee)]]}/></details>})}
  {receipt&&<button onClick={()=>chooseReceipt('')}>Показать все заказы</button>}<button onClick={()=>jump(2)}>Перейти к гостям →</button></section>}
  {panel==='Сброс'&&<section><h2>Начать новую смену?</h2><p>Итоги и журнал этой смены сохранятся в архиве. Сохраню последние десять смен.</p><button className="primary16" disabled={!owner} onClick={()=>{ctx.persist({live17:seed17(shift,meal?.price||0,Date.now(),z.run+1),archive17:[{run:z.run,history:z.history,ledger19:z.ledger19,net:m.net,platform:m.platform},...(o.archive17||[])].slice(0,10)});jump(0)}}>Начать заново</button><button onClick={()=>open()}>Отмена</button></section>}
- {panel==='Итог'&&<><section><div className="line16"><h2>Вклад за неделю</h2><div className="pills16"><button aria-pressed={!inside} onClick={()=>toggle(false)}>Отель</button><button aria-pressed={inside} onClick={()=>toggle(true)}>8ty</button></div></div>
+ {panel==='Итог'&&<><section><div className="line16"><h2>Вклад за неделю</h2>{director.p&&<button onClick={()=>open('План')}>Сверка января →</button>}<div className="pills16"><button aria-pressed={!inside} onClick={()=>toggle(false)}>Отель</button><button aria-pressed={inside} onClick={()=>toggle(true)}>8ty</button></div></div>
  <h2 className="sum17">{sign(inside?m.platform:m.net)}</h2>
  {needsHelp&&<p>Замена робота пока не подтверждена. Итог предварительный и не содержит доплаты за замену.</p>}
  <button onClick={()=>open('Эффект')}>Как менялся вклад →</button>
@@ -169,12 +173,12 @@ export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  {panel==='Журнал'&&<section><h2>Журнал смены</h2>{z.history.map((e:any)=><button className="entry16" key={e.seq} onClick={()=>open(names[e.id]?e.id:'Правила')}><small>{when(e.now)} · #{z.run}.{e.seq}</small><b>{names[e.id]||'Агент'}</b><span>{e.text}</span></button>)}
  {o.archive17?.map((b:any)=><details key={b.run}><summary>Смена № {b.run} · отель {sign(b.net)} · 8ty {sign(b.platform)}</summary>{b.history.map((e:any)=><p key={e.seq}>{names[e.id]} · {e.text}</p>)}</details>)}</section>}
  </Sheet18>}
-  {tab===1&&<><section><div className="line16"><h2>Свободные ночи</h2><small>Потенциал продления · модель</small></div>
+  {tab===1&&<><section><div className="line16"><h2>Свободные ночи</h2>{director.p&&<button onClick={()=>open('План')}>Прогноз на январь →</button>}<small>Потенциал продления · модель</small></div>
  <div className="bars17">{a.t.days.map((d,i)=>{const sold=a.t.rooms.filter(r=>r.cells[i]).length+v.stays.filter(r=>r.day===i).length,holes=a.t.allOpen.filter(r=>r.day===i).length-v.stays.filter(r=>r.day===i).length
  return <button key={d} onClick={()=>open('offer')}><b>{holes}</b><i><em style={{height:100*holes/a.t.rooms.length+'%'}}/><span style={{height:100*sold/a.t.rooms.length+'%'}}/></i><small>{short(d)}</small></button>})}</div>
  <p>Синим показаны занятые ночи, зелёным — свободные сразу после выезда. Цифра над днём показывает, скольким гостям можно предложить продление.</p>{entry(calc('offer'))}</section><Board16 {...view}/></>}
  {tab===2&&<><section><h2>Канал приглашений</h2>{entry(calc('reach'))}<button onClick={()=>open('Итог')}>Экономика отеля и 8ty →</button></section><Guests16 {...view}/></>}
- {tab===3&&<><section><h2>Ресурсы смены</h2>{!calc('linen')&&<button onClick={()=>open('linen')}>Бельё · {m.linen.sig.ready+m.linen.obtained} из {m.linen.need} →</button>}{tasks.filter(t=>t.tab===3).map(entry)}
+ {tab===3&&<><section><h2>Ресурсы смены</h2>{director.p&&<button onClick={()=>open('План')}>Закупки и график на январь →</button>}{!calc('linen')&&<button onClick={()=>open('linen')}>Бельё · {m.linen.sig.ready+m.linen.obtained} из {m.linen.need} →</button>}{tasks.filter(t=>t.tab===3).map(entry)}
  {!z.fault&&<button disabled={!owner||paused} onClick={()=>send('fault')}>Проверить отказ робота</button>}</section><Service16 {...view}/></>}
  </div>
  <div id="more18" className="tools18"><button aria-expanded={expanded==='data'} onClick={()=>expand(expanded==='data'?'':'data')}>{expanded==='data'?'Свернуть':(['Аналитика и сверка PMS','Сценарии загрузки','Воронка и каналы','Расчёт смен и закупок'][tab])} <ChevronRight size={17}/></button>

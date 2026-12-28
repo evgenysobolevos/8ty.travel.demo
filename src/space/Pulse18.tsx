@@ -1,3 +1,4 @@
+import {Outlook20} from './Director20'
 import {Growth19,Strip19} from './Insight19'
 import React,{useEffect,useRef,useState} from 'react'
 import {ArrowRight,ArrowUp,ArrowUpRight,ChevronRight,Clock3,Check,Pause,LoaderCircle,SlidersHorizontal,BookOpen,Wallet,MoreHorizontal,X,CalendarDays,ChartNoAxesCombined,Users,History} from 'lucide-react'
@@ -6,7 +7,7 @@ import {names} from './live17.mjs'
 import {week18,question18} from './economy18.mjs'
 import './pulse18.css'
 const sign=(v:number)=>(v>0?'+':'')+rub(v)
-const titles:any={Наблюдение:'Наблюдение',Эффект:'Динамика вклада',Меню:'Инструменты',Сделки:'Заказы и возвраты',Итог:'Экономика',Данные:'Источники',Правила:'Управление',Сброс:'Новая смена',Connect:'Сервисы',Журнал:'История'}
+const titles:any={План:'План на три недели',Диалог:'Управляющий и агент',Наблюдение:'Наблюдение',Эффект:'Динамика вклада',Меню:'Инструменты',Сделки:'Заказы и возвраты',Итог:'Экономика',Данные:'Источники',Правила:'Управление',Сброс:'Новая смена',Connect:'Сервисы',Журнал:'История'}
 export function Sheet18({panel,close,back,children}:any){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{
@@ -24,7 +25,7 @@ export function Top18({tab,select,tabs,open,paused,z,expand,expanded}:any){
  <div className="actions18"><button onClick={()=>open('Данные')}><CalendarDays size={16}/>28 дек — 3 янв</button><button onClick={()=>open('Правила')}><SlidersHorizontal size={16}/>Правила</button><button aria-label="Действия смены" onClick={()=>open('Меню')}><MoreHorizontal size={19}/></button></div></div>
  <div className="nav13">{tabs.map((t:string,i:number)=><button key={i} aria-pressed={tab===i} onClick={()=>{select(i);if(expanded==='guide')setTimeout(()=>document.getElementById("more18")?.scrollIntoView(),30)}}>{t}</button>)}</div></>
 }
-export function Pulse18({m,z,open,jump,talk,first,paused,photo,shift,team,entry,needsHelp,focus,setFocus,expand}:any){
+export function Pulse18({director,m,z,open,jump,talk,first,paused,photo,shift,team,entry,needsHelp,focus,setFocus,expand}:any){
  const {a,v,pending,waiting,done,tasks}=m,days=week18(m)
  const [filter,choose]=useState(0),[metric,mode]=useState(0),[draft,type]=useState(''),[asked,ask]=useState('')
  const day=days[focus]||days.reduce((p,d)=>p.gap>=d.gap?p:d)
@@ -36,6 +37,11 @@ export function Pulse18({m,z,open,jump,talk,first,paused,photo,shift,team,entry,
  const events=z.history.filter((e:any)=>!e.text.startsWith('L3 · резерв')||z.records[e.id]?.status==='reserved')
  const queue=[...waiting,...pending,...tasks.filter(t=>t.status==='team'),...done.slice().sort((x,y)=>z.records[y.id].at-z.records[x.id].at),...tasks.filter(t=>t.status==='skipped')]
  const maxGross=Math.max(...days.map(d=>d.gross),1),maxShifts=Math.max(...days.map(d=>d.minutes+d.desk),1)
+ const askAgent=(q:string)=>{
+  if(director.p&&director.owner&&(/январ|премьер|на неделю|на две|кампани|без робот|план на|следующ|бюджет.*тыс|научил/i.test(q)||!question18(q,m,days,z)[1])){
+   open('Диалог');director.ask(q,!!director.bridge)
+  }else ask(q)
+ }
  const label=['Загрузка','Оборот','Команда']
  return <>
  <section className="brief18"><div className="copy18">
@@ -46,9 +52,10 @@ export function Pulse18({m,z,open,jump,talk,first,paused,photo,shift,team,entry,
  {active&&<button onClick={()=>talk(active)}>Обсудить в Cowork <ArrowUpRight size={15}/></button>}</div></div>
  <div className="land18" style={{backgroundImage:'url("'+(first?.id==='reach'?photo.breakfast:photo.barnhouse)+'")'}}><span>Чепош Парк · Алтай</span></div>
  <div className="ask18">{asked&&<div aria-live="polite"><b>{asked}</b><p>{answer}</p>{link?<button onClick={()=>open(link)}>Открыть расчёт →</button>:<button onClick={()=>talk(active||tasks[0],false,asked)}>Передать вопрос в Cowork ↗</button>}<button onClick={()=>ask('')}>Скрыть</button></div>}
- <form onSubmit={e=>{e.preventDefault();if(draft.trim()){ask(draft.trim());type('')}}}><input aria-label="Спросить агента" placeholder="Спросить 8ty о смене…" value={draft} onChange={e=>type(e.target.value)} maxLength={300}/>
+ <form onSubmit={e=>{e.preventDefault();if(draft.trim()){askAgent(draft.trim());type('')}}}><input aria-label="Спросить агента" placeholder="Спросить 8ty о смене…" value={draft} onChange={e=>type(e.target.value)} maxLength={300}/>
  {!draft&&['Что при спросе 32%?','Что пересмотрел?'].map(l=><button type="button" key={l} onClick={()=>ask(l)}>{l}</button>)}<button aria-label="Задать вопрос" disabled={!draft.trim()} type="submit"><ArrowUp size={18}/></button></form></div>
  </section>
+ <Outlook20 d={director} open={open}/>
  <div className="grid18"><div className="left18">
  <section className="cash18"><div className="line16"><h2>Вклад агента</h2><button onClick={()=>open('Итог')}>Расчёт <ChevronRight size={15}/></button></div>
  <div className="value18">{sign(m.net)} <small>модель недели</small></div>
