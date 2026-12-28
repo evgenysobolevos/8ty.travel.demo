@@ -86,13 +86,14 @@ export function step(old, event, ctx = {}) {
         "Бюджет должен покрывать резерв и расходы",
       );
       Object.assign(s, {
+        rights: Object.fromEntries(Object.entries(event.rights||{}).filter(([,v])=>[1,2,3].includes(v))),
         mode: event.mode,
         limit: event.limit,
         budget: event.budget,
       });
       entry(
         "Правила · L" +
-          s.mode +
+          s.mode + " · исключений " + Object.keys(s.rights).length +
           " · лимит " +
           s.limit +
           " ₽ · бюджет " +
@@ -139,14 +140,15 @@ export function step(old, event, ctx = {}) {
         !s.jobs.some((j) => j.ref === id && active(j)),
         "Заявка уже есть в работе",
       );
+      const policy=s.rights?.[id]||s.mode;
       const auto =
-        s.mode === 3 && ctx.allowed && item.auto && item.price <= s.limit;
+        policy === 3 && ctx.allowed && item.auto && item.price <= s.limit;
       if (item.partner)
         requireThat(
           s.partner && item.price === 10000,
           "Проверьте условия партнёра",
         );
-      const level = s.mode === 1 ? 1 : auto ? 3 : 2;
+      const level = policy === 1 ? 1 : auto ? 3 : 2;
       const cost = level === 1 ? 5 : level === 2 ? 85 : 35;
       const hold = level === 3 ? 45 : 0;
       requireThat(

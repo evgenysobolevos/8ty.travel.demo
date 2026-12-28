@@ -1,9 +1,20 @@
-import React,{useState} from 'react'
+import {estimate,blocks,phases} from "./growth.mjs"
+import {CalendarRange,ChevronRight,Clock3,ArrowUpRight,ArrowRight,MessageSquare,Inbox} from "lucide-react"
+import React,{useState,useEffect,useRef} from 'react'
 import {ArrowUp,Paperclip,Sparkles,Check,ClipboardList,FileSpreadsheet} from 'lucide-react'
 import {previewMenu} from './menu.mjs'
 
-export function Desk({items,chat,ask,nav,queue,work,g,save,s,stats}:any){
- const [mode,set]=useState('Спросить')
+export function Desk({items,chat,ask,nav,queue,work,g,save,s,stats,place,origin,jobs}:any){
+ const [mode,set]=useState(origin===4||s.menuDraft?.length?'Сверить меню':origin===2?'Поручения':'Спросить')
+ const [section,focus]=useState('План')
+ const a=estimate(g), risks=blocks(g)
+ const rub=(n:number)=>n.toLocaleString('ru-RU')+' ₽'
+ const scope=(g.days.length===7?'11–17':g.days.join(', '))+' января'
+ const context=origin===6||origin===14?'Сколько оплачено по PMS?':origin===3?'Кто ждёт ответа?':origin===13?'Хватит ли смены?':origin===8?'Как включить авто?':'Как увеличить загрузку?'
+ const next=risks.includes('Сверьте остатки')?8:a.gap&&g.status==='draft'?13:12
+ const nextLabel=next===8?'Проверить доступ':next===13?'Проверить смену':'Открыть кампанию'
+ const end=useRef<HTMLDivElement>(null)
+ useEffect(()=>{if(end.current)end.current.scrollTop=end.current.scrollHeight},[chat,mode])
  const [input,write]=useState('')
  const [warning,warn]=useState('')
  const menu=items.filter((a:any)=>a.group==='Меню'&&a.price)
@@ -26,22 +37,24 @@ export function Desk({items,chat,ask,nav,queue,work,g,save,s,stats}:any){
   save({...s,overrides,menuDraft:null,log:[{time:new Date().toISOString(),ref:'Меню',text:'Обновление в демо · '+draft.map((r:any)=>r.name+' '+r.old+' → '+r.price+' ₽').join(', ')},...s.log]})
   warn('Меню обновлено в демо. Предыдущие заказы сохранены.')
  }
- return <div className="deskGrid">
-  <div className="deskMain">
-   <div className="bsRow">{['Спросить','Сверить меню','Поручения'].map(m=><button key={m} className={m===mode?'bsSelected':''} onClick={()=>set(m)}>{m}{m==='Сверить меню'&&draft?.length?' · '+draft.length:''}</button>)}</div>
-   {mode==='Спросить'&&<>
-    <div className="bsBox deskPrompt">
-     <Sparkles size={25} color="#3027dd"/><h2>Что поручить агенту?</h2>
-     <form onSubmit={e=>{e.preventDefault();ask(input);write('')}}>
-      <textarea rows={3} value={input} placeholder="Проверь загрузку на январь…" aria-label="Вопрос агенту" onChange={e=>write(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(input);write('')}}}/>
-      <div className="bsBetween"><button type="button" onClick={()=>set('Сверить меню')}><Paperclip size={16}/>Прайс</button><button className="bsPrimary" disabled={!input.trim()} aria-label="Задать вопрос"><ArrowUp size={18}/></button></div>
-     </form>
-     <small>Локальный деморежим · ответы по данным отеля и сценариям</small>
-    </div>
-    {chat.map(([q,r,n,name]:any,i:number)=><div className="bsBox" key={i}><small>{q}</small><p>{r}</p><button onClick={()=>nav(n)}>{name} →</button></div>)}
-    <div className="bsRow">{['Как увеличить загрузку?','Хватит ли смены?','Кто ждёт ответа?','Сколько стоит трансфер?','Что с бюджетом?','Как включить авто?'].map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</div>
-   </>}
-   {mode==='Поручения'&&<>{work}<div className="bsBox"><h2>Обращения · {queue.length}</h2>{queue.map((j:any)=><p key={j.id}>{j.name} · {j.id}</p>)}<button onClick={()=>nav(2)}>Разобрать заявки →</button></div></>}
+ return <div className="vDesk">
+ <div className="vTabs">{['Спросить','Сверить меню','Поручения'].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>set(m)}>{m}{m==='Сверить меню'&&draft?.length?' · '+draft.length:m==='Поручения'?' · '+(queue.length+1):''}</button>)}<button onClick={()=>nav(origin)}>{place}<ArrowUpRight size={14}/></button></div>
+ <div className="deskGrid"><div className="deskMain">
+   {mode==='Спросить'&&<div className="bsBox vThread">
+    <div className="vChatTitle"><Sparkles size={21}/><b>Агент Чепоша</b><small>Локальные сценарии</small></div>
+    {!chat.length&&<div className="vWelcome"><h2>Что разобрать вместе?</h2>
+      <p>Открыт раздел «{place}». Могу сравнить тарифы, проверить загрузку команды или подготовить изменения в меню.</p>
+      {Array.from(new Set([context,'Хватит ли смены?','Кто ждёт ответа?','Сколько стоит трансфер?','Что с бюджетом?','Как включить авто?'])).map(q=><button key={q} onClick={()=>ask(q)}>{q}<ArrowRight size={16}/></button>)}</div>}
+    {!!chat.length&&<div className="vMessages" ref={end} role="log">
+     {[...chat].reverse().map(([q,r,n,name]:any,i:number)=><div className="vTurn" key={i}><div>{q}</div><span><Sparkles size={16}/>8ty</span><p>{r}</p><button onClick={()=>nav(n)}>{name}<ArrowRight size={15}/></button></div>)}
+    </div>}
+    <form className="vWrite" onSubmit={e=>{e.preventDefault();ask(input);write('')}}>
+     <textarea rows={2} placeholder="Поручите задачу или задайте вопрос" value={input} aria-label="Вопрос агенту" onChange={e=>write(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(input);write('')}}}/>
+     <div className="bsBetween"><button type="button" onClick={()=>set('Сверить меню')}><Paperclip size={17}/> Прайс</button>
+     <button type="button" onClick={()=>ask(context)}>{context}</button><button className="bsPrimary" disabled={!input.trim()} aria-label="Задать вопрос"><ArrowUp size={18}/></button></div>
+    </form>
+   </div>}
+   {mode==='Поручения'&&<>{work}<div className="bsBox"><h2>Обращения · {queue.length}</h2>{jobs(queue)}<button onClick={()=>nav(2)}>Разобрать заявки →</button></div></>}
    {mode==='Сверить меню'&&<div className="bsBox"><FileSpreadsheet/><h2>Обновление прайса</h2><p>Загрузите CSV или TSV до 256 КБ. Код или точное название, затем цена в рублях через точку с запятой. Обработка на устройстве.</p>
    <div className="bsRow"><label className="deskLoad">Выбрать файл<input type="file" accept=".csv,.tsv,.txt" onChange={async e=>{
      const file=e.target.files?.[0];e.target.value=''
@@ -54,7 +67,19 @@ export function Desk({items,chat,ask,nav,queue,work,g,save,s,stats}:any){
    {!!draft?.length&&<><small>Изменения · {draft.length} · прежняя и новая цена</small>{draft.map((r:any)=><div key={r.ref} className="bsOrder"><b>{r.name}</b><p>{r.old} → {r.price} ₽</p></div>)}<div className="bsRow"><button className="bsPrimary" onClick={publish}>Подтвердить в демо</button><button onClick={()=>{save({...s,menuDraft:null});warn('Черновик удалён')}}>Отменить</button></div></>}
    <button onClick={()=>nav(4)}>Открыть каталог →</button></div>}
   </div>
-  <div className="deskRail"><div className="bsBox"><small>Контекст работы</small><h2>Чепош Парк</h2><button onClick={()=>nav(11)}>Январь · {g.days.join(', ')} →</button><button onClick={()=>nav(4)}>Каталог · {items.length} →</button><button onClick={()=>nav(14)}>{stats?'Срез PMS · 27.12':'Продажи'} →</button></div>
-  <div className="bsBox bsTint"><ClipboardList size={22}/><h2>На контроле</h2><button onClick={()=>set('Поручения')}>Кампания № {g.number} →</button><button onClick={()=>nav(2)}>Ждут ответа · {queue.length} →</button><button onClick={()=>nav(9)}>Журнал →</button></div></div>
- </div>
+  <div className="deskRail">
+   {mode==='Сверить меню'?<div className="bsBox"><small>Источник · каталог отеля</small><h2>Меню · {menu.length} с ценой</h2>
+   <p>Загрузите прайс с кодами, например</p>{menu.slice(0,3).map((a:any)=><div className="bsOrder" key={a.ref}><b>{a.name}</b><code>{a.ref};{a.price}</code></div>)}
+   <p>Только изменённые строки попадут на согласование.</p></div>:
+   <div className="bsBox vSheet"><small>Задача № {g.number} · симуляция</small><h2>Заполнить свободные ночи</h2>
+    <div className="vTabs">{['План','Расчёт','Источники'].map(k=><button key={k} aria-pressed={k===section} onClick={()=>focus(k)}>{k}</button>)}</div>
+    {section==='План'&&<><small>{scope} · {phases[g.status]}</small><div className="vSteps">
+    {[[g.connected,'Проверить фонд',a.free+' свободных ночей',11],[a.net>0,'Сравнить скидки',rub(a.net)+' · прогноз',12],[!a.gap,'Спланировать смену',a.gap?'Нужно ещё '+a.gap+' мин':'Времени достаточно',13],[['approved','live','closed','unknown'].includes(g.status),'Согласовать показ',phases[g.status],12]].map(([ok,l,h,n]:any)=><button onClick={()=>nav(n)} key={l}><i className={ok?'vDone':''}>{ok?<Check size={16}/>:<Clock3 size={15}/>}</i><span>{l}<small>{h}</small></span><ChevronRight size={15}/></button>)}</div>
+    <button className="bsPrimary" onClick={()=>nav(next)}>{nextLabel}<ArrowRight size={16}/></button></>}
+    {section==='Расчёт'&&<><small>Прогноз изменения маржи</small><h3>{rub(a.net)}</h3><div className="opRows">{[0,15,20].map(v=><div key={v}>{v?'Скидка '+v+'%':'Без акции'}<b>{rub(estimate(g,v).net)}</b></div>)}</div><p>Одинаковый спрос для сравнения. Расход на показ включён.</p><button onClick={()=>nav(12)}>Изменить условия</button></>}
+    {section==='Источники'&&<><p>Учебная неделя из шести номеров. Учёт PMS ведётся отдельно.</p><button onClick={()=>nav(11)}>Шахматка · {scope}</button><button onClick={()=>nav(4)}>Каталог · {items.length}</button><button onClick={()=>nav(14)}>{stats?'Срез PMS · 27.12':'Продажи'}</button></>}
+   </div>}
+   <div className="bsBox vMini"><button onClick={()=>set('Поручения')}><Inbox size={17}/>Ждут ответа · {queue.length}</button><button onClick={()=>nav(9)}>Журнал →</button></div>
+  </div>
+ </div></div>
 }

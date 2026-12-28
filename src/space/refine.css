@@ -1,0 +1,179 @@
+.bs.v4{--ink:#181a22;--dim:#686d7c;--stroke:#e6e8ed;--blue:#2923e6;--tint:#edeeff;--faint:#f6f7fa;font-size:15px;letter-spacing:-.012em}
+.bs.v4 main{padding-inline:clamp(20px,3.8vw,72px);max-width:1600px}
+.bs.v4 article{max-width:1240px;gap:18px;margin-top:24px}
+.bs.v4 header{height:68px;flex-wrap:nowrap;gap:12px;border-color:#e3e5ec}
+.bs.v4 header button{background:#fff;margin:0;padding:10px 15px;white-space:nowrap;border:1px solid #e8e9ef}
+.bs.v4 button{letter-spacing:-.012em}
+.bs.v4 header button:hover,.bs.v4 .vActions button:hover{background:#eeefff;color:var(--blue)}
+.bs.v4 header .vFind{background:transparent;border-color:transparent}
+.vBarTools,.vCrumb,.vTop,.vBrief span,.vLegend,.vEvent,.vQuery{display:flex;align-items:center;gap:9px}
+.vBarTools{margin-left:auto}
+.vTop{justify-content:space-between;margin:3px 0 7px;flex-wrap:wrap}
+.vTop span{font-size:13px;color:var(--dim)}
+.bs.v4 .vTop h1{font:500 clamp(31px,3.3vw,49px)/1.16 Onest;letter-spacing:-.052em;margin:0}
+.bs.v4 h2{font:500 23px/1.26 Onest;letter-spacing:-.038em}
+.bs.v4 h3{font:500 clamp(24px,2.4vw,36px)/1.2 Onest}
+.bs.v4 p{font-size:15px;line-height:1.55}
+.bs.v4 .bsBox{padding:clamp(19px,2vw,30px);border:1px solid #e9ebf1;border-radius:22px;box-shadow:0 2px 6px #16194303}
+.bs.v4 .bsBox>h2:first-child,.vPair h2{margin-top:0}
+.bs.v4 .bsBox .bsRow:last-child{margin-bottom:0}
+.bs.v4 .bsPrimary{padding:12px 19px}
+.bs.v4 .bsLogo{padding:8px 12px 19px}
+.bs.v4 .bsLogo .brand{width:63px}
+.bs.v4 .bsLogo small{font-size:10px;line-height:1.4;color:#565c6c}
+.bs.v4 .bsHotel{margin-bottom:14px;background:#f7f8fa;border-radius:15px}
+.bs.v4 nav button{border-radius:11px;gap:12px;font-size:14px;min-height:37px;padding:8px 12px;color:#444957}
+.bs.v4 nav button:nth-child(5){padding-left:12px;color:#444957}
+.bs.v4 nav button svg{stroke-width:1.65}
+.bs.v4 nav button[aria-current]{background:#eeefff;color:#2421d4;font-weight:500}
+.bs.v4 nav button:last-child{margin:0}
+.bs.v4 nav{gap:2px}
+.bs.v4 nav button:is(:nth-child(6),:nth-child(9),:nth-child(13)){position:relative;margin-top:17px}
+.bs.v4 nav button:is(:nth-child(6),:nth-child(9),:nth-child(13)):before{content:'';position:absolute;top:-10px;height:1px;background:var(--stroke);left:12px;right:12px}
+.bs.v4 .bsExit{font-size:13px}
+.vPair{display:grid;grid-template-columns:1.23fr 1fr;gap:18px;min-width:0}
+.vPair>*{min-width:0}
+.vScenic,.vBrief{min-height:278px;padding:clamp(22px,2.1vw,36px);border-radius:23px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.vScenic{isolation:isolate;position:relative;background:#29353a;color:white}
+.vScenic img,.vScenic:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.vScenic:after{content:'';background:linear-gradient(140deg,#0813249c,transparent 65%),linear-gradient(0deg,#071222df,transparent 60%);z-index:-1}
+.bs.v4 .vScenic h2{font-size:clamp(30px,2.6vw,43px);margin-top:5px}
+.vScenic span{font-size:14px}
+.vShift{display:flex;align-items:end;gap:clamp(10px,2vw,45px)}
+.bs.v4 .vShift button{padding:0;align-items:flex-start;color:white;font-size:14px;flex-direction:column;gap:1px;background:transparent}
+.vShift b{font-size:37px;line-height:1.15;letter-spacing:-.045em;font-weight:500}
+.bs.v4 .vShift button:last-child{margin-left:auto;background:#ffffff30;backdrop-filter:blur(16px);padding:11px}
+.bs.v4 .vShift button:hover{color:#d8e6ff}
+.vBrief{background:radial-gradient(ellipse at 115% -35%,#c9b8ff,transparent 62%),linear-gradient(140deg,#e7edff,#f0eeff);border:1px solid #e2e3fb}
+.vBrief span{color:#322acb;font-weight:500}
+.bs.v4 .vBrief h2{font-size:clamp(23px,2.2vw,33px);margin:23px 0 0}
+.bs.v4 .vBrief p{margin:8px 0 22px;color:#414862}
+.bs.v4 .vBrief .bsRow{margin:auto 0 0;gap:7px}
+.bs.v4 .vBrief .bsRow button:not(.bsPrimary){background:#ffffffa8}
+.bs.v4 .vActions button{width:100%;justify-content:flex-start;background:none;padding:12px 0;gap:14px;text-align:left;border-radius:12px;font-size:16px}
+.vActions button>svg{margin-left:auto;color:var(--dim)}
+.vActions i,.vApp{display:grid;place-items:center;width:40px;height:40px;background:#ebedff;color:#3734d4;border-radius:13px;flex-shrink:0}
+.vActions button:nth-child(3) i,.vApp0{background:#def6eb;color:#086b4a}
+.vActions button:nth-child(4) i,.vApp2{background:#fff0dc;color:#aa5b04}
+.vActions button:nth-child(5) i,.vApp3{background:#e5f3fe;color:#0a6598}
+.bs.v4 .vActions small{font-size:13px}
+.vTrend{min-width:0}
+.vTrend .bsBetween button{padding:10px}
+.vChartTitle{display:flex;align-items:center;gap:14px;margin:12px 0;flex-wrap:wrap}
+.vChartTitle b{font-size:28px;font-weight:500;letter-spacing:-.04em}
+.vGraph{display:flex;gap:4px;overflow-x:auto;background:repeating-linear-gradient(to top,transparent 0 38px,#eeeef5 38px 39px)}
+.bs.v4 .vGraph button{padding:0;flex:1;background:transparent;display:flex;flex-direction:column;min-width:26px;border-radius:0}
+.vGraph span{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:147px;width:100%}
+.vGraph i{border-radius:6px 6px 2px 2px;width:32%;max-width:24px;background:#8b8afb}
+.vGraph i+i{background:#a3dbcc}
+.vGraph button:hover i:first-child,.vGraph button[aria-pressed=true] i:first-child{background:#3429e8}
+.vGraph button[aria-pressed=true] i+i{background:#37a88c}
+.bs.v4 .vGraph small{font-size:12px;white-space:nowrap;height:19px}
+.bs.v4 .vTrend.bsBox .vGraph button{min-width:43px}
+.vLegend{gap:16px;font-size:13px;margin:14px 0 8px;flex-wrap:wrap}
+.vLegend span:before{content:'';display:inline-block;width:10px;height:10px;background:#8887f7;margin-right:6px;border-radius:3px}
+.vLegend span+span:before{background:#73c9b4}
+.vLegend small{margin-left:auto}
+.vProfile{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+.vProfile img{width:100%;object-fit:cover;height:250px;border-radius:15px}
+.vProfile>div{min-width:0}
+.vProfile>div>div:not(.opRows),.vChips{display:flex;gap:6px;max-width:100%;overflow-x:auto;padding-block:6px}
+.bs.v4 .vProfile button,.bs.v4 .vChips button{padding:10px 14px;white-space:nowrap;flex-shrink:0}
+.bs.v4 .vChips button{background:white;border:1px solid var(--stroke)}
+.bs.v4 :is(.vProfile,.vChips) button[aria-pressed=true]{color:white;background:#20212a}
+.bs.v4 .vChips button[aria-pressed=true] small{color:white}
+.vEvent{padding:15px 0;align-items:flex-start;border-bottom:1px solid var(--stroke);gap:17px}
+.vEvent svg{flex-shrink:0;color:#7066f6;margin-top:4px}
+.vEvent b{display:block;font-weight:500;margin:5px 0}
+.vFinder{border:0;box-shadow:0 30px 90px #070d3036;width:min(560px,94%);border-radius:22px;max-height:70vh;padding:0}
+.vFinder::backdrop{background:#11132a47;backdrop-filter:blur(5px)}
+.vFinder>div{padding:14px}
+.vFinder .vQuery{background:white;position:sticky;top:0;padding:10px}
+.bs.v4 .vQuery input{flex:1;min-width:0}
+.bs.v4 .vFinder>div>button{width:100%;justify-content:start;text-align:left;background:white;border-radius:12px}
+.bs.v4 .vFinder>div>button:hover{background:var(--tint)}
+.vFinder>div>button svg:last-child{margin-left:auto}
+.bs.v4 .opDevice img{width:100%;height:184px;object-fit:contain;mix-blend-mode:multiply;margin-bottom:12px}
+.bs.v4 button.opDevice{border:1px solid #e5e7ee;justify-content:flex-start}
+.bs.v4 button.opDevice strong{margin-top:auto;color:var(--blue)}
+.bs.v4 .appTile{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;align-content:start}
+.bs.v4 .appTile>*{grid-column:1/-1}
+.bs.v4 .appTile .bsBetween{margin-bottom:8px}
+.bs.v4 .appTile h2{margin:0}
+.bs.v4 .appTile details{padding:8px 0;font-size:14px}
+.bs.v4 .appTile .vApp svg{color:inherit}
+.bs.v4 .bsSymbol img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.bs.v4 .bsTrip h2{font-size:clamp(31px,3vw,41px)}
+.bs.v4 .opCells button{font-size:13px;min-height:52px}
+.bs.v4 .opCells{gap:4px}
+.bs.v4 .opCells>:nth-child(8n+1){position:sticky;left:0;background:#fff;z-index:1;align-self:stretch;display:grid;align-items:center}
+.bs.v4 .opTable .nightB{background:#e7ebff;color:#2d34a9}
+.bs.v4 .opTable .nightF{background:#e5f7f1;color:#10694e}
+.bs.v4 .opCells button[aria-pressed=true]:not([class]){background:#f5f6fa;color:#313447}
+.bs.v4 .bsTint{background:linear-gradient(110deg,#edf0ff,#f1efff)}
+.bs.v4 .bsGrid .bsMetric{padding:21px}
+.bs.v4 .bsGrid .bsMetric strong{font-size:clamp(20px,2vw,33px)}
+.bs.v4 .bsInset{border-radius:16px}
+.vMeter{height:14px;background:#ebeff7;border-radius:20px;margin:18px 0;overflow:hidden}
+.vMeter i{display:block;height:100%;background:#3fa78b;border-radius:20px}
+@media(min-width:951px){body:has(.bs.v4) .offline-banner{display:none}.bs.v4 aside{width:234px;padding:15px 12px}.bs.v4 main{margin-left:234px}}
+@media(max-width:1110px){.vPair{grid-template-columns:1fr 1fr}.vShift{gap:16px}.vShift b{font-size:30px}.vShift button:last-child{display:none!important}.bs.v4 .vBrief .bsRow button{padding:10px 11px}.bs.v4 .vShift button{font-size:13px}}
+@media(max-width:950px){.bs.v4 header{height:60px}.bs.v4 .vFind span{display:none}.bs.v4 main{padding-inline:16px}}
+@media(max-width:820px){.vPair,.vProfile{grid-template-columns:minmax(0,1fr)}.bs.v4 .vScenic,.bs.v4 .vBrief{min-height:218px}.bs.v4 .vBrief h2{margin-top:14px}.vProfile img{height:180px}.bs.v4 .vBrief p{margin-bottom:14px}.bs.v4 .vTop h1{font-size:31px}}
+@media(max-width:670px){.bs.v4 header,.vBarTools{gap:4px}.bs.v4 header button{padding:9px 10px;font-size:13px}.bs.v4 .vTop span{font-size:12px}.bs.v4 .vTop h1{font-size:29px}.bs.v4 article{margin-top:15px;gap:13px}.bs.v4 .bsBox{padding:18px}.bs.v4 .bsMenu{margin-right:auto}.bs.v4 .vBarTools{margin:0}.bs.v4 header button:last-child{margin-left:0}.bs.v4 .vScenic{min-height:194px}.bs.v4 .vBrief{min-height:0}.bs.v4 .opDevice img{height:145px}.bs.v4 .vFinder{margin:8vh auto auto}.bs.v4 .bsMetric{display:flex;flex-direction:column}.bs.v4 .vGraph{scrollbar-width:thin}.bs.v4 .bsGrid .bsMetric strong{margin:0;font-size:25px}.bs.v4 .vActions button{font-size:15px}.bs.v4 .vTop{margin-bottom:2px}.vPair{gap:12px}.bs.v4 .opTable .bsBetween>strong{font-size:24px}}
+
+.bs.v4 header>button:last-child{margin-left:0}
+.bs.v4 .vTabs{display:flex;align-items:center;gap:4px;padding-block:6px;overflow-x:auto;margin-bottom:12px}
+.bs.v4 .vTabs button{flex:none;padding:9px 14px;color:#686b7a;background:transparent;border-radius:12px}
+.bs.v4 .vTabs button[aria-pressed=true]{color:#2521c9;background:#eaebff}
+.vDesk>.vTabs button:last-child{margin-left:auto}
+.vDesk .deskGrid{grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);align-items:start}
+.vThread{display:flex;flex-direction:column;min-height:570px}
+.vChatTitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vChatTitle svg,.vTurn span{color:#3731df}
+.vChatTitle small{margin-left:auto}
+.vWelcome{margin:38px 0 22px}
+.bs.v4 .vWelcome h2{font-size:29px}
+.bs.v4 .vWelcome button{width:100%;justify-content:space-between;text-align:left;background:white;border-radius:9px;padding:11px 6px;border-bottom:1px solid #f1f1f6}
+.bs.v4 .vWelcome button:hover{background:#f6f7fa}
+.vWelcome svg,.vSteps svg{color:#808596}
+.vMessages{max-height:46vh;overflow:auto;margin:18px 0}
+.vTurn{margin-bottom:20px}
+.vTurn>div{background:#f2f3f7;padding:12px 18px;max-width:85%;border-radius:18px;margin:12px 0 20px auto;width:fit-content}
+.vTurn span{display:flex;align-items:center;gap:6px}
+.vWrite{margin-top:auto;border-radius:20px;border:1px solid #dadde7;padding:12px;box-shadow:0 6px 24px #17234a09}
+.vWrite:focus-within{border-color:#9692ff}
+.bs.v4 .vWrite textarea{color:inherit;font:16px/1.5 Onest;width:100%;resize:vertical;min-height:75px;border:0;padding:7px;outline:none}
+.bs.v4 .vWrite button{padding:10px;font-size:13px}
+.vSheet .vTabs{border-bottom:1px solid #eee}
+.bs.v4 .vSheet .vTabs button{font-size:13px;padding:8px 10px}
+.vSteps{padding:14px 0}
+.bs.v4 .vSteps button{display:flex;align-items:center;gap:13px;width:100%;padding:13px 0;background:none;color:var(--ink);font-size:15px}
+.vSteps i{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff2d6}
+.vSteps i.vDone{background:#dcf6ec}
+.vDone svg{color:#157958}
+.vSteps button>svg{margin-left:auto}
+.bs.v4 .deskRail .vSheet>.bsPrimary{background:#3027df;color:white;padding:13px 16px;width:100%;display:flex;justify-content:center}
+.bs.v4 .deskRail .vMini{padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+.bs.v4 .deskRail .vMini button{display:flex;font-size:14px}
+.vPayback,.vPlan{display:grid;gap:18px;background:#f3f5fc;border-radius:19px;padding:22px;margin-top:22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vPlan{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vPlan b{display:block;font-size:24px;letter-spacing:-.04em;margin-top:5px;font-weight:500}
+.v4 .vGuests>*{height:100%}
+.v4 .vGuests>div{align-content:center}
+.bs.v4 .vRules button.bsLine{padding:16px;border:1px solid var(--stroke);border-radius:16px;margin-bottom:9px}
+.bs.v4 .vRules button.bsSelected{border-color:#c3bfff;background:#f3f2ff}
+.bs.v4 .vRules>h2:not(:first-child){margin-top:22px}
+.bs.v4 .vRules .bsOrder{padding:9px 0}
+.bs.v4 .vRules .bsOrder select{width:auto}
+.v4 .opTable .vMeter{height:6px}
+.bs.v4 .vActions h2{margin-bottom:5px}
+.bs.v4 .bsPlan{grid-template-columns:60px minmax(0,1fr) max-content}
+.bs.v4 .bsSymbol{width:56px;height:56px;border-radius:16px}
+.bs.v4 .vCatalog .bsOrder{padding:13px 0}
+.v4 .opDevice img{transition:transform .24s}
+.v4 .opDevice:hover img{transform:scale(1.045)}
+.bs.v4 .vGuests>div:has(>.bsLine){display:flex;align-items:center}
+.bs.v4 .vGuests>div:has(>.bsLine) button{font-size:18px}
+@media(max-width:1120px){.vDesk .deskGrid{grid-template-columns:minmax(0,1fr)}.vThread{min-height:0}}
+@media(max-width:670px){.vPayback,.vPlan{grid-template-columns:minmax(0,1fr)}.vPlan>div{display:flex;align-items:center;justify-content:space-between}.vPlan b{font-size:18px}.bs.v4 .bsPlan{grid-template-columns:46px minmax(0,1fr)}.bs.v4 .bsSymbol{width:42px;height:42px}.bs.v4 .vTabs button{padding-inline:10px}.bs.v4 .vWrite .bsBetween button:nth-child(2){display:none}.vChatTitle small{margin-left:0}.bs.v4 .vWelcome h2{font-size:23px}.vWelcome{margin-top:21px}.vSteps button{font-size:14px}.bs.v4 .vGuests>div:has(>.bsLine) button{padding-block:3px}.bs.v4 .vTop h1{font-size:28px}.bs.v4 .vActions b{font-size:15px}}

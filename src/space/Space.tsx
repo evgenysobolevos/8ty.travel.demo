@@ -1,3 +1,5 @@
+import {Today, HotelProfile, Switcher, Trend, Timeline} from './Workday'
+import './refine.css'
 import {Desk} from "./Desk"
 import React, { useState, useEffect } from "react";
 import { CalendarRange, ChartNoAxesCombined, Megaphone, Layers3 } from "lucide-react"
@@ -96,6 +98,8 @@ export default function Space({ account, go, connect, act }: any) {
       return seed();
     }
   });
+  const [finder,find]=useState(false),[filter,setFilter]=useState('Все'),[origin,remember]=useState(0)
+  const [rights,rightsSet]=useState<any>(s.rights||{})
   const [page, P] = useState(0),
     [drawer, D] = useState(false),
     [query, Q] = useState(""),
@@ -109,7 +113,7 @@ export default function Space({ account, go, connect, act }: any) {
     [timeout, T] = useState(false),
     [axis, A] = useState("arrival"),
     [selected, W] = useState("2026-W52"),
-    [chat, H] = useState<any[]>([]),
+    [chat, H] = useState<any[]>(s.conversation||[]),
     
     [count, C] = useState(12),
 
@@ -171,6 +175,8 @@ export default function Space({ account, go, connect, act }: any) {
     t = totals(s);
   const dataLabel = stats ? "Срез отеля · 28 дек 2026" : "Пример · демоданные";
   function nav(n: number) {
+    if(n===1&&page!==1)remember(page)
+    M("");setFilter("Все")
     P(n);
     D(false);
     S(null);
@@ -212,6 +218,9 @@ export default function Space({ account, go, connect, act }: any) {
   }, [msg]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
+      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('.bsShade')){
+        e.preventDefault();find(true)
+      }
       if (e.key === "Escape") {
         D(false);
         E(null);
@@ -336,12 +345,19 @@ export default function Space({ account, go, connect, act }: any) {
       <ArrowRight size={17} />
     </button>
   );
+  function answer(rows:any[]){
+    H(rows.slice(0,30)); save({...s,conversation:rows.slice(0,30)})
+  }
   function ask(q: string) {
     if(!q.trim())return
+    q=q.slice(0,2000)
+    if(stats&&/оборот|оплачен|сколько брон|финанс|выруч/i.test(q)){
+      answer([[q,'По PMS на 27 декабря сумма подтверждённых броней '+money(amount('totalRub'))+', отражено оплат '+money(amount('paidRub'))+'. Отмены не поступали. Для денежного потока нужна выписка.',6,'Проверить оплаты'],...chat]);return
+    }
     if(/загруз|акци|свобод|ноч|уборк|продаж|скидк|кампан|смен/i.test(q)){
       const a=estimate(g)
       const resource=/уборк|смен/i.test(q)
-      H([[q,resource?'Для '+a.visits+' уборок нужно '+a.work+' мин. Дефицит '+a.gap+' мин.':'Январь · симуляция. Свободно '+a.free+' ночей, из них '+a.organic+' ожидаются без акции. Выбранный вариант даёт прогноз '+money(a.net)+' при '+a.nights+' дополнительных ночах. Заявки не отправлялись.',resource?13:12,resource?'План ресурсов':'Открыть расчёт'],...chat])
+      answer([[q,resource?'Для '+a.visits+' уборок нужно '+a.work+' мин. Дефицит '+a.gap+' мин.':'Январь · симуляция. Свободно '+a.free+' ночей, из них '+a.organic+' ожидаются без акции. Выбранный вариант даёт прогноз '+money(a.net)+' при '+a.nights+' дополнительных ночах. Заявки не отправлялись.',resource?13:12,resource?'План ресурсов':'Открыть расчёт'],...chat])
       return
     }
     const reply = /заяв|ответ|очеред|сегодня/i.test(q)
@@ -401,9 +417,9 @@ export default function Space({ account, go, connect, act }: any) {
               ]
             : /авто|правил|полномоч/i.test(q)
               ? [
-                  "Режим L" +
+                  "Общий режим L" +
                     s.mode +
-                    ". " +
+                    ". Исключения по услугам: "+Object.keys(s.rights||{}).length+". " +
                     (write
                       ? "Тестовая PMS разрешает запись."
                       : "Для L3 подключите Demo PMS с правом создания.") +
@@ -418,20 +434,20 @@ export default function Space({ account, go, connect, act }: any) {
                   0,
                   "Обзор",
                 ];
-    H([[q, ...reply], ...chat]);
+    answer([[q, ...reply], ...chat]);
     
   }
   const weeks = stats?.[axis] || [],
     wk = weeks.find((a: any) => a.week === selected) || weeks[0];
   const amount = (field: string) =>
     weeks.reduce((n: number, a: any) => n + a[field], 0);
-  const trend = weeks.filter((a: any) => a.fromDate).slice(-12);
+  
   const g=s.growth||initialGrowth()
   const saveGrowth=(growth:any)=>save({...s,growth})
   const work=<Operations page={page} g={g} save={saveGrowth} nav={nav}/>
   const figures=stats?<div className="bsGrid">
-    <Metric label="Сумма броней" value={money(amount('totalRub'))} hint="PMS · 27.12.26"/>
-    <Metric label="Оплачено по PMS" value={money(amount('paidRub'))} hint="По подтверждённым броням"/>
+    <Metric label="Сумма броней" value={money(amount('totalRub'))} hint={fmt(stats.arrival.reduce((a:number,r:any)=>a+r.bookings,0))+" подтверждения · 27.12.26"}/>
+    <Metric label="Оплачено по PMS" value={money(amount('paidRub'))} hint={(100*amount("paidRub")/amount("totalRub")).toLocaleString("ru-RU",{maximumFractionDigits:1})+"% суммы броней"}/>
     <Metric label="Средний чек" value={money(Math.round(amount('totalRub')/stats.arrival.reduce((a:number,r:any)=>a+r.bookings,0)))} hint="До сверки отмен"/>
   </div>:<div className="bsBox">Сводка PMS доступна в закрытой сборке. В открытом демо используются только учебные операции.</div>
 
@@ -486,17 +502,10 @@ export default function Space({ account, go, connect, act }: any) {
       {stats && (
         <div className="bsBox">
           <div className="bsBetween">
-            <h2>Бронирования</h2>
+            <h2>По неделям</h2>
             <Mark>PMS · 27.12.26</Mark>
           </div>
-          <h3>{money(amount("totalRub"))}</h3>
-          <p>
-            {fmt(
-              stats.arrival.reduce((v: number, a: any) => v + a.bookings, 0),
-            )}{" "}
-            подтверждения · оплачено {money(amount("paidRub"))} ·{" "}
-            {((amount("paidRub") / amount("totalRub")) * 100).toFixed(1)}%
-          </p>
+
           <div className="bsRow">
             {[
               ["arrival", "По заезду"],
@@ -514,30 +523,7 @@ export default function Space({ account, go, connect, act }: any) {
               </button>
             ))}
           </div>
-          <div className="bsChart">
-            {trend.map((a: any) => (
-              <button
-                key={a.week}
-                className={wk.week === a.week ? "chosen" : ""}
-                aria-label={a.week}
-                title={a.week + " · " + money(a.totalRub)}
-                onClick={() => W(a.week)}
-                style={{
-                  height:
-                    Math.max(
-                      4,
-                      (a.totalRub /
-                        Math.max(...trend.map((b: any) => b.totalRub))) *
-                        100,
-                    ) + "%",
-                }}
-              />
-            ))}
-          </div>
-          <div className="bsBetween">
-            <small>{trend[0].week}</small>
-            <small>{trend.at(-1).week}</small>
-          </div>
+          <Trend stats={stats} axis={axis} selected={selected} select={W}/>
           <div className="bsRow">
             <select
               aria-label="Неделя"
@@ -553,7 +539,7 @@ export default function Space({ account, go, connect, act }: any) {
             </b>
           </div>
           <p>
-            {wk.quality} · оплачено {money(wk.paidRub)}.{" "}
+            {wk.week} · {wk.quality} · оплачено {money(wk.paidRub)}.{" "}
             {wk.paidRub > wk.totalRub
               ? "Оплата выше суммы брони. Требуется сверка."
               : ""}
@@ -566,7 +552,13 @@ export default function Space({ account, go, connect, act }: any) {
         </div>
       )}
   </>)
-  const finance=(<>{figures}{report}{work}<small className="bsKicker">Отдельно · тестовые услуги</small>
+  const finance=(<>{figures}
+      {stats&&<div className="bsBox"><div className="bsBetween"><h2>Оплата бронирований</h2><Mark>Срез PMS · 27 декабря</Mark></div>
+      <div className="vMeter"><i style={{width:100*amount("paidRub")/amount("totalRub")+"%"}}/></div>
+      <div className="bsBetween"><b>{(100*amount("paidRub")/amount("totalRub")).toFixed(1)}% оплачено</b><span>Разница · {money(amount("totalRub")-amount("paidRub"))}</span></div>
+      <p>Разницу нужно сверить с заездами, отменами и выпиской. В неё входят будущие проживания.</p>
+      {link("Проверить недели в продажах",()=>nav(14))}</div>}
+      {work}{report}<small className="bsKicker">Отдельно · тестовые услуги</small>
       <div className="bsGrid">
         <Metric
           label="Оплачено в демо"
@@ -636,7 +628,8 @@ export default function Space({ account, go, connect, act }: any) {
       </div>
     </>)
   return (
-    <div className="bs">
+    <div className="bs v4" data-view={page}>
+      {finder&&<Switcher pages={pages} nav={nav} close={()=>find(false)} items={items} openItem={(a:any)=>{nav(4);Q(a.ref)}}/>}
       {drawer && (
         <button
           aria-label="Закрыть меню"
@@ -663,7 +656,7 @@ export default function Space({ account, go, connect, act }: any) {
         <nav>
           {[0,1,11,3,2,4,14,12,13,6,5,7,8,9,10].map(i=>{const [label,Icon]=pages[i];return (
             <button
-              key={label}
+              data-nav={i} key={label}
               aria-current={page === i ? "page" : undefined}
               onClick={() => nav(i)}
             >
@@ -682,67 +675,27 @@ export default function Space({ account, go, connect, act }: any) {
           <button className="bsMenu" aria-label="Меню" onClick={() => D(true)}>
             <Menu size={21} />
           </button>
-          <span>Чепош Парк</span>
+          <span className="vCrumb">Чепош Парк <ChevronRight size={14}/> {pages[page][0]}</span>
+          <div className="vBarTools">
+          <button className="vFind" aria-label="Поиск по отелю" onClick={()=>find(true)}><Search size={17}/><span>Поиск　⌘ K</span></button>
           {page!==1&&page!==10&&<button onClick={()=>nav(1)}><Sparkles size={16}/>Агент</button>}
-          <Mark>Демо</Mark>
+          </div>
           <button onClick={() => nav(page === 10 ? 0 : 10)}>
             {page === 10 ? "В отель" : "Вид гостя"} <ArrowUpRight size={16} />
           </button>
         </header>
         <article key={page}>
-          <small className="bsKicker">
-            {page === 0
-              ? "Сегодня  /  8ty Business"
-              : page === 10
-                ? "8ty Personal · 11–14 октября · демо"
-                : pages[page][0] + "  /  8ty Business"}
-          </small>
-          <h1>{titles[page]}</h1>
-          {page === 0 && (
-            <>
-              <div className="opCover">
-                <img src={hotel} alt="Чепош Парк"/>
-                <div><small>{dataLabel}</small><h2>{queue.length?'Гости ждут ответа':'Сводка смены'}</h2>
-                  <div className="opNumbers">{[[stats?.today.inhouse??26,'В отеле'],[stats?.today.arriving??8,'Заезды'],[stats?.today.leaving??4,'Выезды']].map(([n,l])=><div key={l}><strong>{n}</strong>{l}</div>)}</div>
-                  <button onClick={()=>nav(queue.length?2:3)}>{queue.length?'Заявки · '+queue.length:'Открыть гостей'}<ArrowRight size={17}/></button>
-                </div>
-              </div>
-              <div className="opLead bsBox"><div><small>Агент отеля · симуляция января</small><h2>{g.status==='draft'?'Свободных ночей — '+estimate(g).free:phases[g.status]}</h2><p>{g.days.length===7?'11–17 января':g.days.join(', ')+' января'} · {g.connected?'Сравните тарифы и проверьте, справится ли смена.':'Сначала проверьте остатки.'}</p></div>
-              <button className="bsPrimary" onClick={()=>nav(g.status==='draft'?11:12)}>{g.status==='draft'?'Открыть шахматку':'К кампании'}<ArrowRight size={16}/></button></div>
-              {stats&&figures}
-              <div className="bsDuo">
-                <div className="bsBox">
-                  <h2>Работа отеля</h2>
-                  {link("Шахматка и брони", () =>
-                    nav(11),
-                  )}
-                  {link("Витрина · " + items.length, () => nav(4))}
-                  {link("Инвайты · на паузе", () => nav(3))}
-                  {link("Продажи и тарифы", () => nav(14))}
-                </div>
-                <div className="bsBox bsTint">
-                  <Sparkles size={25} />
-                  <h2>Агент отеля</h2>
-                  <p>
-                    {queue.length
-                      ? "Проверьте входящие заявки и подтвердите условия."
-                      : write
-                        ? "Демо PMS подключена. Проверьте правила для завтраков и трансферов."
-                        : "Пока я передаю заявки сотрудникам. Подключите PMS, чтобы проверить автоматическое подтверждение."}
-                  </p>
-                  {jump(1, "Открыть рабочий стол")}
-                </div>
-              </div>
-            </>
-          )}
-          {[11,12,13,9,8].includes(page)&&work}
+          <div className="vTop"><h1>{page===0?'Сегодня':page===1?'Работа с агентом':titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>
+          {page===0&&<><Today {...{stats,shift:data.shift,hotel,g,nav,queue,items,write}}/>{stats&&figures}<div className="bsRow">{link("Рабочий стол агента",()=>nav(1))}{link("Продажи и тарифы",()=>nav(14))}</div></>}
+          {[11,12,13].includes(page)&&work}
           {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
-          {page===1&&<Desk {...{items,chat,ask,nav,queue,work,g,save,s,stats}}/>}
+          {page===1&&<Desk {...{items,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
           {page === 2 && (
             <>
               <div className="bsBox">
-                <h2>Услуги поездки</h2>
-                {jobs(s.jobs)}
+                <div className="bsBetween"><h2>Услуги поездки</h2><Mark>Ждут ответа · {queue.length}</Mark></div>
+                <div className="vChips">{['Все','Мой ответ','В работе','Закрытые'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div>
+                {jobs(filter==='Все'?s.jobs:filter==='Мой ответ'?queue:s.jobs.filter((j:any)=>!!active(j)===(filter==='В работе')))}
                 {jump(10, "Открыть поездку")}
               </div>
               <div className="bsBox">
@@ -756,7 +709,8 @@ export default function Space({ account, go, connect, act }: any) {
           )}
           {page === 3 && (
             <>
-              {stayCard}
+              {stats&&<div className="bsGrid"><Metric label="В отеле" value={stats.today.inhouse} hint="Срез 28 декабря"/><Metric label="Заезды" value={stats.today.arriving} hint="По данным отеля"/><Metric label="Выезды" value={stats.today.leaving} hint="По данным отеля"/></div>}
+              <div className="bsDuo vGuests">{stayCard}
               <div className="bsBox">
                 <div className="bsBetween">
                   <h2>Приглашение в 8ty</h2>
@@ -792,6 +746,7 @@ export default function Space({ account, go, connect, act }: any) {
                         : "Не выпущен"}
                   </small>
                 </div>
+              </div>
               </div>
               {stats && (
                 <>
@@ -865,16 +820,10 @@ export default function Space({ account, go, connect, act }: any) {
 
           {page === 4 && (
             <>
-              <div className="opGallery">{[hotel,room,food].map((src,i)=><img src={src} key={i} alt={["Территория","Размещение","Ресторан"][i]}/>)}</div>
-              <div className="bsBox">
-                {link("Цифровой двойник · сведения и источники", () =>
-                  go("Hotel"),
-                )}
-                <p>
-                  {dataLabel} · {items.length} записей. Изменения цен и
-                  доступности действуют только в этом демо. В поездке показаны
-                  пять выбранных услуг.
-                </p>
+              <HotelProfile {...{items,account,go,group,photos:[hotel,room,food,...(data.spa?[data.spa]:[])],choose:(k:string)=>{G(k);Q("");C(12)}}}/>
+              <div className="bsBox vCatalog">
+                <div className="bsBetween"><h2>Каталоги услуг</h2><button onClick={()=>nav(1)}>Обновить прайс <ArrowUpRight size={16}/></button></div>
+                <small>{dataLabel} · цены и публикация меняются в демонстрации.</small>
                 {filters(items, "group")}
                 <small>Найдено · {cms.length}</small>
                 {cms.slice(0, count).map((a: any) => (
@@ -916,8 +865,8 @@ export default function Space({ account, go, connect, act }: any) {
           {page === 5 && (
             <>
               <Plugins s={s} nav={nav} run={run} write={write} connect={connect} g={g} adjust={(patch:any)=>{if(g.status==='draft')saveGrowth({...g,...patch,version:g.version+1})}}/>
-              <div className="bsBox">
-                <h2>Сервисы для задач гостя</h2>
+              <div className="bsBox" id="guestServices">
+                <h2>Каталог решений для гостя</h2>
                 <p>
                   {tools.length} решений · в подборке {s.tools.length}.
                   Провайдеры требуют проверки. Уровни и себестоимость модельные.
@@ -966,7 +915,7 @@ export default function Space({ account, go, connect, act }: any) {
           {page === 6 && finance}
           {page === 7 && (
             <>
-              <Equipment/>
+              <Equipment photos={data.devices}/>
               {link("Проверить экран от лица гостя",()=>nav(10))}
               <div className="bsBox">
                 <h2>Отдельный расчёт · доставка</h2>
@@ -1006,7 +955,7 @@ export default function Space({ account, go, connect, act }: any) {
           )}
           {page === 8 && (
             <>
-              <div className="bsBox">
+              <div className="bsBox vRules">
                 <h2>Услуги в поездке</h2>
                 <p>
                   Для проживания и скидок действуют отдельные правила Hotel
@@ -1020,12 +969,15 @@ export default function Space({ account, go, connect, act }: any) {
                   <button
                     className={"bsLine " + (mode === i + 1 ? "bsSelected" : "")}
                     key={i}
-                    onClick={() => U(i + 1)}
+                    onClick={() => {U(i + 1);rightsSet({})}}
                   >
                     {n}
                     {mode === i + 1 && <Check size={18} />}
                   </button>
                 ))}
+                <h2>Исключения</h2>
+                {plans.filter(a=>a.auto).map(a=><div key={a.ref} className="bsBetween bsOrder"><b>{a.group==='Меню'?'Завтрак':'Трансфер'}</b><select aria-label={'Режим · '+a.group} value={rights[a.ref]??0} onChange={e=>rightsSet({...rights,[a.ref]:+e.target.value})}><option value={0}>Общий режим · L{mode}</option><option value={1}>Гость сам</option><option value={2}>Сотрудник</option><option value={3}>По правилу</option></select></div>)}
+                <p>Выбор общего режима сбрасывает исключения. Изменения вступят в силу после сохранения.</p>
                 <p>
                   Автоподтверждение в симуляторе доступно для трансфера и
                   завтрака после согласия гостя, при наличии права создания в
@@ -1058,7 +1010,7 @@ export default function Space({ account, go, connect, act }: any) {
                     className="bsPrimary"
                     onClick={() =>
                       run("settings", {
-                        mode,
+                        mode,rights,
                         limit: Number(limit),
                         budget: Math.round(Number(budget) * 100),
                       })
@@ -1080,20 +1032,11 @@ export default function Space({ account, go, connect, act }: any) {
               </div>
             </>
           )}
+          {page===8&&work}
+          {page===9&&<Timeline {...{s,g,nav}}/>}
           {page === 9 && (
             <div className="bsBox">
-              <h2>Журнал отеля</h2>
-              {!s.log.length && (
-                <p>Изменения правил и события заказа появятся здесь.</p>
-              )}
-              {s.log.map((a: any, i: number) => (
-                <div className="bsOrder" key={i}>
-                  <small>
-                    {new Date(a.time).toLocaleString("ru-RU")} · {a.ref}
-                  </small>
-                  {a.text}
-                </div>
-              ))}
+              {document.querySelector('.offline-banner button')&&link("Начать весь показ заново",()=>document.querySelector<HTMLButtonElement>('.offline-banner button')?.click())}
               {link("История Hotel Account", () => go("Activity"))}
               {link("Сбросить тестовые услуги и настройки", () => J(true))}
             </div>
@@ -1138,7 +1081,7 @@ export default function Space({ account, go, connect, act }: any) {
                   .map(({ icon: Icon, ...a }) => (
                     <div key={a.ref} className="bsPlan">
                       <div className="bsSymbol">
-                        <Icon size={22} />
+                        {a.group==='Меню'||a.group==='СПА'&&data.spa?<img src={a.group==='Меню'?food:data.spa} alt=""/>:<Icon size={22} />}
                       </div>
                       <div>
                         <small>{a.slot}</small>
@@ -1218,7 +1161,7 @@ export default function Space({ account, go, connect, act }: any) {
                     save(seed());
                     L(7000);
                     B(100);
-                    U(2);
+                    U(2);rightsSet({});
                     H([]);
                     nav(0);
                   }}
@@ -1267,7 +1210,7 @@ export default function Space({ account, go, connect, act }: any) {
                     </button>
                   </div>
                 )}
-                {s.mode === 3 &&
+                {(s.rights?.[pick.ref]||s.mode) === 3 &&
                 write &&
                 booking &&
                 !closed &&
@@ -1283,7 +1226,7 @@ export default function Space({ account, go, connect, act }: any) {
                   </label>
                 ) : (
                   <p>
-                    {s.mode === 1
+                    {(s.rights?.[pick.ref]||s.mode) === 1
                       ? "Для оформления обратитесь на стойку отеля. Мы запишем только выбор."
                       : "Сотрудник проверит доступность. Оплата отдельно."}
                   </p>
@@ -1304,7 +1247,7 @@ export default function Space({ account, go, connect, act }: any) {
                     }
                   }}
                 >
-                  {s.mode === 1
+                  {(s.rights?.[pick.ref]||s.mode) === 1
                     ? "Оформлю сам"
                     : "Согласен на " + money(pick.price)}
                 </button>

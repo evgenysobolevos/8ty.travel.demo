@@ -23,7 +23,7 @@ export function Operations({page,g,save,nav}:any){
  if(page===11)return <>
   <div className="bsBox opTable">{context}
    <div className="bsBetween"><h2>Занято {p.sold} из {p.fund} ночей</h2><strong>{Math.round(100*p.sold/p.fund)}%</strong></div>
-   <div className="opLegend">{Object.entries(types).map(([k,label])=><span key={k}><i className={'night'+k}/>{label} · {({B:p.sold,F:p.free,H:p.held,X:p.repair} as any)[k]}</span>)}</div>
+   <div className="vMeter"><i style={{width:100*p.sold/p.fund+"%"}}/></div><div className="opLegend">{Object.entries(types).map(([k,label])=><span key={k}><i className={'night'+k}/>{label} · {({B:p.sold,F:p.free,H:p.held,X:p.repair} as any)[k]}</span>)}</div>
    <div className="opScroll"><div className="opCells">
     <strong>Номер</strong>{dates.map((d,i)=><button key={d} disabled={locked} aria-pressed={g.days.includes(d)} onClick={()=>changeDay(d)}><small>{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</small>{d}</button>)}
     {Object.entries(rooms).map(([id,row])=><React.Fragment key={id}><b>№ {id}</b>{[...row].map((c,i)=><button key={i} aria-label={id+', '+dates[i]+' января, '+types[c]} aria-pressed={g.selected?.id===id&&g.selected?.i===i} className={'night'+c+(g.days.includes(dates[i])?'':' mutedNight')} onClick={()=>save({...g,selected:{id,i,c}})}>{types[c]}</button>)}</React.Fragment>)}
@@ -45,6 +45,7 @@ export function Operations({page,g,save,nav}:any){
  if(page===13)return <>
   <div className="bsBox">{context}<h2>План на {p.nights} новых ночей</h2>
    <p>Прогноз для двух гостей с завтраком. На каждые две ночи заложен один выезд. Даты и фактические окна работ требуют сверки.</p>
+   <div className="vPlan"><div><small>Доп. завтраки</small><b>{p.portions} порций</b></div><div><small>Уборка</small><b>{p.work} мин</b></div><div><small>Резерв смены</small><b>{g.staff+g.extra-p.work} мин</b></div></div>
    <div className="opRows">{[['Завтраки',p.portions+' порций'],['Уборка при выезде',p.visits+' × 40 мин'],['Помощь робота после контроля',(p.visits*40-p.work)+' мин'],['Нагрузка команды',p.work+' мин'],['Доступно',g.staff+g.extra+' мин']].map(([l,v])=><div key={l}><span>{l}</span><b>{v}</b></div>)}</div>
    <div className="bsRow"><button disabled={locked} aria-pressed={g.robot} onClick={()=>adjust({robot:!g.robot,extra:0})}><Bot size={18}/>{g.robot?'Убрать робота':'Добавить робота'}</button><button onClick={()=>nav(7)}>Сравнить оборудование</button></div>
   </div>
@@ -58,6 +59,7 @@ export function Operations({page,g,save,nav}:any){
   <p>СберПремьер · модель прямой продажи. Выберите условия для сравнения при одинаковом спросе.</p>
   <div className="opRates">{[0,15,20].map(r=>{const a=estimate(g,r);return <button key={r} aria-pressed={r===g.rate} disabled={locked} onClick={()=>adjust({rate:r,extra:0})}><span>{r?'Скидка '+r+'%':'Без акции'}</span><strong>{margin(a.net)}</strong><small>{rub(a.price)} / ночь</small></button>})}</div>
   {g.rate>0&&<label className="opRange">Новых ночей · {p.nights} из {p.capacity}<input type="range" min="0" max={p.capacity} value={p.nights} disabled={locked} onChange={e=>adjust({demand:+e.target.value,extra:0})}/></label>}
+  <div className="vMeter"><i style={{width:100*p.forecast/p.fund+'%'}}/></div>
   <div className="opRows">{[['Прогноз загрузки',p.forecast+' / '+p.fund],['Маржа дополнительных ночей',rub(p.nights*(p.price-4500))],['Скидка для органического спроса',rub(-p.organic*150*g.rate)],['Бюджет кампании',rub(-p.spend)],['Изменение маржи',margin(p.net)]].map(([l,v])=><div key={l}><span>{l}</span><b>{v}</b></div>)}</div>
   <small>Ночь 15 000 ₽ · переменные расходы 4 500 ₽. Предположение о спросе можно менять. Прирост проверяется после проживания по контрольной группе.</small></div>
   <div className="bsBox bsTint"><div className="opLine"><ShieldCheck size={19}/>Условия запуска · симуляция</div><h2>{phases[g.status]}</h2>

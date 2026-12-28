@@ -80,3 +80,14 @@ test("partner reward needs activation, payment and completion and reverses on re
     }
   }
 });
+test("per-service approval overrides preserve limits and consent",()=>{
+ const settings={type:'settings',mode:3,rights:{item:2},limit:7000,budget:10000}
+ const s=step(seed(),settings)
+ assert.equal(step(s,req,ctx).jobs[0].level,2)
+ const auto=step(seed(),{...settings,mode:2,rights:{item:3}})
+ assert.equal(step(auto,req,ctx).jobs[0].level,3)
+ assert.equal(step(auto,req,{...ctx,allowed:false}).jobs[0].level,2)
+ assert.equal(step({...auto,limit:2000},req,ctx).jobs[0].level,2)
+ assert.throws(()=>step(auto,{...req,consent:false},ctx))
+ assert.equal(step(step(seed(),{...settings,rights:{item:1}}),req,ctx).jobs[0].level,1)
+})
