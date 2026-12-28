@@ -478,6 +478,31 @@ export function shift24(source,people,p){
  return s
 }
 
+export function index25(g,s,ts){
+ const tasks=ts.filter(t=>t.g.id===g.id)
+ const open=tasks.filter(t=>t.status==='open').sort((a,b)=>rank22(b,s)-rank22(a,s))[0]
+ const wait=tasks.find(t=>['booked','sent','staff'].includes(t.status))
+ const job=s.cases23?.find(r=>r.gid===g.id&&!['closed','paid'].includes(r.status))
+ const urgent=job&&(job.late24||['review','empty'].includes(job.status))
+ const promise=g.kind==='arrival'&&g.visits>1&&!s.promises23?.[g.id]
+ const extend=g.kind==='in'&&g.end<=1&&!open&&!wait&&!job&&g.marketing&&!s.off[g.id]&&context22(s).load<90
+ const why=urgent?(job.late24?'Пропущен срок сверки':states23[job.status]):open?open.key==='ride'&&s.snow?'Снег · встреча без водителя':open.why:job?title23[job.kind]+' · '+states23[job.status]:wait?wait.title:promise?memory23(g).promise:extend?'Можно уточнить продление · проверить наличие':g.kind==='future'?'Заезд '+date21(g.start):memory23(g).purpose
+ const score=urgent?job.late24?400:220:open?100+rank22(open,s):wait?.status==='staff'?92:promise?85:job||wait?76:extend?55:g.kind==='past'?0:g.end===0?50:g.start===0?47:Math.max(1,38-g.start)
+ const managed=!!(job?.auto&&job.status==='booked'&&!job.late24)||tasks.some(t=>t.by==='8ty'&&['booked','sent'].includes(t.status))
+ const tag=urgent||open?'Решить':wait?.status==='staff'?'У сотрудника':job?.status==='quote'||wait?.status==='sent'?'Ждём гостя':managed?'Ведёт 8ty':job||wait?'Проверить':promise?'Обещание':extend?'Продление':''
+ return {g,score,why,tag,extend,promise,tasks,job,managed}
+}
+export function find25(row,q,s){
+ const {g,tasks,extend,promise}=row
+ const x=q.toLowerCase().trim().replace(/ё/g,'е')
+ if(!x)return true
+ const checks=[[/завтра(?!к)/,/выезж|выезд/.test(x)?g.end===1:g.start===1],[/зим/,g.winter],[/январ/,/без|не |нет/.test(x)?!g.jan:g.jan],[/промо|вернуть/,/без промо/.test(x)?!g.marketing||s.off[g.id]:eligible21(g,s)],[/сегодня.*при|заезжа.*сегодня/,g.kind==='arrival'],[/заезжа(?!.*завтра)/,/завтра(?!к)/.test(x)||g.kind==='arrival'],[/деть|ребен|семь|семе/,g.family],[/ранн.*заезд/,tasks.some(t=>t.key==='early'&&(!/обещ/.test(x)||['booked','paid','done'].includes(t.status)))],[/жалоб|жаловал/,tasks.some(t=>t.key==='move')],[/продлен|продлит/,extend],[/третий|трет(ь|ий)|3-й/,g.visits===3],[/обещан(?!.*ранн)/,promise],[/выезж|выезд/,g.kind==='in'&&g.end===(/завтра(?!к)/.test(x)?1:0)],[/спа|spa/,g.spa],[/без входа|без 8ty|не вош/,!g.bot&&!s.joined?.[g.id]],[/повтор|постоян/,g.visits>1],[/завтрак/,g.breakfast],[/без соглас/,!g.marketing||s.off[g.id]]]
+ const id=x.match(/(?:d|№\s*)\d+/)?.[0]
+ if(id&&!([g.code.toLowerCase(),'№'+g.unit].includes(id.replace(/\s/g,''))))return false
+ const tests=checks.filter(([r])=>r.test(x))
+ if(tests.length)return tests.every(([,ok])=>ok)
+ return !!id||match21(g,x,s)||[row.why,memory23(g).wish,g.name].join(' ').toLowerCase().replace(/ё/g,'е').includes(x)
+}
 export function brief25(s,people,p){
  const tasks=tasks21(s,people,p),jobs=s.cases23||[]
  const orders=jobs.filter(a=>['review','empty'].includes(a.status)||a.late24&&!['paid','closed'].includes(a.status))
@@ -519,7 +544,8 @@ export function mountGuests21(host,opts){
  const who=g=>`<div class="person"><span class="avatar a${g.id%4}">${g.name[0]}${g.name.split(' ')[1][0]}</span><div><strong>${g.name}</strong><small>№ ${g.unit} · ${g.code}</small></div></div>`
  const lines=(a,empty='Пока нет записей')=>a.join('')||`<div class="empty">${empty}</div>`
  const row=(g,t)=>btn('guest:'+g.id,who(g)+`<span>${t?t.why:g.cat}<small>${t?t.reason:day(g.start)+' — '+day(g.end)}</small></span><span>${t?t.action+(t.price?' · '+rub(t.price):''):flag(kind[g.kind],g.kind==='in'?'green':'')+`<small>${signal(g)==='connected'?'В 8ty':'Без входа'} · визит ${g.visits}</small>`}</span><span class="chev">›</span>`,'row')
- const matches=()=>people.filter(g=>[true,g.kind==='arrival',g.kind==='in',g.kind==='future',g.kind==='past',g.visits>1,g.kind==='in'&&!g.end,g.kind==='arrival'&&signal(g)!=='connected'][filter]&&match21(g,q,s))
+ const indexed25=()=>{const ts=all();return people.map(g=>index25(g,s,ts)).sort((a,b)=>b.score-a.score||a.g.id-b.g.id)}
+ const matches=()=>indexed25().filter(r=>{const g=r.g;return [true,g.kind==='arrival',g.kind==='in',g.kind==='future',g.kind==='past',g.visits>1,g.kind==='in'&&!g.end,g.kind==='arrival'&&signal(g)!=='connected',r.promise,r.managed,r.extend,eligible21(g,s)][filter]&&find25(r,q,s)}).map(a=>a.g)
  const eco=g=>economics22(s,all(),g)
  const signal=g=>invitation22(g,s,all())
  const control=()=>all().filter(t=>['booked','sent','staff'].includes(t.status))
@@ -545,7 +571,7 @@ export function mountGuests21(host,opts){
  <path fill="#f9fbff" d="M298 215Q417 193 551 190L640 206V215Z"/>
  ${s.snow?Array.from({length:66},(_,i)=>`<circle cx="${(i*131)%640}" cy="${i*97%205}" r="${1+i%3*.45}" fill="#fff"/>`).join(''):''}
  <path d="M0 0H390V215H0Z" fill="url(#fog)"/></svg>`
- let task25=null,share24=50
+ let back25=null,savedY25=0,scroll25=0,task25=null,share24=50
  const pilot24=()=>queue().filter(a=>a.origin24)
  const timeline24=()=>pilot24().map(r=>{
   const g=people[r.gid],ride=r.kind==='ride', paid=r.status==='paid'
@@ -605,7 +631,7 @@ export function mountGuests21(host,opts){
   return `<section class="brief25" aria-label="Сводка смены">
    <div class="top25"><i class="orb"></i>8ty · Демо смены · ${byTime[s.tick]}${s.pause||pol.stop?' · Пауза':!s.auto?' · Вручную':''}<div>${btn('ask','Спросить 8ty','link')}${s.tick<5?btn('play',live?'Остановить показ':s.tick?'Продолжить смену':'▷ Прожить смену','link',disabled):btn('reset','Повторить смену','link',disabled)}</div></div>
    <div class="main25"><div><h2>${esc(m.summary)}</h2><p>${esc(m.risk)}</p></div>
-   ${btn('tab:2','<strong>'+rub(m.margin)+'</strong> маржи отеля ↗<small>К оплате отелю '+rub(m.planned)+'</small><small>Экономия персонала ≈ '+m.mins+' мин</small>','money25')}</div>
+   ${btn('tab:2','<strong>'+rub(m.margin)+'</strong> маржи отеля ↗<small>Ждём от гостей за услуги отеля '+rub(m.planned)+'</small><small>Экономия персонала ≈ '+m.mins+' мин</small>','money25')}</div>
    <div class="priority25"><div><strong>${first?esc(reason)+' · '+g.name+' · № '+g.unit:'Решений от вас не требуется'}</strong><p>${first?esc(recommendation)+(first.cost?' · расход '+rub(first.cost):''):'Можно проверить работу агента.'}</p></div>${btn(action,first?'Рассмотреть →':'К агенту','primary',order?'data-order="'+order+'"':'')}${m.queue.length?btn('decisions25','Все решения · '+m.queue.length,'link'):''}</div></section>`
  }
  function head23(){
@@ -622,36 +648,36 @@ export function mountGuests21(host,opts){
   <p>${highlight?note:tab===2?'Только оказанные и оплаченные услуги с учётом расходов на решения.':tab===1?'Автоматических решений — '+(auto().length+pilot24().filter(r=>r.auto).length)+'. К проверке — '+(issues().length+needs)+'. Выберите поручение или измените условия смены.':t?t.g.name+' · дом № '+t.g.unit+'. '+t.action+'.':'Можно проверить открытые заказы и обещания.'}</p>
   <div class="choices">${highlight?btn('case23:'+route.gid,'Как решал →','primary','data-order="'+route.number+'"')+btn('tab:2','Ценность','link'):tab===2?btn('economy','Разобрать результат','primary'):tab===1?btn('ask','Обсудить смену','primary'):t?btn('guest:'+t.g.id,'Рассмотреть →','primary'):btn('tab:1','К агенту','primary')}${btn(tab===1?'rules':'ask',tab===1?'Полномочия':'Спросить 8ty','link')}</div></div></div>`
  }
- const filters23=[['priority','Внимание'],['all','Все'],['in','В отеле'],['arrive','Заезд'],['later','Скоро'],['exit','Выезд'],['back','Повторные'],['past','Уехали'],['nobot','Без входа']]
+ const filters23=[['priority','Внимание'],['all','Все'],['in','В отеле'],['arrive','Заезд'],['later','Скоро'],['exit','Выезд'],['back','Повторные'],['past','Уехали'],['nobot','Без входа'],['pledge','Обещания'],['agent','Ведёт 8ty'],['extend','Продление'],['return','Возвращение']]
  function guestList23(){
-  const attention=[...new Set([...issues().map(t=>t.g),...queue().filter(r=>r.status==='review').map(r=>people[r.gid]),...control().map(t=>t.g),...queue().filter(r=>['booked','quote','empty'].includes(r.status)).map(r=>people[r.gid])])]
-  const rows=(view==='priority'?attention:matches())
+  const sorted=indexed25(),map=new Map(sorted.map(r=>[r.g.id,r]))
+  const rows=view==='priority'?sorted.filter(r=>r.score>=76).map(r=>r.g):matches()
   if(!rows.some(g=>g.id===selected))selected=rows[0]?.id??-1
+  limit=Math.max(limit,rows.findIndex(g=>g.id===selected)+1)
   const body=rows.slice(0,limit).map(g=>{
-   const t=special(g),r=active23(g),pending=control().find(t=>t.g.id===g.id)
-   const task=t?.why||r?.origin24&&states23[r.status]||r&&title23[r.kind]||pending?.title||memory23(g).purpose
-   return btn('pick:'+g.id,`<div class="line">${person23(g)}<span class="dot23 ${t||r?.status==='review'?'warn23':r||pending?'work23':''}">${t||r?.status==='review'?'Решить':r?.origin24?'Ведёт 8ty':r||pending?'Проверить':kind[g.kind]}</span></div><div class="hint23">${task}</div>`,g.id===selected?'spot23':'','aria-pressed="'+(g.id===selected)+'"')
+   const {why,tag,score}=map.get(g.id)
+   return btn('pick:'+g.id,`<div class="line">${person23(g)}<span class="dot23 ${score>=100?'warn23':tag?'work23':''}">${tag||kind[g.kind]}</span></div><div class="hint23">${esc(why)}</div>`,g.id===selected?'spot23':'','aria-pressed="'+(g.id===selected)+'"')
   }).join('')
-  return `<div class="count23"><small>${rows.length} · модельные профили</small>${view!=='priority'&&rows.some(g=>eligible21(g,s))?btn('audience','Аудитория ↗','link'):''}</div>${body||'<p class="empty">В этой группе нет гостей</p>'}${rows.length>limit?btn('more','Показать ещё · '+(rows.length-limit),'link'):''}`
+  return `<div class="count23"><small>${rows.length} · по приоритету · демо</small>${view!=='priority'&&rows.some(g=>eligible21(g,s))?btn('audience','Аудитория ↗','link'):''}</div>${body||'<p class="empty">Нет совпадений. Проверьте другой запрос</p>'}${rows.length>limit?btn('more','Показать ещё · '+(rows.length-limit),'link'):''}`
  }
  function passport23(g){
   if(!g)return `<div class="empty">Выберите другую группу или сбросьте поиск.<br>${btn('clear','Все гости','link')}</div>`
   const m=memory23(g),r=active23(g),t=special(g),checks=tasksFor(g).filter(t=>['booked','sent','staff'].includes(t.status))
   const promise=s.promises23?.[g.id],inTrip=signal(g)==='connected'
-  return `<div class="line">${person23(g)}${btn('guest:'+g.id,'Профиль ↗','link')}</div><div class="dates23">${g.cat} · ${day(g.start)} — ${day(g.end)}<small>${m.purpose} · визит ${g.visits} · ${inTrip?'В 8ty':'Без входа'}</small></div>${story24(g)}
+  return `<div class="line">${person23(g)}<div class="tools">${!r&&g.kind!=='past'?btn('new23:'+g.id,'Запрос гостя','ghost',disabled):''}${btn('discuss:'+g.id,'Обсудить','link')}${btn('guest:'+g.id,'Профиль ↗','link')}</div></div><div class="dates23">${g.cat} · ${day(g.start)} — ${day(g.end)}<small>${m.purpose} · визит ${g.visits} · ${inTrip?'В 8ty':'Без входа'}</small></div>
   <div class="tabs">${[['now','Сейчас'],['plan','Поездка'],['past','История'],['money','Ценность']].map(([a,b])=>pick('detail:'+a,b,detail===a)).join('')}</div>
   ${detail==='past'?chronology(g):detail==='money'?ledger(g):detail==='plan'?renderCase23(g)+exchange(g,tasksFor(g))+personal(g):
-   (t?decision(t):'')+(r?renderCase23(g):'')+checks.map(decision).join('')+
+   (t?decision(t):'')+(r?renderCase23(g):'')+checks.map(decision).join('')+story24(g)+
    `<div class="promise23"><small>${m.evidence}</small><h3>${m.promise}</h3><div class="line"><small>${m.wish}</small>${promise?flag('Проверено','green'):btn('promise23:'+g.id,'Подтвердить проверку','link',disabled)}</div></div>
-   <div class="choices">${!r&&g.kind!=='past'?btn('new23:'+g.id,'Запрос гостя','primary',disabled):''}${btn('discuss:'+g.id,'Обсудить с 8ty','link')}</div>`+
+   `+
    (!r&&!t?offersView(g,tasksFor(g)):'')}
   `
  }
  function directory23(){
   if(!hasPMS)return card('Сводка недоступна','Нет данных PMS. Проверьте подключение перед началом смены.')
   const batch=guestList23()
-  return `<div class="ribbon23">${[['В отеле',data.inhouse,2],['Заезды',data.days[0][0],1],['Выезды',data.leaving,6],['Без входа в 8ty',data.days[0][0]-data.days[0][2],7]].map(([l,v,k])=>btn('filter:'+k,`<strong>${v}</strong> ${l} ↗`)).join('')}${btn('invite','Встреча на стойке','link')}${btn('segments','Сегменты','link')}</div>
-  ${opening25()}<div class="desk23" style="margin-top:16px" id="list"><section class="book23"><label class="search">⌕ <input id="query" aria-label="Поиск гостей" placeholder="Имя, номер или пожелание" value="${esc(q)}">${btn('clear','×','','aria-label="Сбросить фильтры"')}</label>
+  return `<div class="ribbon23">${[['В отеле',data.inhouse,2],['Заезды',data.days[0][0],1],['Выезды',data.leaving,6],['из заезда без входа в 8ty',data.days[0][0]-data.days[0][2],7]].map(([l,v,k])=>btn('filter:'+k,`<strong>${v}</strong> ${l} ↗`)).join('')}${btn('invite','Встреча на стойке','link')}${btn('segments','Сегменты','link')}</div>
+  ${opening25()}<div class="desk23" style="margin-top:16px" id="list"><section class="book23"><label class="search">⌕ <input id="query" aria-label="Поиск гостей" placeholder="Кто завтра приезжает с детьми?" value="${esc(q)}">${btn('clear','×','','aria-label="Сбросить фильтры"')}</label>
   <div class="tools">${filters23.slice(0,3).map(([v,l])=>pick('view:'+v,l,view===v)).join('')}<select id="group23" aria-label="Ещё фильтры"><option value="">Ещё</option>${filters23.slice(3).map(([v,l])=>`<option value="${v}" ${v===view?'selected':''}>${l}</option>`).join('')}</select></div>
   <div id="results">${batch}</div></section><section id="passport23">${passport23(people[selected])}</section></div>`
  }
@@ -704,8 +730,10 @@ export function mountGuests21(host,opts){
   if(a&&b){a.innerHTML=guestList23();b.innerHTML=passport23(people[selected]);for(const bt of root.querySelectorAll('[data-a^="view:"]'))bt.setAttribute('aria-pressed',String(bt.dataset.a==='view:'+view))}
  }
  function setView(v){
-  view=v;filter=({arrive:1,in:2,later:3,past:4,back:5,exit:6,nobot:7})[v]||0
-  q='';limit=12;selected=-1;detail='now';tab=0;draw()
+  view=v;filter=({arrive:1,in:2,later:3,past:4,back:5,exit:6,nobot:7,pledge:8,agent:9,extend:10,return:11})[v]||0
+  q='';limit=12;selected=-1;detail='now';tab=0;scroll25=0;draw()
+  if(el('#results'))el('#results').scrollTop=0
+  if(matchMedia('(max-width:790px)').matches)el('#list')?.scrollIntoView()
  }
  function send23(type,gid,fields={}){
   const next=transact23(s,people,pol,{type,id:gid,version:s.version,...fields})
@@ -767,7 +795,7 @@ export function mountGuests21(host,opts){
   
   const info=ts.sort((a,b)=>Number(b.status==='open')-Number(a.status==='open')).map(decision).join('')||'<p>Нерешённых вопросов нет.</p>'
   const plan=stat('Заезд · '+day(g.start),g.kind==='in'||g.kind==='past'?'Заселён ранее':'Ожидается')+ts.filter(t=>!['declined','withdrawn'].includes(t.status)).map(t=>stat(label(t),status[t.status])).join('')+stat('Выезд · '+day(g.end),g.kind==='past'?'Завершён':'До 12:00')
-  return card('',who(g)+`<p>${g.cat} · ${day(g.start)} — ${day(g.end)}</p>${flag('Визит '+g.visits)} ${flag(signal(g)==='connected'?'В 8ty':'Без входа')} ${flag(promo?'Промо разрешено':'Без промо',promo?'green':'amber')}<div class="choices pad">${btn('askguest','Обсудить с 8ty','primary')}${btn('trip','План гостя →','link')}</div><small>Профиль и история смоделированы. Память личного агента недоступна.</small>`)+
+  return card('',who(g)+`<p>${g.cat} · ${day(g.start)} — ${day(g.end)}</p>${flag('Визит '+g.visits)} ${flag(signal(g)==='connected'?'В 8ty':'Без входа')} ${flag(promo?'Промо разрешено':'Без промо',promo?'green':'amber')}<div class="choices pad">${(!active23(g)&&g.kind!=='past'?btn('new23:'+g.id,'Запрос гостя','ghost',disabled):'')+btn('askguest','Обсудить с 8ty','link')}${btn('trip','План гостя →','link')}</div><small>Профиль и история смоделированы. Память личного агента недоступна.</small>`)+
    `<div class="tabs">${['Обзор','Поездка','История','Ценность'].map((l,i)=>pick('sub:'+i,l,i===sub)).join('')}</div>`+
    (sub===0?story24(g):'')+(sub===1?card('План поездки',plan)+renderCase23(g):sub===2?chronology(g):sub===3?ledger(g):
    card('Решения 8ty',info)+card('Обещание гостю','<p>'+memory23(g).promise+'</p>'+(s.promises23?.[id]?flag('Проверено','green'):btn('promise23:'+id,'Подтвердить проверку','link',disabled)))+renderCase23(g)+card('Что известно отелю',`<p>${g.family?'Путешествует с семьёй':'Размещение для двоих'}<small>Бронь · ${day(g.start)} · подтверждено</small></p>${g.spa?'<p>Интерес к SPA<small>Диалог · 12 декабря · гипотеза</small></p>':''}${g.breakfast?'<p>Хочет завтрак в номер<small>Пожелание при бронировании · 21 декабря · подтверждено</small></p>':''}${g.winter?'<p>Приезжал прошлой зимой<small>История PMS · февраль 2026 · подтверждено</small></p>':''}${promo?btn('block:'+g.id,'Смоделировать отказ от промо','link',disabled):'<small>Коммерческие сообщения исключены.</small>'}`)+
@@ -802,22 +830,27 @@ export function mountGuests21(host,opts){
   }
  }
 
- root.innerHTML='<style>'+".brief25{background:linear-gradient(112deg,#f9faff,#edf2ff);border:1px solid #dfe5f5;border-radius:22px;padding:12px 22px 18px}.top25,.main25,.priority25{display:flex;align-items:center;gap:12px}.top25{font-size:14px;color:#403eb5;font-weight:550;gap:7px}.top25>div{margin-left:auto}.main25{justify-content:space-between;margin:9px 0 20px}.main25 h2,.money25 strong{font-size:clamp(22px,2vw,29px);font-weight:600;letter-spacing:-.04em}.brief25 p{color:#454b62;margin:4px 0 0}.money25{background:none;text-align:right;padding:0;white-space:normal;color:#146959}.money25 small{color:#4b546b;font-size:14px}.priority25{border-radius:15px;background:white;padding:14px 18px}.priority25>div{flex:1}.priority25 strong{font-size:17px}.priority25 p{font-size:14px}.priority25 .primary{order:3}.brief25 button:focus-visible{outline:3px solid #5956ed}.brief25 .orb{display:block;flex-shrink:0}@media(max-width:790px){.main25,.priority25,.top25{flex-wrap:wrap}.brief25{padding:10px 14px 14px}.main25{margin:4px 0 12px}.money25{text-align:left}.priority25{padding:12px;gap:6px;justify-content:space-between}.priority25>div{flex-basis:100%}.priority25 .primary{order:0}.top25>div{margin:0}.top25 button{padding:3px 6px}.main25 h2{line-height:1.2}.brief25 p{font-size:14px}.money25 small{font-size:13px}}"+style21+style22+style23+"@media(min-width:791px){.caption23{padding:16px 24px}.caption23 p{margin:5px 0 10px;max-width:65ch}.caption23 .kicker{margin-bottom:5px}.track24 .rail24{margin:2px 0}.track24 .path24{padding:8px 14px}.track24 .line button{min-height:34px}.mast23{margin-bottom:12px}}.memory24 details{margin-top:8px;font-size:13px;color:#363cc4}.memory24 summary{cursor:pointer}.memory24 .tools{flex-wrap:wrap}.track24,.memory24{background:white;border:1px solid #e6e9f1;border-radius:20px;padding:14px 20px;margin-top:14px}.rail24{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0}.path24,.memory24{background:#f4f6fb;border:0;text-align:left;border-radius:14px;padding:14px 16px;white-space:normal;display:block}.path24 strong,.memory24 strong{display:block;font-size:17px;font-weight:600;line-height:1.35;margin:5px 0}.path24:hover{background:#edf0ff}.track24 p,.memory24 p{font-size:14px;margin:8px 0 0}.memory24 p{margin-bottom:6px}.delta24 .line strong{font-size:30px;color:#186659}.bar24{display:grid;grid-template-columns:92px 1fr 88px;gap:10px;align-items:center;font-size:14px;margin:16px 0}.bar24 div{background:#f0f3f9;height:12px;border-radius:8px}.bar24 i{display:block;height:100%;background:#4343ed;border-radius:8px}.bar24+.bar24 i{background:#a9b5d3}.bar24 b{text-align:right}.delta24 details{margin:18px 0 0}.delta24 summary{cursor:pointer;color:#393bd4}.delta24 .tools{flex-wrap:wrap;margin-bottom:8px}@media(max-width:650px){.track24{padding:10px 12px}.rail24{grid-template-columns:1fr;gap:6px}.path24{padding:9px 12px}.track24 .line,.delta24 .line{flex-wrap:wrap}.bar24{grid-template-columns:80px 1fr 66px}.path24 strong{font-size:16px}}"+'</style><div class="wrap"></div><dialog aria-label="Гости · детали"></dialog>'
+ root.innerHTML='<style>'+".brief25{background:linear-gradient(112deg,#f9faff,#edf2ff);border:1px solid #dfe5f5;border-radius:22px;padding:12px 22px 18px}.top25,.main25,.priority25{display:flex;align-items:center;gap:12px}.top25{font-size:14px;color:#403eb5;font-weight:550;gap:7px}.top25>div{margin-left:auto}.main25{justify-content:space-between;margin:9px 0 20px}.main25 h2,.money25 strong{font-size:clamp(22px,2vw,29px);font-weight:600;letter-spacing:-.04em}.brief25 p{color:#454b62;margin:4px 0 0}.money25{background:none;text-align:right;padding:0;white-space:normal;color:#146959}.money25 small{color:#4b546b;font-size:14px}.priority25{border-radius:15px;background:white;padding:14px 18px}.priority25>div{flex:1}.priority25 strong{font-size:17px}.priority25 p{font-size:14px}.priority25 .primary{order:3}.brief25 button:focus-visible{outline:3px solid #5956ed}.brief25 .orb{display:block;flex-shrink:0}@media(max-width:790px){.main25,.priority25,.top25{flex-wrap:wrap}.brief25{padding:10px 14px 14px}.main25{margin:4px 0 12px}.money25{text-align:left}.priority25{padding:12px;gap:6px;justify-content:space-between}.priority25>div{flex-basis:100%}.priority25 .primary{order:0}.top25>div{margin:0}.top25 button{padding:3px 6px}.main25 h2{line-height:1.2}.brief25 p{font-size:14px}.money25 small{font-size:13px}}"+"#passport23>.line:first-child{flex-wrap:wrap}#passport23>.line .tools{flex-wrap:wrap;gap:3px}#passport23 .tools button{padding-inline:9px}.desk23 button:focus-visible{outline:2px solid #4441db;outline-offset:-2px}.wrap .book23 .search:focus-within{box-shadow:0 0 0 2px #5856dc}"+style21+style22+style23+"@media(min-width:791px){.caption23{padding:16px 24px}.caption23 p{margin:5px 0 10px;max-width:65ch}.caption23 .kicker{margin-bottom:5px}.track24 .rail24{margin:2px 0}.track24 .path24{padding:8px 14px}.track24 .line button{min-height:34px}.mast23{margin-bottom:12px}}.memory24 details{margin-top:8px;font-size:13px;color:#363cc4}.memory24 summary{cursor:pointer}.memory24 .tools{flex-wrap:wrap}.track24,.memory24{background:white;border:1px solid #e6e9f1;border-radius:20px;padding:14px 20px;margin-top:14px}.rail24{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0}.path24,.memory24{background:#f4f6fb;border:0;text-align:left;border-radius:14px;padding:14px 16px;white-space:normal;display:block}.path24 strong,.memory24 strong{display:block;font-size:17px;font-weight:600;line-height:1.35;margin:5px 0}.path24:hover{background:#edf0ff}.track24 p,.memory24 p{font-size:14px;margin:8px 0 0}.memory24 p{margin-bottom:6px}.delta24 .line strong{font-size:30px;color:#186659}.bar24{display:grid;grid-template-columns:92px 1fr 88px;gap:10px;align-items:center;font-size:14px;margin:16px 0}.bar24 div{background:#f0f3f9;height:12px;border-radius:8px}.bar24 i{display:block;height:100%;background:#4343ed;border-radius:8px}.bar24+.bar24 i{background:#a9b5d3}.bar24 b{text-align:right}.delta24 details{margin:18px 0 0}.delta24 summary{cursor:pointer;color:#393bd4}.delta24 .tools{flex-wrap:wrap;margin-bottom:8px}@media(max-width:650px){.track24{padding:10px 12px}.rail24{grid-template-columns:1fr;gap:6px}.path24{padding:9px 12px}.track24 .line,.delta24 .line{flex-wrap:wrap}.bar24{grid-template-columns:80px 1fr 66px}.path24 strong{font-size:16px}}"+'</style><div class="wrap"></div><dialog aria-label="Гости · детали"></dialog>'
  const el=k=>root.querySelector(k),dialog=el('dialog')
  function draw(){
+  const prev=el('#results')?.scrollTop
+  if(prev!=null&&tab!==0)scroll25=prev
   el('.wrap').innerHTML=head23()+(tab===0?directory23():tab===1?team23():valueView23())+
   `<p class="note">Срез PMS и модельные профили показаны раздельно. Действия и платежи симулируются. ${opts.nav?'':'Локально в этом браузере.'}</p>`+(opts.nav?`<div class="tools">${btn('nav:11','Приглашения в операциях')}${btn('nav:2','Заявки')}${btn('nav:1','Cowork')}${btn('nav:8','Полномочия')}</div>`:'')
+  if(el('#results'))el('#results').scrollTop=prev??scroll25
   if(panel)show(panel,true)
  }
  function show(key,keep=false){
+  if(panel==='guest'&&key!=='guest')back25={id,sub,y:dialog.scrollTop}
+  if(key==='guest')back25=null
   panel=key
   const y=dialog.scrollTop
-  dialog.innerHTML=`<div class="top line"><strong>8ty · ${key==='day'?'Заезды':'Гости'}</strong>${btn('close','Закрыть ×','ghost')}</div><div class="content">${modal()}</div>`
+  dialog.innerHTML=`<div class="top line">${back25?btn('return25','← '+people[back25.id].name,'link'):''}<strong>8ty · ${key==='day'?'Заезды':'Гости'}</strong>${btn('close','Закрыть ×','ghost')}</div><div class="content">${modal()}</div>`
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=keep?y:0
  }
- const close=()=>{panel='';dialog.close()}
- dialog.oncancel=()=>{panel=''}
+ const close=()=>{back25=null;panel='';dialog.close()}
+ dialog.oncancel=()=>{back25=null;panel=''}
  function update(type,details={}){
   const next=change21(s,people,pol,{type,version:s.version,...details})
   if(next!==s){s=shift24(next,people,pol);opts.save(s)}
@@ -869,7 +902,7 @@ async function query(text){
 }
  const input=e=>{
   if(e.target.id==='group23'&&e.target.value)return setView(e.target.value)
-  if(e.target.id==='query'){q=e.target.value;filter=0;view='all';selected=-1;limit=12;el('#group23').value='';redrawList()}
+  if(e.target.id==='query'){detail='now';el('#results').scrollTop=0;q=e.target.value;filter=0;view='all';selected=-1;limit=12;el('#group23').value='';redrawList()}
   if(e.target.type==='checkbox'&&panel==='batch'){
    const choices=[...dialog.querySelectorAll('input:checked')].map(e=>all().find(t=>t.id===+e.value))
    el('#cost').textContent='Выбрано '+choices.length+' · расходы до '+rub(choices.reduce((a,t)=>a+t.cost,0))+' · цены для гостей '+rub(choices.reduce((a,t)=>a+t.price,0))
@@ -897,10 +930,11 @@ async function query(text){
   
   if(k==='pick'){
    selected=n;detail='now';id=n;sub=0
+   const y=el('#results').scrollTop;redrawList();el('#results').scrollTop=y
    if(matchMedia('(max-width:790px)').matches)return show('guest')
-   redrawList();return
+   return
   }
-  if(k==='detail'){detail=v;return redrawList()}
+  if(k==='detail'){detail=v;redrawList();el('[data-a="detail:'+v+'"]')?.focus({preventScroll:true});return}
   if(k==='view')return setView(v)
   if(k==='segments')return show('segments')
   if(k==='promises')return show('promises')
@@ -940,6 +974,7 @@ async function query(text){
   }
   if(k==='next'||k==='restart'||k==='pause'){live=false;clearInterval(timer);lane=0}
 
+  if(k==='return25'&&back25){const ctx=back25;id=ctx.id;sub=ctx.sub;session++;show('guest');dialog.scrollTop=ctx.y;return}
   if(k==='close')return close()
   if(k==='question')return query(b.innerText)
   if(k==='guest'){session++;id=n;sub=0;return show('guest')}
@@ -951,7 +986,12 @@ async function query(text){
   if(k==='draft'){const ids=matches().map(g=>g.id);update('draft',{ids});return show('saved')}
   if(k==='restart'){share24=50;close();tab=0;view='priority';detail='now';selected=-1;s=initial21();opts.save(s);q='';filter=0;return update('init')}
   if(['next','pause','toggle','agree','alt','hand','pay','refuse','finish','approve','block'].includes(k))return update(k,{id:n})
-  if(k==='tab'||k==='analytics'){lane=0;close();tab=k==='tab'?n:2;draw();host.scrollIntoView({block:'start'});return}
+  if(k==='tab'||k==='analytics'){
+   if(!tab)savedY25=window.scrollY
+   lane=0;close();tab=k==='tab'?n:2;draw()
+   if(!tab)window.scrollTo(0,savedY25);else host.scrollIntoView({block:'start'})
+   return
+  }
   if(['seg','filter','today','clear'].includes(k)){
    q=k==='seg'?segments[n][1]:''
    filter=k==='today'?7:k==='filter'?n:0
@@ -962,6 +1002,18 @@ async function query(text){
   chat=[];scope=null;proposal=null;waiting=false;session++;show(k)
  }
  const controller=new AbortController()
+ root.addEventListener('keydown',e=>{
+  if(panel||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return
+  if(e.key==='/'&&el('#query')){e.preventDefault();el('#query').focus()}
+  if(['ArrowDown','ArrowUp'].includes(e.key)&&e.target.closest('#results')){
+   const rows=[...root.querySelectorAll('#results button[data-a^="pick:"]')]
+   const next=rows[rows.indexOf(e.target.closest('button'))+(e.key==='ArrowDown'?1:-1)]
+   if(!next)return
+   e.preventDefault();const key=next.dataset.a
+   if(!matchMedia('(max-width:790px)').matches)next.click()
+   el('[data-a="'+key+'"]')?.focus()
+  }
+ },{signal:controller.signal})
  for(const [type,fn] of Object.entries({input,click,submit}))root.addEventListener(type,fn,{signal:controller.signal})
  update('init')
  return ()=>{if(dialog.open)dialog.close();clearInterval(timer);session++;controller.abort();root.replaceChildren()}
