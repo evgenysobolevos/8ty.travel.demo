@@ -478,9 +478,24 @@ export function shift24(source,people,p){
  return s
 }
 
+export function brief25(s,people,p){
+ const tasks=tasks21(s,people,p),jobs=s.cases23||[]
+ const orders=jobs.filter(a=>['review','empty'].includes(a.status)||a.late24&&!['paid','closed'].includes(a.status))
+ const pending=tasks.filter(t=>t.status==='open').sort((a,b)=>rank22(b,s)-rank22(a,s))
+ const queue=[...orders.filter(a=>a.late24),...pending,...orders.filter(a=>!a.late24)]
+ const value=value23(s),ec=economics22(s,tasks)
+ const ride=jobs.find(a=>a.origin24&&a.kind==='ride')
+ const breakfast=jobs.find(a=>a.origin24&&a.kind==='meal')
+ const protectedRide=ride&&!ride.late24&&['booked','paid'].includes(ride.status)&&ride.fixed&&ride.depart
+ const risk=protectedRide?(ride.failed.length?'После отказа нашёл замену за '+fee23(ride.chosen.price):'Исключил риск доплаты по счётчику · цена фиксирована')+(ride.status==='paid'?' · гости подтвердили прибытие':s.tick>=4?' · семья в пути':' · выезд в '+ride.depart):
+  ride?.status==='review'?'Трансфер ждёт проверки сотрудника':ride?.late24&&!['paid','closed'].includes(ride.status)?'Риск опоздания · нужна сверка маршрута':tasks.some(t=>t.key==='early'&&t.status==='withdrawn')?'После задержки рейса снял ранний заезд без списания':'Подтверждённых предотвращённых рисков пока нет'
+ const summary=[ride,breakfast].filter(a=>a?.auto&&['paid','booked'].includes(a.status)).map(a=>a.kind==='ride'?a.status==='paid'?'Семья в аэропорту':'Заказал машину':a.status==='paid'?'завтраки получены':'заказал завтраки').join(' · ').replace('Заказал машину · заказал завтраки','Заказал машину и завтраки')
+ const actions=tasks.filter(t=>t.by==='8ty'&&['booked','done','paid'].includes(t.status))
+ return {queue,risk,summary:summary||actions.at(-1)?.title||'Автоматических действий пока нет',margin:ec.margin+value.margin,planned:ec.pending+value.pending,mins:actions.reduce((a,t)=>a+t.minutes,0)}
+}
 export function mountGuests21(host,opts){
  const root=host.shadowRoot||host.attachShadow({mode:'open'})
- const data=opts.data,people=roster21(data),pol=opts.policy
+ const hasPMS=Array.isArray(opts.data?.days?.[0])&&[opts.data.inhouse,opts.data.leaving,...opts.data.days[0]].every(Number.isFinite),data=hasPMS?opts.data:{days:[[0,0,0]],leaving:0,inhouse:0},people=roster21(data),pol=opts.policy
  let s=opts.state||initial21(),tab=0,filter=0,q='',limit=12,panel=opts.focus==='draft'?'saved':people[opts.focus]?'guest':'',id=people[opts.focus]?opts.focus:0,sub=0,chat=[],timer,undo=null
  const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const rub=money21,day=date21
@@ -530,7 +545,7 @@ export function mountGuests21(host,opts){
  <path fill="#f9fbff" d="M298 215Q417 193 551 190L640 206V215Z"/>
  ${s.snow?Array.from({length:66},(_,i)=>`<circle cx="${(i*131)%640}" cy="${i*97%205}" r="${1+i%3*.45}" fill="#fff"/>`).join(''):''}
  <path d="M0 0H390V215H0Z" fill="url(#fog)"/></svg>`
- let share24=50
+ let task25=null,share24=50
  const pilot24=()=>queue().filter(a=>a.origin24)
  const timeline24=()=>pilot24().map(r=>{
   const g=people[r.gid],ride=r.kind==='ride', paid=r.status==='paid'
@@ -581,13 +596,27 @@ export function mountGuests21(host,opts){
   return null
  }
 
+ function opening25(){
+  const m=brief25(s,people,pol),first=m.queue[0],g=first?.g||people[first?.gid]
+  const order=first?.number
+  const reason=order?(first.late24?'Сверить исполнение':first.status==='empty'?'Нет подходящей услуги':'Нужна проверка поставщика'):first?.why
+  const recommendation=order?title23[first.kind]:first?.action
+  const action=order?'case23:'+g.id:first?'resolve25:'+first.id:'tab:1'
+  return `<section class="brief25" aria-label="Сводка смены">
+   <div class="top25"><i class="orb"></i>8ty · Демо смены · ${byTime[s.tick]}${s.pause||pol.stop?' · Пауза':!s.auto?' · Вручную':''}<div>${btn('ask','Спросить 8ty','link')}${s.tick<5?btn('play',live?'Остановить показ':s.tick?'Продолжить смену':'▷ Прожить смену','link',disabled):btn('reset','Повторить смену','link',disabled)}</div></div>
+   <div class="main25"><div><h2>${esc(m.summary)}</h2><p>${esc(m.risk)}</p></div>
+   ${btn('tab:2','<strong>'+rub(m.margin)+'</strong> маржи отеля ↗<small>К оплате отелю '+rub(m.planned)+'</small><small>Экономия персонала ≈ '+m.mins+' мин</small>','money25')}</div>
+   <div class="priority25"><div><strong>${first?esc(reason)+' · '+g.name+' · № '+g.unit:'Решений от вас не требуется'}</strong><p>${first?esc(recommendation)+(first.cost?' · расход '+rub(first.cost):''):'Можно проверить работу агента.'}</p></div>${btn(action,first?'Рассмотреть →':'К агенту','primary',order?'data-order="'+order+'"':'')}${m.queue.length?btn('decisions25','Все решения · '+m.queue.length,'link'):''}</div></section>`
+ }
  function head23(){
   const route=pilot24().find(a=>a.kind==='ride')
   const highlight=tab===0&&route&&(live||s.tick===5)&&!route.late24&&['booked','paid'].includes(route.status)
   const heading=['Поручения на утро',route?.failed.length?'Водитель отказал':'Трансфер подтверждён','Проверяю выезд семьи','План поездки согласован','Семья в пути','Семья в аэропорту'][s.tick]
   const note=['Слежу за трансфером и завтраком. На вас оставляю спорные решения.',route?.failed.length?'Нашёл замену за '+rub(route.chosen?.price||0)+'. Личный агент подтвердил новый тариф.':'Водитель подтвердил поездку.', 'До рейса оставил 90 минут. Выезд в '+route?.depart+'.','Проверил дорогу и время подачи. До аэропорта '+(route?.depart==='09:30'?'3 ч 30 мин.':'2 часа.'),'Прибытие ожидается к 13:00. Оплату пока не учитываю.','Гость подтвердил прибытие. Маржа по утренним поручениям — '+rub(delta24(s).margin)+'.'][s.tick]
   const m=money(),t=issues()[0],e=eco(),needs=queue().filter(r=>r.status==='review').length
-  return `<div class="mast23"><h1>Гости</h1><nav>${['Гости','Агент','Ценность'].map((l,i)=>pick('tab:'+i,l,tab===i)).join('')}</nav><div class="tools">${btn('source',data.real?'28 декабря · срез':'Учебный пример')}${btn('log','Журнал')}</div></div>
+  const mast=`<div class="mast23"><h1>Гости</h1><nav>${['Гости','Агент','Ценность'].map((l,i)=>pick('tab:'+i,l,tab===i)).join('')}</nav><div class="tools">${btn('source',data.real?'28 декабря · срез':'Учебный пример')}${btn('log','Журнал')}</div></div>`
+  if(!tab)return mast
+  return mast+`
   <div class="scene23">${mountain()}<div class="caption23"><div class="kicker"><i class="orb"></i>8ty · ${byTime[s.tick]} · ${pol.stop||s.pause?'На паузе':'Демо смены'}</div>
   <h2>${highlight?heading:tab===2?rub(e.margin+m.margin)+' маржи отеля':tab===1?(issues().length+needs?'Нужно ваше решение · '+(issues().length+needs):'Смена под контролем'):t?insight22(t,s)[0]:needs?'Проверить заказ':'Все срочные вопросы решены'}</h2>
   <p>${highlight?note:tab===2?'Только оказанные и оплаченные услуги с учётом расходов на решения.':tab===1?'Автоматических решений — '+(auto().length+pilot24().filter(r=>r.auto).length)+'. К проверке — '+(issues().length+needs)+'. Выберите поручение или измените условия смены.':t?t.g.name+' · дом № '+t.g.unit+'. '+t.action+'.':'Можно проверить открытые заказы и обещания.'}</p>
@@ -619,9 +648,10 @@ export function mountGuests21(host,opts){
   `
  }
  function directory23(){
+  if(!hasPMS)return card('Сводка недоступна','Нет данных PMS. Проверьте подключение перед началом смены.')
   const batch=guestList23()
   return `<div class="ribbon23">${[['В отеле',data.inhouse,2],['Заезды',data.days[0][0],1],['Выезды',data.leaving,6],['Без входа в 8ty',data.days[0][0]-data.days[0][2],7]].map(([l,v,k])=>btn('filter:'+k,`<strong>${v}</strong> ${l} ↗`)).join('')}${btn('invite','Встреча на стойке','link')}${btn('segments','Сегменты','link')}</div>
-  <div class="desk23" id="list"><section class="book23"><label class="search">⌕ <input id="query" aria-label="Поиск гостей" placeholder="Имя, номер или пожелание" value="${esc(q)}">${btn('clear','×','','aria-label="Сбросить фильтры"')}</label>
+  ${opening25()}<div class="desk23" style="margin-top:16px" id="list"><section class="book23"><label class="search">⌕ <input id="query" aria-label="Поиск гостей" placeholder="Имя, номер или пожелание" value="${esc(q)}">${btn('clear','×','','aria-label="Сбросить фильтры"')}</label>
   <div class="tools">${filters23.slice(0,3).map(([v,l])=>pick('view:'+v,l,view===v)).join('')}<select id="group23" aria-label="Ещё фильтры"><option value="">Ещё</option>${filters23.slice(3).map(([v,l])=>`<option value="${v}" ${v===view?'selected':''}>${l}</option>`).join('')}</select></div>
   <div id="results">${batch}</div></section><section id="passport23">${passport23(people[selected])}</section></div>`
  }
@@ -748,6 +778,8 @@ export function mountGuests21(host,opts){
   const eligible=matches().filter(g=>eligible21(g,s))
   const batch=issues().filter(t=>!t.hidden&&t.key!=='privacy')
   switch(panel){
+   case 'resolve25':{const t=all().find(t=>t.id===task25);return t?who(t.g)+decision(t)+btn('guest:'+t.g.id,'Профиль гостя →','link'):'Решение больше не требуется'}
+   case 'decisions25':return card('Решения управляющего',brief25(s,people,pol).queue.map(a=>a.g?row(a.g,a):stat(title23[a.kind],btn('case23:'+a.gid,people[a.gid].name+' →','link','data-order="'+a.number+'"'))).join('')||'Все решения приняты')
    case 'guest':return profile(g)
    case 'case23':return who(g)+renderCase23(g,orderView)+btn('guest:'+id,'Профиль гостя →','link')
    case 'new23':return createCase23(g)
@@ -770,10 +802,10 @@ export function mountGuests21(host,opts){
   }
  }
 
- root.innerHTML='<style>'+style21+style22+style23+"@media(min-width:791px){.caption23{padding:16px 24px}.caption23 p{margin:5px 0 10px;max-width:65ch}.caption23 .kicker{margin-bottom:5px}.track24 .rail24{margin:2px 0}.track24 .path24{padding:8px 14px}.track24 .line button{min-height:34px}.mast23{margin-bottom:12px}}.memory24 details{margin-top:8px;font-size:13px;color:#363cc4}.memory24 summary{cursor:pointer}.memory24 .tools{flex-wrap:wrap}.track24,.memory24{background:white;border:1px solid #e6e9f1;border-radius:20px;padding:14px 20px;margin-top:14px}.rail24{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0}.path24,.memory24{background:#f4f6fb;border:0;text-align:left;border-radius:14px;padding:14px 16px;white-space:normal;display:block}.path24 strong,.memory24 strong{display:block;font-size:17px;font-weight:600;line-height:1.35;margin:5px 0}.path24:hover{background:#edf0ff}.track24 p,.memory24 p{font-size:14px;margin:8px 0 0}.memory24 p{margin-bottom:6px}.delta24 .line strong{font-size:30px;color:#186659}.bar24{display:grid;grid-template-columns:92px 1fr 88px;gap:10px;align-items:center;font-size:14px;margin:16px 0}.bar24 div{background:#f0f3f9;height:12px;border-radius:8px}.bar24 i{display:block;height:100%;background:#4343ed;border-radius:8px}.bar24+.bar24 i{background:#a9b5d3}.bar24 b{text-align:right}.delta24 details{margin:18px 0 0}.delta24 summary{cursor:pointer;color:#393bd4}.delta24 .tools{flex-wrap:wrap;margin-bottom:8px}@media(max-width:650px){.track24{padding:10px 12px}.rail24{grid-template-columns:1fr;gap:6px}.path24{padding:9px 12px}.track24 .line,.delta24 .line{flex-wrap:wrap}.bar24{grid-template-columns:80px 1fr 66px}.path24 strong{font-size:16px}}"+'</style><div class="wrap"></div><dialog aria-label="Гости · детали"></dialog>'
+ root.innerHTML='<style>'+".brief25{background:linear-gradient(112deg,#f9faff,#edf2ff);border:1px solid #dfe5f5;border-radius:22px;padding:12px 22px 18px}.top25,.main25,.priority25{display:flex;align-items:center;gap:12px}.top25{font-size:14px;color:#403eb5;font-weight:550;gap:7px}.top25>div{margin-left:auto}.main25{justify-content:space-between;margin:9px 0 20px}.main25 h2,.money25 strong{font-size:clamp(22px,2vw,29px);font-weight:600;letter-spacing:-.04em}.brief25 p{color:#454b62;margin:4px 0 0}.money25{background:none;text-align:right;padding:0;white-space:normal;color:#146959}.money25 small{color:#4b546b;font-size:14px}.priority25{border-radius:15px;background:white;padding:14px 18px}.priority25>div{flex:1}.priority25 strong{font-size:17px}.priority25 p{font-size:14px}.priority25 .primary{order:3}.brief25 button:focus-visible{outline:3px solid #5956ed}.brief25 .orb{display:block;flex-shrink:0}@media(max-width:790px){.main25,.priority25,.top25{flex-wrap:wrap}.brief25{padding:10px 14px 14px}.main25{margin:4px 0 12px}.money25{text-align:left}.priority25{padding:12px;gap:6px;justify-content:space-between}.priority25>div{flex-basis:100%}.priority25 .primary{order:0}.top25>div{margin:0}.top25 button{padding:3px 6px}.main25 h2{line-height:1.2}.brief25 p{font-size:14px}.money25 small{font-size:13px}}"+style21+style22+style23+"@media(min-width:791px){.caption23{padding:16px 24px}.caption23 p{margin:5px 0 10px;max-width:65ch}.caption23 .kicker{margin-bottom:5px}.track24 .rail24{margin:2px 0}.track24 .path24{padding:8px 14px}.track24 .line button{min-height:34px}.mast23{margin-bottom:12px}}.memory24 details{margin-top:8px;font-size:13px;color:#363cc4}.memory24 summary{cursor:pointer}.memory24 .tools{flex-wrap:wrap}.track24,.memory24{background:white;border:1px solid #e6e9f1;border-radius:20px;padding:14px 20px;margin-top:14px}.rail24{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0}.path24,.memory24{background:#f4f6fb;border:0;text-align:left;border-radius:14px;padding:14px 16px;white-space:normal;display:block}.path24 strong,.memory24 strong{display:block;font-size:17px;font-weight:600;line-height:1.35;margin:5px 0}.path24:hover{background:#edf0ff}.track24 p,.memory24 p{font-size:14px;margin:8px 0 0}.memory24 p{margin-bottom:6px}.delta24 .line strong{font-size:30px;color:#186659}.bar24{display:grid;grid-template-columns:92px 1fr 88px;gap:10px;align-items:center;font-size:14px;margin:16px 0}.bar24 div{background:#f0f3f9;height:12px;border-radius:8px}.bar24 i{display:block;height:100%;background:#4343ed;border-radius:8px}.bar24+.bar24 i{background:#a9b5d3}.bar24 b{text-align:right}.delta24 details{margin:18px 0 0}.delta24 summary{cursor:pointer;color:#393bd4}.delta24 .tools{flex-wrap:wrap;margin-bottom:8px}@media(max-width:650px){.track24{padding:10px 12px}.rail24{grid-template-columns:1fr;gap:6px}.path24{padding:9px 12px}.track24 .line,.delta24 .line{flex-wrap:wrap}.bar24{grid-template-columns:80px 1fr 66px}.path24 strong{font-size:16px}}"+'</style><div class="wrap"></div><dialog aria-label="Гости · детали"></dialog>'
  const el=k=>root.querySelector(k),dialog=el('dialog')
  function draw(){
-  el('.wrap').innerHTML=head23()+(tab===0?flight24():'')+(tab===0?directory23():tab===1?team23():valueView23())+
+  el('.wrap').innerHTML=head23()+(tab===0?directory23():tab===1?team23():valueView23())+
   `<p class="note">Срез PMS и модельные профили показаны раздельно. Действия и платежи симулируются. ${opts.nav?'':'Локально в этом браузере.'}</p>`+(opts.nav?`<div class="tools">${btn('nav:11','Приглашения в операциях')}${btn('nav:2','Заявки')}${btn('nav:1','Cowork')}${btn('nav:8','Полномочия')}</div>`:'')
   if(panel)show(panel,true)
  }
@@ -875,6 +907,7 @@ async function query(text){
   if(k==='locate'){id=n;sub=0;return show('guest')}
   if(k==='case23'){orderView=+b.dataset.order||null;id=n;return show('case23')}
   if(k==='new23'){id=n;service=null;return show('new23')}
+  if(k==='resolve25'){task25=n;return show('resolve25')}
   if(k==='pref24'){send23('preference24',n,{choice:b.dataset.pref});return draw()}
   if(k==='promise23'){send23(k,n);return draw()}
   if(['choose23','failed23','paid23','manual23','cancel23'].includes(k)){
