@@ -6,20 +6,25 @@ import {Board16,Guests16,Service16} from './ShiftViews'
 import {append,activeCase,updateCase} from './cowork.mjs'
 import {steps,stage} from './shift.mjs'
 import './live17.css'
+import {Top18,Pulse18,Sheet18} from './Pulse18'
 const sign=(n:number)=>(n>0?'+':'')+rub(n)
 const when=(t:number)=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
 const state:any={new:'На решение',team:'В Cowork',reserved:'В работе',done:'Готово',skipped:'Отложено'}
 const cause:any={offer:'Сверьте наличие и условия прямого тарифа перед публикацией.',reach:'Проверьте исключения, согласия и текст приглашения.',catalog:'Проверьте расхождение в описании и поле вместимости.',support:'Уточните время выхода подрядчика и стоимость замены.',clean:'Подтвердите график уборок.',stock:'Проверьте остатки и сроки поставки.',desk:'Проверьте график и перерывы.'}
 function Rows({rows}:any){return <div>{rows.map(([key,v]:any)=><div className="line16" key={key}><span>{key}</span><b>{v}</b></div>)}</div>}
-export function Live17({ctx,tab,photo}:any){
+export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  const {s,o,save,shift,stats,nav,openTab,items}=ctx
  const meal=items.find((j:any)=>j.category==='ЗАВТРАКИ'&&j.price&&!j.hidden)
  const [initial]=useState(()=>seed17(shift,meal?.price||0,Date.now()))
  const z=o.live17||initial,price=z.price,owner=ctx.g.role==='owner'
  const m:any=model17(z,shift,price),{x,a,v,ch,tasks,pending,waiting,done}=m
- const [panel,set]=useState(''),[inside,toggle]=useState(false)
- const open=(p='')=>{set(p);window.scrollTo(0,0)}
- const jump=(t:number)=>{openTab(t);open()}
+ const [panel,set]=useState<string>(o.focus18||''),[inside,toggle]=useState(false)
+ const [receipt,chooseReceipt]=useState('')
+ const [trail,remember]=useState<string[]>([]),[focus,setFocus]=useState(4)
+ const [expanded,show]=useState(o.trainer?'guide':o.classic||o.deep18?'data':'')
+ const expand=(v:string)=>{ctx.persist({deep18:v==='data'});show(v);set('');remember([]);if(v)setTimeout(()=>document.getElementById('more18')?.scrollIntoView(),50)}
+ const open=(p='')=>{remember(p&&panel&&p!==panel?[...trail,panel]:[]);set(p)}
+ const jump=(t:number)=>{openTab(t);show('');if(o.deep18)ctx.persist({deep18:false});open();window.scrollTo(0,0)}
  const cid=(k:string)=>'live17-'+z.run+'-'+k
  const team=(k:string)=>s.cases?.find((c:any)=>c.id===cid(k))
  const store=(next:any,base=s)=>{
@@ -30,18 +35,18 @@ export function Live17({ctx,tab,photo}:any){
  const change=(type:string,id='',value?:number,auto=false)=>transition17(z,{type,id,value,auto,rev:z.rev},shift,price)
  const send=(type:string,id='',value?:number)=>{if(owner)store(change(type,id,value))}
  const launch=(q:any)=>{send('start',q.id);jump(0)}
- const talk=(q:any,assign=false)=>{
+ const talk=(q:any,assign=false,question='')=>{
   const id=cid(q.id)+(assign?'':'-chat'),now=Date.now()
   if(assign&&team(q.id)){save({...s,currentCase:id});nav(1);return}
   if(assign&&(!owner||z.paused||z.blocked))return
   const text=[q.text,q.tool+' · '+rub(q.cost)+' · L'+q.level+'.',cause[q.id],'Учебная смена. Внешние действия отключены.'].join(' ')
   const prev=s.cases?.find((c:any)=>c.id===id)
-  const base=append({...s,currentCase:prev?.id??null},[names[q.id],text,11,'Вернуться в операции'],'general',id,now,!prev)
+  const base=append({...s,currentCase:prev?.id??null},[question||names[q.id],question?'Вопрос по смене · '+question+'\n'+text:text,11,'Вернуться в операции'],'general',id,now,!prev)
   const c={...activeCase(base),opsReport:text,opsTab:tab,dayRef:q.id,liveRun:z.run}
   if(assign)c.task={owner:q.owner,title:names[q.id],due:'Через 2 часа',stage:0,closed:false,deadline:now+7200000,history:[{time:now,label:'Назначено',note:cause[q.id]}]}
   store(assign?change('team',q.id):z,updateCase(base,c));nav(1)
  }
- useEffect(()=>{set('')},[tab])
+ useEffect(()=>{if(o.focus18||o.classic||o.trainer)ctx.persist({focus18:null,classic:false,trainer:false})},[])
  useEffect(()=>{
   if(!o.live17){ctx.persist({live17:initial});return}
   if(!owner||z.paused||z.blocked||a.t.incomplete)return
@@ -64,11 +69,15 @@ export function Live17({ctx,tab,photo}:any){
  <span className={'mark17 '+t.status}>{t.status==='done'?<CheckCircle2 size={19}/>:<Clock3 size={18}/>}</span>
  <span><b>{names[t.id]}</b><small>{t.status==='done'?result(t):t.status==='team'&&team(t.id)?.task?steps[stage(team(t.id).task)]:t.tool+' · L'+t.level}</small></span>
  <strong>{t.status==='done'?(t.value?sign(t.value):'Проверено'):t.status==='new'&&t.value>0?'≈ '+rub(t.value):state[t.status]}</strong><ChevronRight size={16}/></button>
- const view={x,a,v,shift,stats,s,meal,price,send,choose:open,jump,talk,owner,nav,photo,live:true}
+ const inspect=(id:string)=>{chooseReceipt(id);open('Сделки')}
+ const view={inspect,focus,x,a,v,shift,stats,s,meal,price,send,choose:open,jump,talk,owner,nav,photo,live:true}
  const campaign=(t:any)=>t.id==='offer'?<>
+ <label className="line16">Ночь продления<select aria-label="Ночь продления" disabled={!owner||paused||t.status!=='new'} value={z.day??-1} onChange={e=>{const n=+e.target.value;send('target','offer',n);if(n>=0)setFocus(n)}}><option value={-1}>Вся неделя</option>{a.t.days.map((d,i)=>{const count=a.t.allOpen.filter(r=>r.day===i).length;return <option value={i} key={i} disabled={!count}>{short(d)} · {count} ном.</option>})}</select></label>
+ {z.day==null&&t.status==='new'&&a.t.allOpen.some(r=>r.day===focus)&&<button disabled={!owner||paused} onClick={()=>send('target','offer',focus)}>Только {short(a.t.days[focus])}</button>}
  <div className="prices16">{a.rates.grid.filter(r=>r.rate>0).map(r=><button key={r.rate} aria-pressed={z.rate===r.rate} disabled={!owner||paused||t.status!=='new'} onClick={()=>send('rate','offer',r.rate)}><small>−{r.rate}%</small><b>{sign(r.net)}</b><span>{r.nights} ночей</span><em>{r.rate>15?'Выше лимита':r===a.rates.best?'Выбор агента':''}</em></button>)}</div>
+ <div className="delta18"><div><small>Без скидки · ночи</small><i style={{width:100*a.offer.base/Math.max(1,a.offer.nights)+'%'}}/><b>{a.offer.base}</b></div><div><small>Прогноз · ночи</small><i style={{width:'100%'}}/><b>{a.offer.nights}</b></div>{t.status==='done'&&<div><small>Итог · ночи</small><i style={{width:100*v.stays.length/Math.max(1,a.offer.nights)+'%'}}/><b>{v.stays.length}</b></div>}</div>
  <p>Прямое бронирование · гости перед выездом · одна свободная ночь в том же номере. Проверка доступности перед оплатой. Скидка до 15%, без суммирования с промокодами.</p>
- <Rows rows={[[ 'Без акции',a.offer.base+' продления'],['Прогноз дополнительной маржи',sign(a.offer.net)],['При изменении спроса на ±30%',sign(a.offer.low)+' … '+sign(a.offer.high)]]}/>
+ <Rows rows={[['Прогноз дополнительной маржи',sign(a.offer.net)],['При изменении спроса на ±30%',sign(a.offer.low)+' … '+sign(a.offer.high)]]}/>
  {t.status==='done'&&<><Rows rows={[[ 'Оплаты',rub(v.receipts)],['Обслуживание',sign(-4500*v.stays.length)],['Базовая маржа',sign(-v.base)],['Результат модели',sign(v.lift)]]}/><details><summary>Сверить по номерам</summary>{v.stays.map(r=><div key={r.id} className="line16"><span>№ {r.room} · {short(a.t.days[r.day])} · {r.id}</span><b>{rub(r.paid)}</b></div>)}</details></>}
  </>:t.id==='reach'?<>
  <div className="choices17">{m.options.map((r,i)=><button key={i} aria-pressed={z.channel===i} disabled={!owner||paused||t.status!=='new'} onClick={()=>send('channel','reach',i)}><b>{r.name}</b><strong>{sign(r.net)}</strong><small>{r.sent} контактов · {rub(r.cost)}</small><small>≈ {r.expected} активаций</small></button>)}</div>
@@ -84,23 +93,14 @@ export function Live17({ctx,tab,photo}:any){
  {t.status==='skipped'&&owner&&<button onClick={()=>send('return',t.id)}>Вернуть на решение</button>}
  {team(t.id)&&<button onClick={()=>talk(t,true)}>Открыть поручение ↗</button>}
  <button onClick={()=>talk(t)}>Обсудить с агентом ↗</button></div>
- return <div className="daily16 live17">
- <div className="sub16"><div><span className="dot16"/>{paused?'Остановлено':'Агент на смене'} · 28 дек — 3 янв · демо</div><div>
- {['Данные','Правила','Итог'].map((l,i)=>{const Icon=[BookOpen,SlidersHorizontal,Wallet][i];return <button key={l} aria-pressed={panel===l} onClick={()=>open(panel===l?'':l)}><Icon size={16}/>{l}</button>})}</div></div>
- {panel&&<button className="back17" onClick={()=>open()}>← Вернуться к {['обзору','шахматке','гостям','ресурсам'][tab]}</button>}
- {paused&&<section><h2>{z.blocked?'Проверка PMS приостановлена':'Исполнение на паузе'}</h2><p>Сохраняю резервы. Перед продолжением проверю записи и исключу повторные операции.</p><button disabled={!owner} className="primary16" onClick={()=>send(z.blocked?'pms':'pause')}>{z.blocked?'Восстановить PMS':'Продолжить работу'}</button></section>}
- {!panel&&tab===0&&<>
- <section className="lead16"><div className="heroInfo16"><div className="agent16"><i className="cwOrb"/>8ty · {paused?'ожидаю':waiting.length?'выполняю':first?'на согласование':'под контролем'}</div>
- <h2 aria-live="polite">{paused?'Жду восстановления':waiting.length?names[waiting[0].id]:first?.stop?first.stop:first?.id==='offer'?'Продления · '+sign(first.value):first?.title||(needsHelp?'Нужно закрыть уборку':'Решений от вас не требуется')}</h2>
- <p>{paused?'Списаний во время паузы нет.':waiting.length?'Резервирую бюджет и проверяю подтверждение исполнителя.':first?.id==='offer'?'Прогноз маржи на неделю. Нашёл '+a.t.open.length+' свободных ночей после выезда. При скидке '+z.rate+'% ожидаю '+a.offer.nights+' продлений.':first?.text||(needsHelp?'Робот недоступен. Проверьте замену в ресурсах.':'Слежу за исполнением и поручениями. При изменении условий пересчитаю потребность в ресурсах.')}</p>
- {!paused&&<div className="controls16"><button className="primary16" onClick={()=>open(waiting[0]?.id||first?.id||(needsHelp?'support':'Итог'))}>{waiting.length?'Проверить исполнение':first||needsHelp?'Проверить решение':'Разобрать результат'} <ArrowRight size={16}/></button>
- {first&&!waiting.length&&<button onClick={()=>talk(first)}>Обсудить</button>}</div>}</div><div className="image16" style={{backgroundImage:'url("'+(first?.id==='reach'?photo.breakfast:photo.barnhouse)+'")'}}><span>Чепош Парк · Алтай</span></div></section>
- <div className="kpis16">{[['Вклад отелю',sign(m.net),'Модель · после затрат','Итог'],['Агент выполнил',annual.length+' из '+done.length,'Без согласования','Правила'],['Брони на неделю',shift.next7.bookings,'Прошлая неделя · '+shift.previous7.bookings,'Данные'],['Доступно',rub(a.balance),'Из '+rub(z.cap),'Итог']].map(([l,n,d,k]:any)=><button key={l} onClick={()=>open(k)}><span>{l}</span><b>{n}</b><small>{d}</small></button>)}</div>
- <section><div className="line16"><h2>Смена</h2><small>{pending.length} на решение · {waiting.length} в работе</small></div>
- {[...waiting,...pending,...tasks.filter(t=>t.status==='team'),...done.slice().sort((a,b)=>z.records[b.id].at-z.records[a.id].at),...tasks.filter(t=>t.status==='skipped')].map(entry)}
- <div className="controls16"><button onClick={()=>open('Журнал')}>Весь журнал →</button><button onClick={()=>open('Connect')}>Сервисы 8ty Connect →</button></div></section>
- </>}
- {q&&<section><div className="line16"><h2>{names[q.id]}</h2><small>{state[q.status]} · L{q.level}</small></div>
+ return <>
+ <Top18 {...{tab,select,tabs,open,paused,z,expand,expanded}}/>
+ <div className="daily16 live17 pulse18">
+ {tab===0&&<Pulse18 {...{m,z,open,jump,talk,first,paused,photo,shift,team,entry,needsHelp,focus,setFocus,expand}}/>}
+ {panel&&<Sheet18 panel={panel} close={()=>open()} back={trail.length?()=>{set(trail.at(-1)!);remember(trail.slice(0,-1))}:null}>
+ {panel==='Меню'&&<section><h2>Инструменты смены</h2>{['Итог','Журнал','Данные','Connect','Правила'].map(l=><button key={l} className="cashrow18" onClick={()=>open(l)}>{l==='Connect'?'Сервисы 8ty Connect':l} <ChevronRight size={16}/></button>)}<button className="cashrow18" onClick={()=>expand('data')}>Подробная аналитика →</button><button className="cashrow18" onClick={()=>expand('guide')}>Разобрать смену по шагам →</button></section>}
+ {paused&&<section><h2>{z.blocked?'Связь с PMS потеряна':'Исполнение на паузе'}</h2><p>Сохраняю резервы. Перед продолжением проверю записи и исключу повторные операции.</p><button disabled={!owner} className="primary16" onClick={()=>send(z.blocked?'pms':'pause')}>{z.blocked?'Восстановить PMS':'Продолжить работу'}</button></section>}
+  {q&&<section><div className="line16"><h2>{names[q.id]}</h2><small>{state[q.status]} · L{q.level}</small></div>
  <p>{q.status==='done'?result(q):q.text}</p>
  {q.status==='new'&&q.stop&&<div className="note16">{q.stop} <button onClick={()=>open(z.off?.[q.id]?'Connect':'Правила')}>{z.off?.[q.id]?'К сервисам →':'К правилам →'}</button></div>}
  {z.review?.[q.id]&&<p>Проверено сотрудником. Финальное решение за вами.</p>}
@@ -135,6 +135,11 @@ export function Live17({ctx,tab,photo}:any){
  <button disabled={!owner||paused||z.refund||!v.partners.some(b=>b.attribution)} onClick={()=>send('refund')}>Возврат экскурсии</button></div>
  {z.fault&&<button onClick={()=>open('support')}>Открыть замену →</button>}
  <p>Внешние системы не меняются. Возврат доступен после заказа с комиссией. Таймер исполнения работает в открытой смене.</p><button disabled={!owner} onClick={()=>open('Сброс')}>Повторить смену</button></section></>}
+ {panel==='Сделки'&&<section><h2>Заказы и возвраты</h2><p>{ch.name} · только модельные коды. Плата за контакт и ИИ отражается в общем расчёте канала.</p>
+ {v.orders.filter(b=>!receipt||b.id===receipt).map(b=>{const reversed=b===v.refunded;return <details key={b.id} open={receipt===b.id||reversed}><summary>{b.id} · № {b.room} · {b.service} · {reversed?'Возврат':rub(b.pay)}</summary>
+ <p>{short(b.arrival)} · {b.newUser?'Новый гость':'Уже был в 8ty'} · {b.partner?'Партнёр':'Отель'}</p>
+ <Rows rows={[[ 'Сумма заказа',rub(b.pay)],...(reversed?[[ 'Возврат гостю',sign(-b.pay)]]:[]),...(b.partner?[[ 'Комиссия 8ty',rub(1500)],['Выплата отелю',rub(b.fee)],...(reversed?[[ 'Отмена комиссии',sign(-1500)],['Отмена выплаты',sign(-b.fee)]]:[])]:[['Кухня',sign(-Math.round(b.pay*.4))]]),['Вклад отелю до стоимости контакта',sign(reversed?0:b.partner?b.fee:b.pay-Math.round(b.pay*.4))],['Вклад 8ty до затрат канала',sign(reversed||!b.partner?0:1500-b.fee)]]}/></details>})}
+ {receipt&&<button onClick={()=>chooseReceipt('')}>Показать все заказы</button>}<button onClick={()=>jump(2)}>Перейти к гостям →</button></section>}
  {panel==='Сброс'&&<section><h2>Начать новую смену?</h2><p>Итоги и журнал этой смены сохранятся в архиве. Сохраню последние десять смен.</p><button className="primary16" disabled={!owner} onClick={()=>{ctx.persist({live17:seed17(shift,meal?.price||0,Date.now(),z.run+1),archive17:[{run:z.run,history:z.history,net:m.net,platform:m.platform},...(o.archive17||[])].slice(0,10)});jump(0)}}>Начать заново</button><button onClick={()=>open()}>Отмена</button></section>}
  {panel==='Итог'&&<><section><div className="line16"><h2>Вклад за неделю</h2><div className="pills16"><button aria-pressed={!inside} onClick={()=>toggle(false)}>Отель</button><button aria-pressed={inside} onClick={()=>toggle(true)}>8ty</button></div></div>
  <h2 className="sum17">{sign(inside?m.platform:m.net)}</h2>
@@ -147,16 +152,22 @@ export function Live17({ctx,tab,photo}:any){
  <h3>Сравнение с ручным планом</h3>{done.filter(t=>['clean','desk','stock','support'].includes(t.id)).map(t=><button key={t.id} className="entry16" onClick={()=>open(t.id)}><small>{names[t.id]}</small><b>{rub(t.cost+t.value)} → {rub(t.cost)}</b><span>{sign(t.value)}</span></button>)}
  <p>Сравнение с подрядчиком, сверхурочными и экспресс-поставкой. Закупки учитываются через разницу цен. За завтраки вычтено 40% себестоимости. Объём продаж по каналу не доказывает прирост относительно органического спроса.</p></>}
  {v.refunded&&<div className="note16">Возврат {v.refunded.id} · {rub(v.refunded.pay)}. Отелю −500 ₽, 8ty −1 000 ₽. Уже учтено.</div>}
- <button onClick={()=>jump(2)}>Сверить заказы →</button><button onClick={()=>open('offer')}>Разбор продлений →</button></section>
+ {v.orders.length>0&&<button onClick={()=>inspect('')}>Сверить заказы →</button>}<button onClick={()=>jump(2)}>Все гости →</button><button onClick={()=>open('offer')}>Разбор продлений →</button></section>
  <section><h2>Кошелёк агента</h2><Rows rows={[[ 'Лимит',rub(z.cap)],['Резерв',rub(a.reserved)],['Списано',rub(a.spent)],['Доступно',rub(a.balance)]]}/><button onClick={()=>open('Журнал')}>Журнал решений →</button></section></>}
  {panel==='Журнал'&&<section><h2>Журнал смены</h2>{z.history.map((e:any)=><button className="entry16" key={e.seq} onClick={()=>open(names[e.id]?e.id:'Правила')}><small>{when(e.now)} · #{z.run}.{e.seq}</small><b>{names[e.id]||'Агент'}</b><span>{e.text}</span></button>)}
  {o.archive17?.map((b:any)=><details key={b.run}><summary>Смена № {b.run} · отель {sign(b.net)} · 8ty {sign(b.platform)}</summary>{b.history.map((e:any)=><p key={e.seq}>{names[e.id]} · {e.text}</p>)}</details>)}</section>}
- {!panel&&tab===1&&<><section><div className="line16"><h2>Свободные ночи</h2><small>Потенциал продления · модель</small></div>
- <div className="bars17">{a.t.days.map((d,i)=>{const sold=a.t.rooms.filter(r=>r.cells[i]).length+v.stays.filter(r=>r.day===i).length,holes=a.t.open.filter(r=>r.day===i).length-v.stays.filter(r=>r.day===i).length
+ </Sheet18>}
+  {tab===1&&<><section><div className="line16"><h2>Свободные ночи</h2><small>Потенциал продления · модель</small></div>
+ <div className="bars17">{a.t.days.map((d,i)=>{const sold=a.t.rooms.filter(r=>r.cells[i]).length+v.stays.filter(r=>r.day===i).length,holes=a.t.allOpen.filter(r=>r.day===i).length-v.stays.filter(r=>r.day===i).length
  return <button key={d} onClick={()=>open('offer')}><b>{holes}</b><i><em style={{height:100*holes/a.t.rooms.length+'%'}}/><span style={{height:100*sold/a.t.rooms.length+'%'}}/></i><small>{short(d)}</small></button>})}</div>
  <p>Синим показаны занятые ночи, зелёным — свободные сразу после выезда. Цифра над днём показывает, скольким гостям можно предложить продление.</p>{entry(calc('offer'))}</section><Board16 {...view}/></>}
- {!panel&&tab===2&&<><section><h2>Канал приглашений</h2>{entry(calc('reach'))}<button onClick={()=>open('Итог')}>Экономика отеля и 8ty →</button></section><Guests16 {...view}/></>}
- {!panel&&tab===3&&<><section><h2>Ресурсы смены</h2>{tasks.filter(t=>t.tab===3).map(entry)}
+ {tab===2&&<><section><h2>Канал приглашений</h2>{entry(calc('reach'))}<button onClick={()=>open('Итог')}>Экономика отеля и 8ty →</button></section><Guests16 {...view}/></>}
+ {tab===3&&<><section><h2>Ресурсы смены</h2>{tasks.filter(t=>t.tab===3).map(entry)}
  {!z.fault&&<button disabled={!owner||paused} onClick={()=>send('fault')}>Проверить отказ робота</button>}</section><Service16 {...view}/></>}
  </div>
+ <div id="more18" className="tools18"><button aria-expanded={expanded==='data'} onClick={()=>expand(expanded==='data'?'':'data')}>{expanded==='data'?'Свернуть':(['Аналитика и сверка PMS','Сценарии загрузки','Воронка и каналы','Расчёт смен и закупок'][tab])} <ChevronRight size={17}/></button>
+ {expanded==='guide'&&<button onClick={()=>expand('')}>Закрыть разбор</button>}</div>
+ {expanded==='data'&&details}
+ {expanded==='guide'&&<><small>Пошаговая проверка · отдельный расчёт без влияния на текущую смену</small>{rehearsal}</>}
+ </>
 }

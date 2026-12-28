@@ -1,4 +1,4 @@
-import {fresh16,inspect16,close16} from './hotel16.mjs'
+import {fresh16,inspect16,close16,rates16} from './hotel16.mjs'
 import {rub} from './control.mjs'
 export const channels=['Telegram','Письмо','QR на стойке']
 export const names={offer:'Продление проживания',reach:'Приглашения в 8ty',catalog:'Вместимость дома',desk:'График стойки',clean:'Подготовка номеров',stock:'Закупка завтраков',support:'Замена робота'}
@@ -24,6 +24,12 @@ function audience(a,c,price){
 export function model17(z,shift,price){
  const x={...fresh16(),stage:4,rate:z.rate,records:z.records,levels:z.levels,cap:z.cap,blocked:z.blocked}
  const a=inspect16(x,shift,price)
+ a.t.allOpen=a.t.open
+ if(Number.isInteger(z.day)){
+  a.t.open=a.t.allOpen.filter(r=>r.day===z.day)
+  a.rates=rates16(a.t.open)
+  a.offer=a.rates.grid.find(r=>r.rate===z.rate)||a.rates.best
+ }
  const options=channels.map((name,i)=>{
   const list=audience(a,i,price),sent=list.filter(b=>b.sent).length,unit=[5,2,0][i],cost=unit*sent
   const expected=Math.round(sent*[.34,.24,.16][i])
@@ -51,10 +57,10 @@ export function model17(z,shift,price){
  ...(support||z.records.support?[{id:'support',title:'Закрыть нехватку уборки',cost:support,tab:3,text:'Подрядчик подтвердил замену. Доплата '+rub(support)+'.'}]:[])]
  for(const q of tasks){
   const k=q.id,r=z.records[k]
-  if(k==='offer')Object.assign(q,{title:'Продлить проживание со скидкой '+z.rate+'%',text:a.t.open.length+' свободных ночей после выезда. Ожидаю '+a.offer.nights+' продлений. Базовый спрос и затраты уже вычтены.'})
+  if(k==='offer')Object.assign(q,{title:'Продлить проживание со скидкой '+z.rate+'%',text:'Свободных ночей — '+a.t.open.length+'. Ожидаю продлений — '+a.offer.nights+'. Базовый спрос и затраты уже вычтены.'})
   if(k==='reach')Object.assign(q,{title:'Предложить помощь до заезда',text:ch.name+' · '+ch.sent+' контактов после проверки. Ожидаю '+ch.expected+' активаций. Рассылка Чепоша на паузе.',cost:ch.cost})
   q.tool=tools17[k];q.owner=staff[k];q.level=z.levels[k];q.status=r?.status||'new';q.value=value[k]
-  q.stop=z.off?.[k]?'Сервис отключён':z.blocked||a.t.incomplete?'Сверка PMS':z.paused?'Агент на паузе':q.cost>a.balance?'Недостаточно бюджета':k==='offer'&&z.rate>15?'Лимит скидки 15%':k==='reach'&&!price?'Уточните цену завтрака':''
+  q.stop=z.off?.[k]?'Сервис отключён':z.blocked||a.t.incomplete?'Сверка PMS':z.paused?'Агент на паузе':q.cost>a.balance?'Недостаточно бюджета':k==='offer'&&!a.t.open.length?'Нет подходящих ночей':k==='offer'&&z.rate>15?'Лимит скидки 15%':k==='reach'&&!price?'Уточните цену завтрака':''
  }
  a.tasks=tasks
  const order=['support','offer','reach','catalog','stock','clean','desk']
@@ -97,6 +103,10 @@ export function transition17(z,cmd,shift,price,now=Date.now()){
   else{delete n.records[id];n.levels={...z.levels,[id]:2};n.review={...z.review,[id]:true};log(n,id,'Сотрудник проверил · ожидается решение',now)}
  }else if(type==='return'&&q.status==='skipped'){delete n.records[id];log(n,id,'Снова на рассмотрении',now)}
  else if(q.status!=='new')return z
+ else if(type==='target'&&id==='offer'&&(value===-1||m.a.t.allOpen.some(r=>r.day===value))){
+  n.day=value===-1?null:value
+  log(n,id,value===-1?'Вся неделя':'Выбрана ночь · '+m.a.t.days[value],now)
+ }
  else if(type==='rate'&&id==='offer'&&[5,10,15,20].includes(value)){n.rate=value;log(n,id,'Скидка '+value+'%',now)}
  else if(type==='channel'&&id==='reach'&&[0,1,2].includes(value)){n.channel=value;log(n,id,channels[value],now)}
  else if(type==='team'&&!z.review?.[id]){write('team','staff');log(n,id,'На проверке · '+q.owner,now)}

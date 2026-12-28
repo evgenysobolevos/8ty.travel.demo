@@ -63,3 +63,33 @@ test('Staff review does not itself commit a sale',()=>{
  assert.equal(z.levels.offer,2)
  assert.ok(model(step(step(z,'start','offer'),'done','offer')).v.stays.length)
 })
+import {week18,question18} from '../src/space/economy18.mjs'
+test('The daily chart reconciles occupied nights, revenue, admissions and turnovers',()=>{
+ const z=step(step(start(),'start','offer'),'done','offer')
+ const m=model(z),days=week18(m)
+ const total=key=>days.reduce((s,d)=>s+d[key],0)
+ assert.equal(total('occupied'),m.a.t.sold+m.v.stays.length)
+ assert.equal(total('gross'),m.a.t.nominal+m.v.receipts)
+ assert.equal(total('arrivals'),m.a.t.guests.length)
+ assert.equal(total('gap')+m.v.stays.length,m.a.t.allOpen.length)
+ assert.equal(total('minutes'),m.v.rows.reduce((s,d)=>s+d.turns*40,0))
+ assert.ok(days.every(d=>d.occupied+d.gap<=d.capacity))
+})
+test('A date-specific campaign never occupies a different night',()=>{
+ const first=start(),before=week18(model(first))
+ for(const day of before){
+  const z=step(first,'target','offer',day.i)
+  if(!day.gap){assert.equal(z,first);continue}
+  assert.equal(model(z).a.t.open.length,day.gap)
+  assert.equal(step(z,'target','offer',-1).day,null)
+  const pending=step(z,'start','offer')
+  assert.equal(step(pending,'target','offer',-1),pending)
+  const m=model(step(pending,'done','offer'))
+  assert.ok(m.v.stays.every(s=>s.day===day.i))
+  for(const d of week18(m))if(d.i!==day.i)assert.equal(d.occupied,before[d.i].occupied)
+ }
+})
+test('Shift answers use the displayed model and preserve unknown questions for Cowork',()=>{
+ const z=start(),m=model(z),ask=t=>question18(t,m,week18(m),z)
+ for(const [text,key] of [['скидка','offer'],['загрузка','offer'],['пик','desk'],['уборка','clean'],['экономия','Итог'],['лимит','Итог'],['закупки','stock'],['пригласить','reach'],['другое','']])assert.equal(ask(text)[1],key)
+})

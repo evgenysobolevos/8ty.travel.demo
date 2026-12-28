@@ -4,7 +4,7 @@ import {names16,stages16,phase16} from './hotel16.mjs'
 import {ArrowRight,ChevronRight} from 'lucide-react'
 const signed=(n:number)=>(n>0?'+':'')+rub(n)
 function Lines({rows}:any){return <>{rows.map(([k,n]:any)=><div className="line16" key={k}><span>{k}</span><b>{n}</b></div>)}</>}
-export function Board16({a,x,v,send,choose,owner,talk,live}:any){
+export function Board16({a,x,v,send,choose,owner,talk,live,focus:dayIndex}:any){
  const [group,select]=useState(-1),[focus,show]=useState<any>(),[layer,switchTo]=useState(0)
  const rows=group<0?a.t.rooms:a.t.rooms.filter((r:any)=>r.k===group)
  const tab=['Загрузка','Тариф','Потенциал','8ty','Услуги','Уборка','Риски']
@@ -29,8 +29,8 @@ export function Board16({a,x,v,send,choose,owner,talk,live}:any){
  <p>{rows.length} условных номеров · {occupied.length} из {all.length} ночей · загрузка {percent(occupied.length,all.length)}. ADR {occupied.length?rub(gross/occupied.length):'—'}, RevPAR {rub(gross/all.length)}. Цены и распределение — модель.</p>
  <div className="pills16">{tab.map((l,i)=><button key={i} aria-pressed={i===layer} onClick={()=>switchTo(i)}>{l}</button>)}</div>
  {f&&<div className="note16"><b>№ {f.r.id} · {f.r.cat.name} · {short(a.t.days[f.d])}</b><p>{f.basic} · {rub(f.visit?.price??f.r.price)}. {f.r.cat.check?'Вместимость требует сверки. ':''}{f.open&&!f.ext?'Можно предложить ещё одну ночь по брони '+f.open.id+'. ':''}{f.guest?.service||''}</p><button onClick={()=>choose(f.r.cat.check?'catalog':f.open?'offer':f.b?'reach':'clean')}>К решению агента →</button><button onClick={()=>show(null)}>Закрыть</button></div>}
- <div className="gridScroll16"><div className="stock16"><strong>Номер</strong>{a.t.days.map((d:string)=><strong key={d}>{short(d)}</strong>)}
- {rows.map((r:any)=><React.Fragment key={r.id}>{r.id%100===1&&<div className="category16">{r.cat.name}</div>}<b>№ {r.id}</b>{r.cells.map((b:any,d:number)=>{const u=details(r,d);return <button key={d} aria-label={r.id+' · '+short(a.t.days[d])+' · '+u.label} aria-pressed={f?.r.id===r.id&&f?.d===d} className={u.tone+(layer===0&&d&&b&&b===r.cells[d-1]?' join16':'')} onClick={()=>show({r,d})}>{layer===0&&d&&b&&b===r.cells[d-1]?'·':u.label}</button>})}</React.Fragment>)}</div></div>
+ <div className="gridScroll16"><div className="stock16"><strong>Номер</strong>{a.t.days.map((d:string)=><strong className={a.t.days[dayIndex]===d?"picked18":""} key={d}>{short(d)}</strong>)}
+ {rows.map((r:any)=><React.Fragment key={r.id}>{r.id%100===1&&<div className="category16">{r.cat.name}</div>}<b>№ {r.id}</b>{r.cells.map((b:any,d:number)=>{const u=details(r,d);return <button key={d} aria-label={r.id+' · '+short(a.t.days[d])+' · '+u.label} aria-pressed={f?.r.id===r.id&&f?.d===d} className={u.tone+(dayIndex===d?" picked18":"")+(layer===0&&d&&b&&b===r.cells[d-1]?' join16':'')} onClick={()=>show({r,d})}>{layer===0&&d&&b&&b===r.cells[d-1]?'·':u.label}</button>})}</React.Fragment>)}</div></div>
  <small>Выбор категории фильтрует таблицу. Решение ниже относится ко всему фонду. Модель не подтверждает наличие реальных мест.</small></section>
  <section><div className="line16"><h2>Ещё одна ночь в отеле</h2><small>{phase16[offer.status]}</small></div>
  <p>Нашёл {a.t.open.length} свободных ночей рядом с выездом. Предлагаю {a.rates.best.rate?'скидку '+a.rates.best.rate+'%':'оставить базовый тариф'}. Учитываю переменные расходы и скидку для гостей, которые продлили бы проживание сами.</p>
@@ -40,7 +40,7 @@ export function Board16({a,x,v,send,choose,owner,talk,live}:any){
  <details><summary>Как проверен прогноз</summary><p>Учебная история · четыре группы по 100 предложений на тариф для оценки конверсии, пятая для проверки. Средняя абсолютная ошибка {a.rates.mae.toFixed(1)} п. п. по пяти тарифам. Влияние спроса проверено при ±30%. Исторические результаты Чепоша по скидкам неизвестны.</p>
  {a.rates.grid.map((r:any)=><div key={r.rate} className="line16"><span>−{r.rate}% · {r.sample.slice(0,4).join(' / ')}</span><b>{Math.round(r.share*100)}% → {r.sample[4]}%</b></div>)}<p>Вычитается 4 500 ₽ за каждую занятую ночь и маржа {a.offer.base} ожидаемых естественных продлений. Возврат к ставке без скидки оставляет прирост нулевым.</p></details></section></>
 }
-export function Guests16({stats,a,x,v,price,meal,photo,choose}:any){
+export function Guests16({inspect,stats,a,x,v,price,meal,photo,choose}:any){
  const [search,find]=useState(''),[only,filter]=useState('Все')
  const list=a.audience.filter((b:any)=>b.id.toLowerCase().includes(search.toLowerCase())&&(only==='Все'||(only==='Заказы'?v.orders.includes(b):only==='Исключены'?b.reason:v.fresh.includes(b))))
  const active=x.records.reach?.status==='done'
@@ -54,11 +54,11 @@ export function Guests16({stats,a,x,v,price,meal,photo,choose}:any){
  <small>База и обращения считаются отдельно. Исторический отчёт включает другие даты и аудитории. Его нельзя напрямую сравнивать с конверсией учебной недели.</small></section>
  <section><h2>Атрибуция по брони</h2><div className="pills16">{['Все','Исключены','Новые','Заказы'].map(l=><button key={l} aria-pressed={l===only} onClick={()=>filter(l)}>{l}</button>)}</div>
  <input placeholder="Найти по коду брони" aria-label="Найти по коду брони" value={search} onChange={e=>find(e.target.value)}/>
- <div className="table16"><table><thead><tr>{['Бронь','Номер','Событие','Задача','Оплата','Доля отеля'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{list.map((b:any)=>{const valid=v.actual.includes(b);return <tr key={b.id}><td>{b.id}</td><td>{b.room}</td><td>{b.reason|| (v.refunded===b?'Возврат':valid?'Исполнено':v.fresh.includes(b)?'Новый гость':v.active.includes(b)?'Уже в 8ty':v.sent.includes(b)?'Отправлено':'Кандидат')}</td><td>{v.active.includes(b)&&b.service?b.service:'—'}</td><td>{valid?rub(b.pay):'—'}</td><td>{valid?rub(b.fee):'—'}</td></tr>})}</tbody></table></div>
+ <div className="table16"><table><thead><tr>{['Бронь','Номер','Событие','Задача','Оплата','Доля отеля'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{list.map((b:any)=>{const valid=v.actual.includes(b);return <tr key={b.id}><td>{inspect&&v.orders.includes(b)?<button onClick={()=>inspect(b.id)}>{b.id}</button>:b.id}</td><td>{b.room}</td><td>{b.reason|| (v.refunded===b?'Возврат':valid?'Исполнено':v.fresh.includes(b)?'Новый гость':v.active.includes(b)?'Уже в 8ty':v.sent.includes(b)?'Отправлено':'Кандидат')}</td><td>{v.active.includes(b)&&b.service?b.service:'—'}</td><td>{valid?rub(b.pay):'—'}</td><td>{valid?rub(b.fee):'—'}</td></tr>})}</tbody></table></div>
  {!list.length&&<p>По фильтру пока нет событий.</p>}<small>Только первая поездка нового гостя по приглашению отеля и исполненный партнёрский заказ дают право на выплату. Возврат снимает комиссию обеих сторон.</small></section></>
 }
-export function Service16({x,a,v,choose,send,owner,live}:any){
- const [d,set]=useState(a.t.rows.indexOf(a.t.peak))
+export function Service16({x,a,v,choose,send,owner,live,focus:dayIndex}:any){
+ const [d,set]=useState(dayIndex??a.t.rows.indexOf(a.t.peak))
  const focus=v.rows[d],units=v.rows.reduce((n:number,r:any)=>n+r.turns,0)
  const times=[.1,.2,.4,.2,.1]
  let left=focus.count
