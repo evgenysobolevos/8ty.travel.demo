@@ -6,7 +6,7 @@ const rub=(kop:number)=>(kop/100).toLocaleString('ru-RU',{maximumFractionDigits:
 const date=(day:string)=>day.split('-').reverse().join('.')
 const rows=(data:any[])=> <div className="moneyRows">{data.map(([label,value])=><div key={label}>{label}<b>{value}</b></div>)}</div>
 const slider=(title:string,v:number,change:any,max:number,unit='',step=1)=><label className="valRange"><span>{title}<b>{v}{unit}</b></span><input aria-label={title} type="range" min={0} max={max} step={step} value={v} onChange={e=>change(+e.target.value)}/></label>
-export default function Value({stats,shift,items,s,nav,Drawer,faq,prepare}:any){
+export default function Value({stats,shift,items,s,nav,Drawer,faq,prepare,proof,openProof,quotes}:any){
  const [panel,set]=useState(''),[error,err]=useState(''),[report,put]=useState<any>(null)
  const [orders,quantity]=useState(3),[share,rate]=useState(40),[minutes,mins]=useState(4),[hour,wage]=useState(600)
  const meal=items.find((x:any)=>x.category==='ЗАВТРАКИ'&&x.price>0)
@@ -30,6 +30,11 @@ export default function Value({stats,shift,items,s,nav,Drawer,faq,prepare}:any){
   <div className="dayFlex"><h2>Вклад агента</h2><button onClick={()=>set('money')} className="valLink"><ReceiptText size={16}/> CSV</button></div>
   {report?<div className="valFact"><small>{report.example?'Учебный пример · вымышленные суммы':'По файлу'} · {date(report.from)}{report.from===report.to?'':' — '+date(report.to)}</small><strong>{rub(report.net)}</strong>
    <p>Продажи и комиссии {rub(report.sales+report.fees)} · экономия {rub(report.saved)} · затраты {rub(report.cost)}</p><button className="valText" onClick={()=>put(null)}>{report.example?'Закрыть пример':'Убрать отчёт'}</button></div>:
+   quotes.length?<><div className="evSummary"><small>{proof.closed?'Оплачено за вычетом возвратов · ручная сверка':'Согласованные цены · за всё время'}</small>
+    <b>{rub(proof.closed?proof.net:proof.agreed)}</b>
+    <p>{proof.closed||proof.excluded?'Осталось проверить · '+proof.open+' из '+quotes.length+'. Исключено · '+proof.excluded+'.':proof.priority?'Начните с апгрейдов на '+rub(proof.priority)+'. Оплаты по диалогам ещё не сверены.':'Оплаты по диалогам ещё не сверены.'}</p>
+    <button onClick={openProof}>{proof.open?'Сверить с чеками':'Посмотреть итог'} <ChevronRight size={16}/></button></div>
+    <button className="valText evExample" onClick={example}>Показать пример расчёта <ArrowUpRight size={14}/></button></>:
    <div className="valFact"><small>По данным отеля · за всё время</small><strong>Доход пока не подтверждён</strong>
     <p>{stats.allTime.buyersClassified} гостей с признаком покупки. Для расчёта нужны суммы продаж, возвратов и затрат.</p><button className="valText" onClick={example}>Показать пример расчёта <ArrowUpRight size={14}/></button></div>}
   {demo&&<button className="valDemo" onClick={()=>set('demo')}>Демо · продажи и комиссии {rub((amount.direct+amount.hotel)*100)} <ChevronRight size={16}/></button>}

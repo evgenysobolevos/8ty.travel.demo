@@ -1,0 +1,22 @@
+.evSum{padding:18px;border-radius:16px;background:#eef2ff;color:#282876;margin:16px 0}
+.evSum b,.bs.v4 .evSummary b{display:block;font:500 clamp(26px,2.1vw,36px)/1.2 Onest;letter-spacing:-.045em;margin:6px 0}
+.evSum span{font-size:14px}
+.bs.v4 .evSummary{margin:16px 0 9px}
+.bs.v4 .evSummary p{font-size:15px;line-height:1.45;margin:7px 0;color:#505871}
+.bs.v4 .day .evSummary button{background:#eeefff;color:#352ac9;gap:8px;font-size:14px;padding:10px 15px}
+.bs.v4 .day .evSummary button:hover{background:#e2e5ff}
+.evList button,.bs.v4 .evList button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;background:white;border-radius:0;padding:14px 0;border-top:1px solid #eaeef4;font-size:16px}
+.evList button b{margin-left:auto;font-weight:520;white-space:nowrap}
+.evList button small{display:block;color:#656d81;margin-top:3px}
+.evList button:hover{color:#3531db}
+.evList svg{flex-shrink:0;color:#4e48de}
+.evForm [role=alert]{color:#a12727}
+.evForm .mEntry{margin:14px 0;gap:7px}
+.bs.v4 .day .mTrace .evQuick{color:#342acd;background:#fff;border:1px solid #dedff9;border-radius:18px;padding:7px 12px;gap:7px;font-size:14px}
+.bs.v4 .day .mTrace .evQuick+button{margin-left:8px}
+.bs.v4 .day .mTrace{flex-wrap:wrap}
+.bs.v4 .day .mTrace>span{flex:1;min-width:170px}
+.bs.v4 .day .valCard .evExample{align-self:start;margin:5px 0 20px;font-size:13px;color:#666b7c}
+.evHandover{font-size:16px;line-height:1.55;white-space:pre-line;background:#f5f6fa;padding:18px;border-radius:16px;margin:17px 0}
+@media(max-width:760px){.bs.v4 .day .mTrace .evQuick{order:-1;width:100%;justify-content:space-between;margin-bottom:4px}.bs.v4 .day .mTrace>span{min-width:100px}}
+@media(max-width:380px){.evList button,.bs.v4 .evList button{font-size:14px}.bs.v4 .day .mTrace .evQuick{font-size:13px}}

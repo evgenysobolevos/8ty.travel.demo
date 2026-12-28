@@ -2,6 +2,8 @@ import React,{useEffect,useRef,useState} from 'react'
 import {ArrowRight,ArrowUpRight,CalendarDays,ChevronRight,Check,Clock3,Copy,Info,Inbox,Menu,MessagesSquare,Sparkles,Users,X,LogIn,LogOut,CalendarRange,ShieldCheck,BookOpen,History,LayoutGrid} from 'lucide-react'
 import {snapshotTotals,brief,greeting,inviteCheck,sample} from './today.mjs'
 import {estimate} from './growth.mjs'
+import {Evidence,cash} from './Evidence'
+import {evidence} from './evidence.mjs'
 import Value from './Value'
 import './today.css'
 import {weekly,managerTasks} from './morning.mjs'
@@ -61,7 +63,7 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
  const totals=stats&&snapshotTotals(stats.arrival)
  const broken=items.filter((x:any)=>x.mediaCheck==='failed').length
  const entries=[...g.events.map((e:any)=>({...e,target:12})),...s.log.map((e:any)=>({...e,target:e.ref==='Стойка'?0:9}))].sort((a,b)=>+new Date(b.time)-+new Date(a.time))
- const title:any={mix:'Заезды с 28 декабря по 3 января',balance:'Сверка оплат',trend:'Динамика и план',welcome:'Приветствие для стойки',week:'Заезды на семь дней',sources:'Откуда данные',growth:'Свободные ночи',shift:'Сводка смены',agent:'Обращения к агенту',actions:'План смены'}
+ const title:any={proof:'Продажи из диалогов',handover:'Передача смены',mix:'Заезды с 28 декабря по 3 января',balance:'Сверка оплат',trend:'Динамика и план',welcome:'Приветствие для стойки',week:'Заезды на семь дней',sources:'Откуда данные',growth:'Свободные ночи',shift:'Сводка смены',agent:'Обращения к агенту',actions:'План смены'}
  const action=(task:any)=>task.page===null?set(task.key):task.key==='growth'&&g.status==='draft'?set('growth'):nav(task.page)
  const close=()=>{set('');mark('');test(false);edit(s.frontDesk?.text||greeting)}
  const prepare=(meal:any)=>{
@@ -90,6 +92,26 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
  const counts=stats?.allTime
  const faq=reports?.topics?.find((r:any)=>r[0]==='FAQ')?.[2]
 
+ const quotes=reports?.quotes||[]
+ const records=s.quoteRecords||{}
+ const proof=evidence(quotes,records)
+ const openProof=()=>set('proof')
+ const changeProof=(id:string,row:any,label:string)=>{
+  const updated={...records}
+  if(row)updated[id]=row
+  else delete updated[id]
+  const note=!row?'Возвращено на проверку':row.state==='excluded'?'Исключено из сверки':'Сверено вручную · '+cash(row.paid-row.back)
+  save({...s,quoteRecords:updated,log:[{ref:'Сверка',text:label+' · '+note,time:new Date().toISOString()},...s.log]})
+ }
+ const handover=[
+   'Чепош Парк · '+(shift?.observed||'учебная смена'),
+   'В отеле '+data.inhouse+' · заезды '+data.arrivals+' · выезды '+data.departures,
+   'В первую очередь — '+(lead?.title||'нет срочных задач'),
+   manager&&(review?'По ручной сверке просрочено '+rub(review.risk):'Разница по PMS за неделю '+rub(report.gap)+'. Сроки оплаты требуют проверки.'),
+   manager&&quotes.length>0&&('Диалоги · осталось проверить '+proof.open+' на '+cash(proof.pending)+(proof.closed?'. По ручной сверке оплачено за вычетом возвратов '+cash(proof.net):'')),
+   prepared?'Приветствие для стойки готово.':'Приглашения на паузе.',
+   'Демо · в очереди '+queue.length+', ждут исполнения '+pending.length+'.'
+ ].filter(Boolean).join('\n')
  const result=s.jobs.filter((j:any)=>j.status==='done'&&j.level===3).length
  return <div className="day">
    <div className="dayBanner">
@@ -116,11 +138,11 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
     </button>}
    </div>
    {manager&&<Week {...{report,review,progress,open:set}}/>}
-   <div className="mTrace"><Check size={16}/><span>{manager?'8ty сравнил суммы броней и оплат · PMS · 27 дек., 18:25 МСК':'Сводка смены · без отправки'}{prepared?' · Приветствие готово':''}{manager&&review?' · Ручная сверка сохранена':''}</span><button onClick={()=>set('sources')}>Источники <Info size={14}/></button></div>
+   <div className="mTrace"><Check size={16}/><span>{manager?'PMS · 27 декабря, 18:25 МСК':'Сводка смены · без отправки'}{prepared?' · Приветствие готово':''}{manager&&review?' · Ручная сверка сохранена':''}</span>{manager&&quotes.length>0&&<button className="evQuick" onClick={openProof}>{proof.open?'Проверить продажи · '+cash(proof.pending):proof.closed?'По сверке · '+cash(proof.net):'Все позиции исключены'}<ChevronRight size={15}/></button>}<button onClick={()=>set('sources')}>Источники <Info size={14}/></button></div>
    </section>
    <div className="dayMain">
    <section className="dayCard mQueue">
-    <div className="dayFlex"><h2>Дальше по смене</h2><button onClick={()=>nav(2)}>Заявки <ChevronRight size={15}/></button></div>
+    <div className="dayFlex"><h2>Задачи смены</h2><button onClick={()=>set('handover')}>Передать смену <ChevronRight size={15}/></button></div>
     {manager&&(review||progress)&&<button className="mResume" onClick={()=>set('balance')}>{review?'По ручной сверке просрочено '+rub(review.risk):'Продолжить сверку · '+progress.checks.filter(Boolean).length+' из 3'}<ChevronRight size={16}/></button>}
     <div className="dayNext">{tasks.slice(1).map((task:any)=>{
       const Icon=icons[task.key]||Inbox
@@ -129,7 +151,7 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
     {tasks.length<2&&<p>Других задач пока нет.</p>}
     <div className="mShiftFoot"><span>{queue.length?'Ожидают ответа · '+queue.length:'Нет заявок в очереди'} · демо</span><button onClick={()=>nav(9)}>Журнал <ChevronRight size={14}/></button></div>
    </section>
-   {!reception&&stats?<Value {...{stats,shift,items,s,nav,Drawer,faq,prepare}}/>:<section className="dayCard">
+   {!reception&&stats?<Value {...{stats,shift,items,s,nav,Drawer,faq,prepare,proof,openProof,quotes}}/>:<section className="dayCard">
     <h2>{reception?'Работа на стойке':'Работа отеля'}</h2>
     <p>{reception?'Передайте следующей смене актуальный текст и проверьте заявки.':'Подключите PMS, чтобы проверить работу с бронями.'}</p>
     {shift&&<button className="daySub" onClick={()=>set('welcome')}>{prepared?'Открыть приветствие':'Подготовить текст для стойки'} <ArrowRight size={16}/></button>}
@@ -156,6 +178,8 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
    <div className="dayBottom"><button onClick={()=>nav(11)}>Открыть шахматку</button><button onClick={()=>nav(14)}>Продажи и тарифы</button><button onClick={()=>nav(1)}>Рабочий стол агента</button><button onClick={()=>set('sources')}>Источники</button></div>
    <div className="dayMobile">{[[LayoutGrid,'Сегодня',0],[Sparkles,'Агент',1],[CalendarRange,'Операции',11],[Menu,'Ещё',-1]].map(([Icon,l,to]:any)=><button key={l} onClick={()=>to<0?toggleMenu():to?nav(to):window.scrollTo(0,0)}><Icon size={20}/>{l}</button>)}</div>
    {panel&&<Drawer title={title[panel]} close={close}>
+    {panel==='proof'&&manager&&<Evidence {...{quotes,records,stats}} save={changeProof}/>}
+    {panel==='handover'&&<><div className="evHandover">{handover}</div><button className="bsPrimary" onClick={async()=>{try{await navigator.clipboard.writeText(handover);mark('Скопировано')}catch{mark('Выделите и скопируйте текст выше')}}}>Копировать сводку</button><p role="status">{copied||'Сводка остаётся на устройстве. Сообщения не отправляются.'}</p></>}
     {panel==='mix'&&manager&&<>
       <p>По PMS на 27 декабря, 18:25 МСК. Брони сгруппированы по дате первого заезда.</p>
       <div className="moneyRows"><div>Подтверждено всего<b>{report.week.bookings}</b></div><div>Статус PAID<b>{report.week.PAID}</b></div><div>Статус CONFIRMED<b>{report.week.CONFIRMED}</b></div></div>
