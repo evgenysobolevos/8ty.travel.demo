@@ -1,3 +1,4 @@
+import {Growth19,Strip19} from './Insight19'
 import React,{useEffect,useRef,useState} from 'react'
 import {ArrowRight,ArrowUp,ArrowUpRight,ChevronRight,Clock3,Check,Pause,LoaderCircle,SlidersHorizontal,BookOpen,Wallet,MoreHorizontal,X,CalendarDays,ChartNoAxesCombined,Users,History} from 'lucide-react'
 import {rub,short,percent} from './control.mjs'
@@ -5,7 +6,7 @@ import {names} from './live17.mjs'
 import {week18,question18} from './economy18.mjs'
 import './pulse18.css'
 const sign=(v:number)=>(v>0?'+':'')+rub(v)
-const titles:any={Меню:'Инструменты',Сделки:'Заказы и возвраты',Итог:'Экономика',Данные:'Источники',Правила:'Управление',Сброс:'Новая смена',Connect:'Сервисы',Журнал:'История'}
+const titles:any={Наблюдение:'Наблюдение',Эффект:'Динамика вклада',Меню:'Инструменты',Сделки:'Заказы и возвраты',Итог:'Экономика',Данные:'Источники',Правила:'Управление',Сброс:'Новая смена',Connect:'Сервисы',Журнал:'История'}
 export function Sheet18({panel,close,back,children}:any){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{
@@ -40,20 +41,20 @@ export function Pulse18({m,z,open,jump,talk,first,paused,photo,shift,team,entry,
  <section className="brief18"><div className="copy18">
  <div className="identity18"><i className="cwOrb"/>8ty <span>·</span> {paused?'ожидаю':busy?'выполняю':first?'рекомендация':'итоги смены'}</div>
  <h2 aria-live="polite">{paused?'Исполнение приостановлено':busy?names[active.id]:first?.stop|| (offer?'Продления могут принести '+rub(first.value):first?.title||(needsHelp?'Проверить замену робота':active?'Жду ответа команды':'Все решения приняты'))}</h2>
- <p>{paused?'Резервы сохранены. До возобновления никаких списаний.':busy?'Проверяю подтверждение исполнителя. Результат появится в ленте.':offer?'Свободных ночей сразу после выезда — '+a.t.open.length+''+(Number.isInteger(z.day)?' на '+short(days[z.day].date):'')+'. Скидка '+z.rate+'%, ожидаю продлений — '+a.offer.nights+'. Учёл затраты и обычный спрос.':first?.text||(active?'Откройте поручение и проверьте статус.':'За неделю вклад отелю в модели составил '+rub(m.net)+'. Можно разобрать каждую операцию.')}</p>
+ <p>{paused?'Резервы сохранены. До возобновления никаких списаний.':busy?'Проверяю подтверждение исполнителя. Результат появится в ленте.':first?.stop?'Проверил ограничения. Откройте решение, чтобы сравнить варианты.':offer?'Свободных ночей сразу после выезда — '+a.t.open.length+''+(Number.isInteger(z.day)?' на '+short(days[z.day].date):'')+'. Скидка '+z.rate+'%, ожидаю продлений — '+a.offer.nights+'. Учёл затраты и обычный спрос.':first?.text||(active?'Откройте поручение и проверьте статус.':'За неделю вклад отелю в модели составил '+rub(m.net)+'. Можно разобрать каждую операцию.')}</p>
  <div className="buttons18"><button className="primary16" onClick={()=>open(next)}>{paused?'Проверить правила':busy?'Проверить исполнение':first?'Проверить решение':active?'Проверить задачу':'Разобрать результат'} <ArrowRight size={17}/></button>
  {active&&<button onClick={()=>talk(active)}>Обсудить в Cowork <ArrowUpRight size={15}/></button>}</div></div>
  <div className="land18" style={{backgroundImage:'url("'+(first?.id==='reach'?photo.breakfast:photo.barnhouse)+'")'}}><span>Чепош Парк · Алтай</span></div>
  <div className="ask18">{asked&&<div aria-live="polite"><b>{asked}</b><p>{answer}</p>{link?<button onClick={()=>open(link)}>Открыть расчёт →</button>:<button onClick={()=>talk(active||tasks[0],false,asked)}>Передать вопрос в Cowork ↗</button>}<button onClick={()=>ask('')}>Скрыть</button></div>}
  <form onSubmit={e=>{e.preventDefault();if(draft.trim()){ask(draft.trim());type('')}}}><input aria-label="Спросить агента" placeholder="Спросить 8ty о смене…" value={draft} onChange={e=>type(e.target.value)} maxLength={300}/>
- {!draft&&['Где провал загрузки?','Сколько сэкономили?'].map(l=><button type="button" key={l} onClick={()=>ask(l)}>{l}</button>)}<button aria-label="Задать вопрос" disabled={!draft.trim()} type="submit"><ArrowUp size={18}/></button></form></div>
+ {!draft&&['Что при спросе 32%?','Что пересмотрел?'].map(l=><button type="button" key={l} onClick={()=>ask(l)}>{l}</button>)}<button aria-label="Задать вопрос" disabled={!draft.trim()} type="submit"><ArrowUp size={18}/></button></form></div>
  </section>
  <div className="grid18"><div className="left18">
  <section className="cash18"><div className="line16"><h2>Вклад агента</h2><button onClick={()=>open('Итог')}>Расчёт <ChevronRight size={15}/></button></div>
  <div className="value18">{sign(m.net)} <small>модель недели</small></div>
- <div className="split18">{[m.saving,v.lift,m.direct].map((n,i)=><i key={i} style={{flex:Math.abs(n)||0}}/>)}</div>
+ <Growth19 {...{z,open}}/><div className="split18">{[m.saving,v.lift,m.direct].map((n,i)=><i key={i} style={{flex:Math.abs(n)||0}}/>)}</div>
  {[['Экономия на ресурсах',m.saving,'Итог'],['Продления',v.lift,'offer'],['Приглашения в 8ty',m.direct,'reach']].map(([l,n,k]:any,i)=><button key={k} className="cashrow18" onClick={()=>open(k)}><i/>{l}<b>{i&&z.records[k]?.status!=='done'?'Не учтено':sign(n)}</b><ChevronRight size={14}/></button>)}
- <div className="pocket18"><button onClick={()=>open('Итог')}><Wallet size={17}/>Доступно {rub(a.balance)}</button><button onClick={()=>open('Правила')}>Автономно · {auto.length} из {done.length}</button></div>
+ <div className="pocket18"><button onClick={()=>open('Итог')}><Wallet size={17}/>Доступно {rub(a.balance)}</button><button onClick={()=>open('Правила')}>Автономно · {auto.length+m.linen.orders.filter(r=>r.actor==='agent').length} из {done.length+m.linen.orders.length}</button></div>
  </section>
  <section className="week18"><div className="line16"><h2>Отель за неделю</h2><button onClick={()=>open('Данные')}>Источники</button></div>
  <p>{shift.next7.bookings} броней · {shift.previous7.bookings} за прошлую неделю</p>
@@ -67,8 +68,8 @@ export function Pulse18({m,z,open,jump,talk,first,paused,photo,shift,team,entry,
  <button onClick={()=>jump(metric===2?3:1)}>{metric===2?'Открыть график':'Открыть шахматку'} →</button>{!!day.gap&&z.records.offer==null&&<button onClick={()=>open('offer')}>Настроить акцию →</button>}</div>
  </section></div>
  <section className="feed18"><div className="line16"><h2>Лента агента</h2><button onClick={()=>open('Журнал')} aria-label="Весь журнал"><History size={19}/></button></div>
- <div className="pills16">{['Все','Решить · '+pending.length,'События'].map((l,i)=><button key={i} aria-pressed={i===filter} onClick={()=>choose(i)}>{l}</button>)}</div>
- {filter!==1&&events.length>0&&<div className="stream18" aria-live="polite">{events.slice(0,filter===2?30:1).map(e=><button key={e.seq} onClick={()=>open(names[e.id]?e.id:'Правила')}><i/><span><b>{names[e.id]||'Агент'}</b><small>{e.text}</small></span><time>{new Date(e.now).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time></button>)}</div>}
+ <Strip19 {...{z,m,open,paused}}/><div className="pills16">{['Все','Решить · '+pending.length,'События'].map((l,i)=><button key={i} aria-pressed={i===filter} onClick={()=>choose(i)}>{l}</button>)}</div>
+ {filter!==1&&events.length>0&&<div className="stream18" aria-live="polite">{events.slice(0,filter===2?30:1).map(e=><button key={e.seq} onClick={()=>open(names[e.id]?e.id:'Наблюдение')}><i/><span><b>{names[e.id]||'Агент'}</b><small>{e.text}</small></span><time>{new Date(e.now).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time></button>)}</div>}
  {filter!==2&&(filter===1?pending:queue).map(entry)}
  {filter===1&&!pending.length&&<p>Все решения приняты.</p>}
  <button onClick={()=>open('Connect')}>Сервисы 8ty Connect →</button>

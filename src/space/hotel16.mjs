@@ -30,15 +30,16 @@ export function twin16(shift,x){
  return {days,rooms,guests,rows,open,peak,sold:booked.length,nominal:booked.reduce((n,b)=>n+b.price,0),incomplete:rows.some(r=>r.excess||r.missing)}
 }
 // Fit on four synthetic cohorts per price, evaluate on a fifth unseen cohort.
-export function rates16(open){
+export function rates16(open,organic=7){
  const grid=[0,5,10,15,20].map((rate,i)=>{
   const sample=[[6,7,8,7,9],[10,11,12,11,10],[16,18,19,19,17],[24,26,25,25,23],[26,28,27,27,30]][i]
-  const share=sample.slice(0,4).reduce((a,b)=>a+b)/400
+  const historic=sample.slice(0,4).reduce((a,b)=>a+b)/400
+  const share=organic===7?historic:organic/100+(historic-.07)*Math.max(0,(38-organic)/31)
   const nights=Math.round(open.length*share)
   const margin=(n,p)=>open.slice(0,n).reduce((v,o)=>v+Math.round(o.price*(1-p/100))-4500,0)
-  const base=Math.round(open.length*.07)
+  const base=Math.round(open.length*organic/100)
   const net=rate?margin(nights,rate)-margin(base,0):0
-  return {rate,share,nights,base,net,error:Math.abs(share*100-sample[4]),sample,low:margin(Math.round(open.length*share*.7),rate)-margin(base,0),high:margin(Math.round(open.length*share*1.3),rate)-margin(base,0)}
+  return {rate,share,nights,base,net,error:Math.abs(historic*100-sample[4]),sample,low:margin(Math.round(open.length*share*.7),rate)-margin(base,0),high:margin(Math.round(open.length*share*1.3),rate)-margin(base,0)}
  })
  return {grid,best:grid.filter(z=>z.rate<=15).reduce((a,b)=>a.net>=b.net?a:b),mae:grid.reduce((a,b)=>a+b.error,0)/grid.length}
 }
