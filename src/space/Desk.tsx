@@ -66,7 +66,7 @@ export function Desk(props:any){
  const [section,focus]=useState('План')
  const a=estimate(g), risks=blocks(g)
  const rub=(n:number)=>n.toLocaleString('ru-RU')+' ₽'
- const scope=(g.days.length===7?'11–17':g.days.join(', '))+' января'
+ const scope=(g.days.length===7?g.days[0]+'–'+g.days[6]:g.days.join(', '))+' января'
  const context=origin===6||origin===14?'Сколько оплачено по PMS?':origin===3?'Кто ждёт ответа?':origin===13?'Хватит ли смены?':origin===8?'Как включить авто?':'Как увеличить загрузку?'
  const next=risks.includes('Сверьте остатки')?8:a.gap&&g.status==='draft'?13:12
  const nextLabel=next===8?'Проверить доступ':next===13?'Проверить смену':'Открыть кампанию'

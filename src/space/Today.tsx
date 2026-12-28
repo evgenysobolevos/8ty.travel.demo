@@ -192,7 +192,7 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
     {panel==='growth'&&<>
      <p>Учебная шахматка · январь. Свободно {model.free} из {model.fund} ночей. Из них {model.organic} ожидаются без акции.</p>
      <div className="valBig">Изменение маржи · модель<b>{rub(model.net)}</b></div>
-     <div className="moneyRows"><div>Дополнительные ночи<b>{model.nights} × {rub(model.price)}</b></div><div>Обслуживание<b>−{rub(4500*model.nights)}</b></div><div>Скидка на базовый спрос<b>−{rub(model.organic*g.rate*150)}</b></div><div>Кампания<b>−{rub(model.spend)}</b></div></div>
+     <div className="moneyRows"><div>Дополнительные ночи<b>{model.nights} × {rub(model.price)}</b></div><div>Обслуживание<b>−{rub(4500*model.nights)}</b></div><div>Скидка на базовый спрос<b>−{rub(model.loss)}</b></div><div>Кампания<b>−{rub(model.spend)}</b></div>{model.resources>0&&<div>Доп. ресурсы<b>−{rub(model.resources)}</b></div>}</div>
      <p>{!g.rate?'Скидка отключена.':model.net<=0?'При этих условиях акцию запускать не стоит.':'Для положительной маржи нужно продать дополнительных ночей — минимум '+model.threshold+'.'} {model.gap>0?'До запуска нужно найти ещё '+model.gap+' мин на уборку.':'Проверьте доступность и лимит перед запуском.'}</p>
      <button className="bsPrimary" onClick={()=>nav(11)}>К расчёту загрузки</button>
     </>}

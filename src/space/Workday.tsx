@@ -40,7 +40,7 @@ export function HotelProfile({items,photos,account,go,choose,group}:any){
 }
 export function Timeline({s,g,nav}:any){
  const [filter,set]=useState('Все')
- const list=[...g.events.map((e:any)=>({...e,scope:'Продвижение',sub:'Кампания № '+e.id+' · прогноз '+rub(e.net),to:12})),...s.log.map((e:any)=>({...e,scope:'Отель',sub:e.ref,to:e.ref==='Меню'?4:2}))].sort((a,b)=>+new Date(b.time)-+new Date(a.time))
+ const list=[...g.events.map((e:any)=>({...e,text:e.stay?e.text.replace('Эффект не измерен','Сохранена учебная сверка'):e.text,scope:'Продвижение',sub:'Кампания № '+e.id+' · прогноз '+rub(e.net)+(e.stay?' · Учебная сверка '+rub(e.stay.net)+' · отклонение '+rub(e.stay.delta)+' · '+new Date(e.stay.time).toLocaleString('ru-RU'):''),to:12})),...s.log.map((e:any)=>({...e,scope:'Отель',sub:e.ref,to:e.ref==='Меню'?4:2}))].sort((a,b)=>+new Date(b.time)-+new Date(a.time))
  const matches=list.filter(e=>filter==='Все'||filter===e.scope)
  return <div className="bsBox"><div className="bsBetween"><h2>Хронология</h2><div className="vChips">{['Все','Отель','Продвижение'].map(k=><button key={k} aria-pressed={k===filter} onClick={()=>set(k)}>{k}</button>)}</div></div>
  {matches.map((e,i)=><div className="vEvent" key={i}><Clock3 size={17}/><div><small>{new Date(e.time).toLocaleString('ru-RU')} · {e.scope}</small><b>{e.text}</b><small>{e.sub}</small></div></div>)}

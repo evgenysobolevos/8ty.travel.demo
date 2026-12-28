@@ -1,7 +1,7 @@
 import React,{useEffect,useState,useMemo} from 'react'
 import {Moon,Check,ChevronRight,ArrowLeft,Pause,Play,ArrowRight,Clock3,Download,RotateCcw} from 'lucide-react'
 import {initial,night,report,requests,apply,eligible,reason} from './rehearsal.mjs'
-import {dates,rooms,stock} from './growth.mjs'
+import {weekDays,lines as rooms,stock} from './growth.mjs'
 import {rub} from './shift.mjs'
 import './rehearsal.css'
 export function Night({open,session}:any){
@@ -93,6 +93,7 @@ export function Rehearsal({ctx,back}:any){
 }
 
 export function Inventory({plan,g,change}:any){
+ const dates=weekDays(g.days[0])
  const [selected,set]=useState([g.units?.[0]||'101',g.days[0]])
  const days=plan.days?.filter((d:number)=>g.days.includes(d)).length?plan.days.filter((d:number)=>g.days.includes(d)):g.days
  const labels:any={B:'Занято',F:'Свободно',H:'Резерв',X:'Ремонт'}

@@ -1,5 +1,9 @@
 // Isolated January simulator. Monetary calculations in integer roubles.
 export const rooms = {101:'BBBBFFF',102:'FFFBBBB',103:'BBFFBBF',104:'FFBBBHF',105:'XXFFBBB',106:'HBBFFFF'}
+export const rack={101:12000,102:13000,103:16000,104:17000,105:14000,106:17000}
+const weeks=[rooms,{101:'BFFBBBF',102:'BBFFFBB',103:'FFBBHBB',104:'BFFFBBF',105:'FFFFBBB',106:'XBBFFBB'},{101:'FFFBBFF',102:'FFFFHBB',103:'BBFFFBF',104:'BFFFFFB',105:'FFBBFFB',106:'XFFFFFB'}]
+export const lines=Object.fromEntries(Object.keys(rooms).map(id=>[id,weeks.map(w=>w[id]).join('')]))
+export const weekDays=day=>Array.from({length:7},(_,i)=>11+7*Math.floor((day-11)/7)+i)
 export const dates=[11,12,13,14,15,16,17]
 export const initialGrowth=()=>({
   days:dates,rate:15,demand:12,robot:true,staff:180,extra:0,
@@ -7,27 +11,37 @@ export const initialGrowth=()=>({
   version:1,events:[],number:1,history:[],role:'owner'
 })
 export function stock(days,units=Object.keys(rooms)){
-  const cells=Object.entries(rooms).filter(([id])=>units.includes(id)).map(([,row])=>row).flatMap(row=>days.map(day=>row[day-11]))
+  const cells=Object.entries(lines).filter(([id])=>units.includes(id)).map(([,row])=>row).flatMap(row=>days.map(day=>row[day-11]))
   const count=code=>cells.filter(x=>x===code).length
   const fund=cells.length-count('X')
   return {fund,sold:count('B'),free:count('F'),held:count('H'),repair:count('X')}
 }
 export function estimate(g,rate=g.rate){
   const inventory=stock(g.days,g.units)
-  const organic=Math.round(inventory.free/3)
+  let nominal=0,soldValue=0
+  for(const id of g.units||Object.keys(lines))for(const day of g.days){
+    const type=lines[id][day-11]
+    if(type==='F')nominal+=rack[id]
+    if(type==='B')soldValue+=rack[id]
+  }
+  const rackRate=inventory.free?Math.round(nominal/inventory.free):0
+  const base=g.organicPct??(g.days[0]<18?33:g.days[0]<25?28:20)
+  const organic=Math.round(inventory.free*base/100)
   const capacity=inventory.free-organic
-  const nights=rate?Math.min(g.demand,capacity):0
-  const price=15000-150*rate
+  const response=rate?Math.pow(rate/15,(g.elasticity??130)/100):0
+  const nights=Math.max(0,Math.min(capacity,g.quota??Infinity,Math.round(g.demand*response*(1-(g.cancellations??0)/100))))
+  const price=Math.round(rackRate*(100-rate)/100)
   const spend=rate?20000:0
   const resources=rate?Math.round(g.extra*(g.labour||0)/60)+(g.robot?g.lease||0:0):0
-  const net=nights*(price-4500)-organic*150*rate-spend-resources
+  const loss=organic*(rackRate-price)
+  const net=nights*(price-4500)-loss-spend-resources
   const visits=Math.ceil(nights/2)
   const work=visits*40-(g.robot?Math.floor(visits/6)*45:0)
   const portions=nights*2
-  return {...inventory,resources,organic,capacity,nights,price,spend,net,work,portions,visits,
+  return {...inventory,nominal,soldValue,rackRate,loss,base,resources,organic,capacity,nights,price,spend,net,work,portions,visits,
     packs:Math.ceil(Math.max(0,portions+4-9-3)/6),gap:Math.max(0,work-g.staff-g.extra),
     forecast:inventory.sold+organic+nights,
-    threshold:rate?Math.floor((spend+resources+organic*150*rate)/(price-4500))+1:0}
+    threshold:rate&&price>4500?Math.floor((spend+resources+loss)/(price-4500))+1:0}
 }
 export const phases={draft:'Расчёт',review:'На согласовании',approved:'Согласовано',unknown:'Проверяем канал',live:'Идёт показ',closed:'Остановлено'}
 export function blocks(g){

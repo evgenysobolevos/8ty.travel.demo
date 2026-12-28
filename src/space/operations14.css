@@ -1,0 +1,49 @@
+.ops13 .tiles14,.ops13 .channels14,.ops13 .choices14{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.bs.v4 .ops13 .tiles14 button,.bs.v4 .ops13 .sheet13 .channels14 button,.bs.v4 .ops13 .sheet13 .choices14>*{color:var(--ink);background:white;display:flex;align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:6px;border-radius:22px;border:1px solid #e8eaf2;padding:clamp(14px,1.35vw,23px);text-align:left;overflow-wrap:anywhere;min-width:0}
+.bs.v4 .ops13 .tiles14 button:hover,.bs.v4 .ops13 .sheet13 .channels14 button:hover,.bs.v4 .ops13 .choices14 button:hover{border-color:#a29cff}
+.bs.v4 .ops13 .tiles14 span{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:-.02em}
+.ops13 .tiles14 svg,.ops13 .channels14 svg{color:#5548e8}
+.bs.v4 .ops13 .tiles14 strong,.bs.v4 .ops13 .num14 strong{font:520 clamp(28px,2.4vw,41px)/1.25 Onest;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.bs.v4 .ops13 .tiles14 small,.bs.v4 .ops13 .channels14 small{margin-top:auto;font-size:13px}
+.bs.v4 .ops13 .lead14{background:radial-gradient(ellipse at 93% -20%,#dadbff 0,transparent 58%),linear-gradient(112deg,white,#f5f5ff);border:1px solid #e1e2fa}
+.ops13 .hero14{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:30px;margin:22px 0 16px}
+.bs.v4 .ops13 .hero14 h2{font-size:clamp(25px,2.25vw,36px);letter-spacing:-.045em}
+.bs.v4 .ops13 .hero14 p{margin:6px 0 0;max-width:670px}
+.ops13 .num14{display:grid;gap:4px;padding-left:28px;border-left:1px solid #dcdff0}
+.ops13 .num14 strong{color:#382cc0}
+.ops13 .buttons14{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap}
+.bs.v4 .ops13 .sheet13 .channels14 button,.bs.v4 .ops13 .sheet13 .choices14>*{background:#f8f9fc;padding:17px;border-radius:17px;gap:10px}
+.bs.v4 .ops13 .sheet13 .channels14 button[aria-pressed=true],.bs.v4 .ops13 .choices14 button[aria-pressed=true]{background:#f1f0ff;box-shadow:inset 0 0 0 1.5px #6255f7}
+.bs.v4 .ops13 .channels14 b{font-size:18px;line-height:1.15;letter-spacing:-.03em}
+.bs.v4 .ops13 .channels14 span{font-size:14px;color:var(--sub);padding-bottom:10px}
+.ops13 .choices14{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.bs.v4 .ops13 .sheet13 .choices14>*{font-size:14px;padding:13px}
+.bs.v4 .ops13 .choices14 b{font-size:clamp(17px,1.35vw,23px);letter-spacing:-.05em;margin-top:auto}
+.ops13 .choices14 i{display:block;width:100%;height:6px;background:#e4e6f4;border-radius:5px}
+.ops13 .choices14 em{display:block;height:100%;background:#574ce8;border-radius:inherit}
+.bs.v4 .ops13 .board13{user-select:none;gap:5px}
+.bs.v4 .ops13 .board13 .prev14{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-5px;color:#7770db}
+.bs.v4 .ops13 .board13 .next14{border-top-right-radius:0;border-bottom-right-radius:0}
+.bs.v4 .ops13 .board13 .chance14{color:#14654c;background:#e1f8ef}
+.bs.v4 .ops13 .board13 .nightB:hover{background:#dddafa}
+.bs.v4 .ops13 .board13 button{font-variant-numeric:tabular-nums}
+.bs.v4 .ops13 button:focus-visible{outline:3px solid #7064ff;outline-offset:2px}
+.bs.v4 .ops13 .metrics13{flex-wrap:wrap}
+.bs.v4 .ops13 .sheet13,.ops13 .duo13>*{min-width:0}
+@media(max-width:1210px){.ops13 .channels14{grid-template-columns:repeat(2,minmax(0,1fr))}.ops13 .tiles14{gap:8px}.bs.v4 .ops13 .tiles14 span{font-size:13px}.ops13 .tiles14 svg{display:none}}
+@media(max-width:980px){.ops13 .tiles14{grid-template-columns:1fr 1fr}.ops13 .choices14{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){
+.bs.v4 .ops13 .tiles14 button{padding:13px;border-radius:16px}
+.ops13 .hero14{grid-template-columns:1fr;gap:12px;margin:16px 0}
+.ops13 .num14{display:flex;align-items:center;gap:14px;padding:0;border:0;flex-wrap:wrap}
+.bs.v4 .ops13 .num14 strong{font-size:25px}
+.ops13 .buttons14{gap:6px 17px}
+.ops13 .buttons14 .primary13{width:100%}
+.bs.v4 .ops13 .segment13{flex-wrap:wrap;max-width:100%;border-radius:14px}
+.ops13 .channels14,.ops13 .choices14{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.bs.v4 .ops13 .sheet13 .channels14 button,.bs.v4 .ops13 .sheet13 .choices14>*{padding:11px}
+.bs.v4 .ops13 .channels14 b{font-size:16px}
+.bs.v4 .ops13 .sheet13 .layer13{max-width:100%;flex-wrap:wrap}
+.bs.v4 .ops13 .board13>button:nth-child(8n+1){background:white}
+}
+@media(max-width:374px){.ops13 .channels14{grid-template-columns:minmax(0,1fr)}.bs.v4 .ops13 .tiles14 strong{font-size:24px}}

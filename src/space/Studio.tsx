@@ -72,7 +72,7 @@ export function Plan({ctx}:any){
   if(growth.status!=='review')return
   save(updateCase({...s,growth,log:[{ref:'План',time:new Date().toISOString(),text:'Подготовлено к согласованию · модель '+rub(a.net)},...s.log]},{...c,submitted:growth.number,versions:[{plan:p,time:Date.now()},...c.versions]}))
  }
- const rows=[['Маржа новых ночей',a.nights*(a.price-4500)],['Скидка на базовый спрос',-a.organic*150*p.rate],['Показ',-a.spend],['Доп. смена и техника',-a.resources],['Итого',a.net]]
+ const rows=[['Маржа новых ночей',a.nights*(a.price-4500)],['Скидка на базовый спрос',-a.loss],['Показ',-a.spend],['Доп. смена и техника',-a.resources],['Итого',a.net]]
  const file=['Чепош Парк · модель · январь · даты '+a.model.days.join(', '),'Цель '+p.goal+' ₽','Скидка '+p.rate+'% · доп. ночи '+a.nights,...rows.map(([k,v])=>k+' · '+v+' ₽'),...a.issues].join('\n')
  return <div className="plan11">
  <small>Учебная шахматка · январь · {a.model.days.join(', ')}</small>
@@ -84,13 +84,13 @@ export function Plan({ctx}:any){
  <h3>Сравнение скидок</h3>
  {[0,10,15,20].map(rate=>{
   const n=calculate(g,{...p,rate}).net
-  return <button className="scenario11" key={rate} aria-pressed={rate===p.rate} onClick={()=>change({rate})}><span>{rate}%</span><i><em style={{width:Math.min(100,Math.abs(n)/Math.max(1,a.capacity*10500)*100)+'%'}}/></i><b>{rub(n)}</b></button>
+  return <button className="scenario11" key={rate} aria-pressed={rate===p.rate} onClick={()=>change({rate})}><span>{rate}%</span><i><em style={{width:Math.min(100,Math.abs(n)/Math.max(1,a.capacity*(a.rackRate-4500))*100)+'%'}}/></i><b>{rub(n)}</b></button>
  })}
  <small>Спрос одинаков для платных кампаний. При 0% показ отключён.</small>
  <label>Скидка {p.rate}% · лимит {g.cap}%<input type="range" min="0" max={Math.max(30,p.rate)} value={p.rate} onChange={e=>change({rate:+e.target.value})}/></label>
- <label>Доп. ночей · {a.nights} из {a.capacity}<input type="range" min={0} max={a.capacity} disabled={!p.rate} value={a.nights} onChange={e=>change({demand:+e.target.value})}/></label>
+ <label>Спрос при 15% · {p.demand} ночей. Прогноз · {a.nights} из {a.capacity}<input type="range" min={0} max={Math.max(24,p.demand)} disabled={!p.rate} value={p.demand} onChange={e=>change({demand:+e.target.value})}/></label>
  <details><summary>Как получился прогноз</summary>
- <p>Ночь 15 000 ₽, расходы 4 500 ₽. Из {a.free} свободных ночей заложили {a.organic} продаж без акции. Скидка уменьшает маржу и по этим ночам.</p>
+ <p>Базовая ночь {a.rackRate} ₽, расходы 4 500 ₽. Из {a.free} свободных ночей заложили {a.organic} продаж без акции. Скидка уменьшает маржу и по этим ночам.</p>
  {rows.map(([k,v]:any)=><div className="cwPair" key={k}>{k}<b>{rub(v)}</b></div>)}
  <button onClick={()=>nav(11)}>Открыть шахматку</button></details>
  <h3>Нагрузка на смену</h3>

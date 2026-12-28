@@ -45,7 +45,7 @@ export function brief({queue, shift, g, draft, prepared, reception, unconfirmed 
   })
   if(!reception&&g.connected&&g.status!=='unknown'&&g.status!=='closed'){
     const a=estimate(g)
-    const dates=(g.days.length===7?'11–17':g.days.join(', '))+' января'
+    const dates=(g.days.length===7?g.days[0]+'–'+g.days[6]:g.days.join(', '))+' января'
     const plan={
       draft:[a.gap?'Проверьте смену до акции':'Проверьте скидку', (a.net>0?'+':'')+a.net.toLocaleString('ru-RU')+' ₽ маржи','Проверить расчёт',11],
       review:['Кампания ждёт согласования','Проверьте лимиты','Согласовать условия',12],
