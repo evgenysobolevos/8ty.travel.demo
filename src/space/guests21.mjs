@@ -292,7 +292,7 @@ export function funnel25(s,people,ts){
  const base=n(g=>g.bot),shown=n(g=>s.invited?.[g.id]),joined=n(g=>s.invited?.[g.id]&&s.joined?.[g.id])
  const ready=n(g=>invitation22(g,s,ts)==='ready'),wait=n(g=>invitation22(g,s,ts)==='shown')
  const blocked=n(g=>invitation22(g,s,ts)==='skip')
- const orders=(s.cases23||[]).filter(j=>guests.some(g=>g.id===j.gid)&&j.afterJoin25&&j.status==='paid')
+ const orders=(s.cases23||[]).filter(j=>guests.some(g=>g.id===j.gid)&&j.afterJoin25&&j.status==='paid'&&j.chosen.price>0)
  return {total:guests.length,base,shown,joined,ready,wait,blocked,rate:shown?Math.round(joined*100/shown):null,
  buyers:new Set(orders.map(j=>j.gid)).size,margin:orders.reduce((v,j)=>v+(j.chosen.hotel?j.chosen.price-j.chosen.cost:0),0),
  commission:Math.round(orders.reduce((v,j)=>v+(j.chosen.hotel?0:j.chosen.price),0)*.08)}
@@ -312,7 +312,37 @@ export function priority24(g,s){
  const consent=s.preference24?.[g.id]
  return consent||'balance'
 }
-const service23=['ride','meal','rest']
+export const extensions25=[["bags","Оставить багаж","Камера хранения",0,"Локер на автостанции",300,18],
+["linen","Сменить бельё","Служба размещения",0,"Прачечная с доставкой",850,45],
+["laundry","Постирать вещи","Прачечная отеля",900,"Городская прачечная",650,35],
+["iron","Погладить рубашку","Утюг на стойке",0,"Экспресс-глажка",400,25],
+["cot","Уложить малыша","Детская кроватка",0,"Аренда манежа",600,40],
+["stroller","Взять коляску","Прокат на стойке",500,"Детский прокат",380,20],
+["chair","Посадить ребёнка за стол","Стульчик ресторана",0,"Аренда стульчика",250,20],
+["lunch","Пообедать","Ресторан отеля",1250,"Бистро в посёлке",920,24],
+["picnic","Собрать обед в дорогу","Ланч-бокс",780,"Пекарня",490,20],
+["dinner","Поужинать вдвоём","Ужин у камина",3900,"Ресторан на берегу",3200,28],
+["cake","Заказать торт","Кондитер отеля",2500,"Местная кондитерская",2200,40],
+["flowers","Подарить букет","Букет в дом",3200,"Флорист с доставкой",2650,35],
+["photo","Провести фотосессию","Фотограф отеля",5500,"Выездной фотограф",4800,30],
+["massage","Записаться на массаж","Кабинет отеля",3800,"Массажная студия",3200,30],
+["yoga","Позаниматься йогой","Занятие в зале",850,"Студия йоги",650,25],
+["pool","Поплавать","Бассейн на территории",1400,"Спортцентр",900,35],
+["sauna","Посетить сауну","Сауна у дома",4200,"Банный комплекс",3400,30],
+["ski","Взять лыжи","Лыжная база отеля",1200,"Прокат у трассы",960,22],
+["sled","Взять санки","Санки на стойке",350,"Прокат на горке",250,15],
+["skate","Покататься на коньках","Коньки в прокате",500,"Каток в посёлке",400,22],
+["walk","Прогуляться у реки","Карта троп на стойке",0,"Прогулка с гидом",1100,15],
+["tour","Увидеть Чемал","Выезд от отеля",3400,"Экскурсионное бюро",2750,30],
+["horse","Покататься верхом","Выезд с инструктором",3000,"Конный клуб",2400,32],
+["museum","Узнать историю Алтая","Лекция в отеле",850,"Краеведческий музей",450,40],
+["craft","Занять ребёнка творчеством","Мастерская отеля",1100,"Гончарная студия",900,25],
+["parking","Припарковать автомобиль","Стоянка для гостей",0,"Суточная парковка",450,18],
+["charge","Зарядить электромобиль","Зарядка у корпуса",900,"Станция на трассе",650,25],
+["office","Провести видеовстречу","Переговорная на час",800,"Коворкинг",450,20],
+["print","Распечатать документы","Стойка размещения",0,"Копицентр",120,25],
+["bus","Доехать до автовокзала","Шаттл отеля",1100,"Местное такси",840,20]]
+const service23=['ride','meal','rest',...extensions25.map(a=>a[0])]
 const fee23=n=>n.toLocaleString('ru-RU')+' ₽'
 export function memory23(g){
  const quiet=g.winter||g.family, previous=g.visits>1
@@ -326,6 +356,13 @@ export function memory23(g){
 }
 export function catalog23(g,s,p,kind){
  const bad=s.snow,full=s.load>=90
+ const entry=extensions25.find(a=>a[0]===kind)
+ if(entry){
+  const [key,,local,price,market,other,time]=entry
+  const road=['tour','horse','walk'].includes(key)
+  return [{key:key+'-in',name:local,price,minutes:0,cost:Math.round(price*.45),available:!(bad&&road)&&!(full&&['cot','office','parking','sauna'].includes(key)),auto:['bags','iron','chair','print','walk'].includes(key),hotel:true},
+   {key:key+'-out',name:market,price:other,minutes:time+(bad?15:0),cost:0,available:!(bad&&road),auto:false,hotel:false}]
+ }
  // Key, provider, price, additional travel/wait minutes, unit cost, capacity, L3.
  let rows=kind==='meal'?[
   ['kitchen','Ресторан отеля',2*(p.food?.price||800),0,650,!p.food?.hidden,true],
@@ -355,10 +392,10 @@ export function recommend23(g,s){
  if(active)return active.kind
  const history=jobs.filter(r=>r.gid===g.id)
  const base={ride:g.family||s.snow||g.end<=1?9:4,meal:g.breakfast?10:5,rest:g.spa?8:1}
- return service23.slice().sort((a,b)=>(base[b]-20*history.some(r=>r.kind===b))-(base[a]-20*history.some(r=>r.kind===a)))[0]
+ return service23.slice(0,3).sort((a,b)=>(base[b]-20*history.some(r=>r.kind===b))-(base[a]-20*history.some(r=>r.kind===a)))[0]
 }
-export const title23={ride:'Добраться до аэропорта',meal:'Позавтракать вдвоём',rest:'Найти SPA на час'}
-export const states23={quote:'Выбор гостя',empty:'Нужны другие условия',review:'Проверить вручную',booked:'Подтверждено поставщиком',paid:'Исполнено и оплачено',closed:'Закрыто без заказа'}
+export const title23={...Object.fromEntries(extensions25.map(a=>a.slice(0,2))),ride:'Добраться до аэропорта',meal:'Позавтракать вдвоём',rest:'Найти SPA на час'}
+export const states23={quote:'Выбор гостя',empty:'Нужны другие условия',review:'Проверить вручную',booked:'Подтверждено поставщиком',paid:'Исполнено',closed:'Закрыто без заказа'}
 export function can23(r,s,p){
  const item=r.kind==='ride'?p.ride:r.kind==='meal'?p.food:null
  return !s.pause&&!p.stop&&s.auto&&(p.rights?.[item?.ref]??p.mode)===3&&r.chosen?.auto&&r.chosen.price<=Math.min(p.limit,s.ceiling??Infinity)
@@ -385,7 +422,7 @@ export function transact23(old,people,p,cmd){
  }
  if(cmd.type==='start23'){
   if(r||g.kind==='past'||!service23.includes(cmd.kind)||!Number.isInteger(cmd.max)||cmd.max<0||cmd.max>100000||!['fast','budget','balance'].includes(cmd.priority))return old
-  if(tasks21(s,people,p).some(t=>t.g.id===g.id&&['sent','booked','paid'].includes(t.status)&&(t.key==='food'&&cmd.kind==='meal'||t.key==='proposal'&&({ride:/трансфер/i,meal:/завтрак/i,rest:/spa|спа/i})[cmd.kind].test(t.action))))return old
+  if(tasks21(s,people,p).some(t=>t.g.id===g.id&&['sent','booked','paid'].includes(t.status)&&(t.key==='food'&&cmd.kind==='meal'||t.key==='proposal'&&({ride:/трансфер/i,meal:/завтрак/i,rest:/spa|спа/i})[cmd.kind]?.test(t.action))))return old
   if(cases.some(a=>a.gid===g.id&&a.kind===cmd.kind&&a.status==='paid'))return old
   r={afterJoin25:!!s.joined?.[g.id],gid:g.id,kind:cmd.kind,number:cases.length+1,priority:cmd.priority,max:cmd.max,fixed:!!cmd.fixed,origin24:!!cmd.origin24,failed:[],trail:[]}
   cases.push(r)
@@ -427,13 +464,39 @@ export function transact23(old,people,p,cmd){
    quote()
   }else if(cmd.type==='paid23'&&r.status==='booked'&&r.receipt&&r.accepted){
    r.status='paid'
-   log('Сверка',r.receipt+' · исполнено и оплачено '+fee23(r.chosen.price))
+   log('Сверка',r.receipt+(r.chosen.price?' · исполнено и оплачено '+fee23(r.chosen.price):' · выполнено бесплатно'))
   }else if(cmd.type==='cancel23'&&['quote','review','empty'].includes(r.status)){
    r.status='closed';r.accepted=false;log('Гость','Заявка закрыта без оплаты.')
   }else return old
  }
  s.version++
  return s
+}
+export function shared25(s,people,p,id){
+ const g=people[id]
+ if(!g||g.kind==='past')return []
+ return (s.cases23||[]).filter(j=>j.gid===id).map(j=>{
+  const choices=j.status==='quote'?options23(g,s,p,j).filter(o=>!o.reason).map(({key,name,price,minutes})=>({key,name,price,minutes})):[]
+  const approved=j.accepted&&['review','booked','paid'].includes(j.status)
+  return {number:j.number,title:title23[j.kind],status:j.status,choices,
+   waiting:j.failed.length>0&&['quote','empty'].includes(j.status),
+   selected:approved?{name:j.chosen.name,price:j.chosen.price}:null,
+   receipt:approved&&['booked','paid'].includes(j.status)?j.receipt:null}
+ })
+}
+export function insights25(s){
+ const jobs=s.cases23||[]
+ const buckets=new Map()
+ for(const j of jobs){
+  if(!buckets.has(j.kind))buckets.set(j.kind,{kind:j.kind,total:0,fulfilled:0,lost:0,rerouted:0,pending:0,shortage:0})
+  const b=buckets.get(j.kind);b.total++
+  if(j.status==='paid')b.fulfilled++
+  else if(j.status==='closed')b.lost++
+  else b.pending++
+  if(j.failed?.length)b.rerouted++
+  if(j.status==='empty')b.shortage++
+ }
+ return [...buckets.values()].sort((a,b)=>b.shortage-a.shortage||b.rerouted-a.rerouted||b.total-a.total)
 }
 export function ledger25(s,ts,p){
  const rows=ts.map(t=>{
@@ -445,7 +508,7 @@ export function ledger25(s,ts,p){
   const v=value23({...s,cases23:[j]})
   const fee=Math.round((external+v.partner)*.08)-Math.round(external*.08)
   external+=v.partner
-  rows.push({ref:'Connect № '+j.number+' · '+(j.receipt||'без квитанции'),paid:v.direct,margin:v.margin,partner:v.partner,pending:v.pending,spend:v.spend,fee,status:j.status})
+  rows.push({ref:'Connect № '+j.number+' · '+(j.receipt||'без квитанции'),paid:v.direct,margin:v.margin,partner:v.partner,pending:v.pending,spend:v.spend,fee,status:j.status==='paid'&&!j.chosen.price?'free':j.status})
  }
  const sum=k=>rows.reduce((v,r)=>v+r[k],0)
  const spend=sum('spend'),budget=s.wallet25??400
@@ -1015,18 +1078,18 @@ export function mountGuests21(host,opts){
   const r=journeys(g).find(a=>a.number===number)||active23(g)||journeys(g).at(-1)
   if(!r)return g.kind==='past'?'':card('Запрос из поездки',`<p>${promise22(g)}.</p>`+btn('new23:'+g.id,'Смоделировать запрос','primary',disabled))
   const a=options23(g,s,pol,r),use=(k,l,cl='ghost')=>btn(k+':'+g.id,l,cl,disabled+' data-order="'+r.number+'"')
-  return `<section class="case23"><div class="line"><small>8ty Connect · № ${r.number}</small>${flag(r.late24&&!['paid','closed'].includes(r.status)?'Требуется сверка':states23[r.status],r.status==='review'||r.late24?'amber':'green')}</div>
+  return `<section class="case23"><div class="line"><small>8ty Connect · № ${r.number}</small>${btn('viewGuest25:'+g.id,'Глазами гостя','link')}${flag(r.late24&&!['paid','closed'].includes(r.status)?'Требуется сверка':states23[r.status],r.status==='review'||r.late24?'amber':'green')}</div>
   <h2>${title23[r.kind]}</h2><p>До ${rub(r.max)} · ${r.priority==='budget'?'важна цена':r.priority==='fast'?'важно время':'цена и время'}${r.fixed?' · фиксированный тариф':''}</p>${r.origin24?'<small>Поручение гостя · демо · '+(r.kind==='ride'?'фиксированный тариф, можно найти замену':'горячий завтрак в отеле')+'</small>':''}
   ${['quote','empty'].includes(r.status)?`<small>Выбор личного агента · модель · ${a[0].weight} ₽ за минуту удобства. Комиссии исключены.</small>`+a.map((o,i)=>`<div class="stat"><div><strong>${o.name}</strong><small>${o.reason||(!i?'Рекомендация · ':'')+'+'+o.minutes+' мин · '+(can23({...r,chosen:o},s,pol)?'автозаказ доступен':'через сотрудника')}</small></div><div><b>${rub(o.price)}</b>${!o.reason?'<br>'+btn('choose23:'+g.id,'Выбрать','link',disabled+' data-order="'+r.number+'" data-provider="'+o.key+'"'):''}</div></div>`).join(''):
   !r.chosen?'<p>Подходящего предложения не было. Списаний нет.</p>':`<div class="box"><h3>${r.chosen.name} · ${rub(r.chosen.price)}</h3><small>${r.receipt?'Подтверждение '+r.receipt:'Ожидает проверки'} · ${r.chosen.hotel?'Услуга отеля':'Внешний поставщик'}</small></div>`}
-  <div class="choices">${r.status==='review'?use('manual23','Сотрудник подтвердил','primary'):''}${r.status==='booked'&&(!r.origin24||s.tick>=(r.kind==='ride'?5:2))?use('paid23','Оказано и оплачено','primary'):''}${['booked','review'].includes(r.status)?use('failed23','Поставщик отказал'):''}${['empty','quote','review'].includes(r.status)?use('cancel23','Отказаться','link'):''}</div>
+  <div class="choices">${r.status==='review'?use('manual23','Сотрудник подтвердил','primary'):''}${r.status==='booked'&&(!r.origin24||s.tick>=(r.kind==='ride'?5:2))?use('paid23',r.chosen?.price?'Оказано и оплачено':'Услуга оказана бесплатно','primary'):''}${['booked','review'].includes(r.status)?use('failed23','Поставщик отказал'):''}${['empty','quote','review'].includes(r.status)?use('cancel23','Отказаться','link'):''}</div>
   <div class="timeline22">${r.trail.map(e=>stat(e.actor+'<small>'+e.text+'</small>',byTime[e.at])).join('')}</div>
   ${['paid','closed'].includes(r.status)?btn('new23:'+g.id,'Ещё один запрос','link',disabled):''}</section>`
  }
  function createCase23(g){
   const k=service||recommend23(g,s)
   return card('Запрос гостя',who(g)+`<p>Гость сам задаёт условия. Отелю доступны только сведения для выполнения запроса.</p>
-  <form id="request23"><label>Задача<select name="kind">${service23.map(a=>`<option value="${a}" ${a===k?'selected':''}>${title23[a]}</option>`).join('')}</select></label>
+  <form id="request23"><small>Модель каталога · варианты и цены для проверки выбора. Доступность не подтверждена отелем.</small><label>Задача<select name="kind">${service23.map(a=>`<option value="${a}" ${a===k?'selected':''}>${title23[a]}</option>`).join('')}</select></label>
   <label>Бюджет, ₽<input name="max" type="number" value="7000" min="0" max="100000" required></label>
   <label>Что важнее<select name="priority">${[['balance','Цена и время'],['budget','Минимальная цена'],['fast','Сэкономить время']].map(([key,title])=>'<option value="'+key+'" '+(priority24(g,s)===key?'selected':'')+'>'+title+'</option>').join('')}</select></label>
   <label><input type="checkbox" name="fixed"> Для поездки нужна фиксированная цена</label><p class="bad" role="status"></p><button class="primary" type="submit" ${disabled}>Сравнить варианты →</button></form>`)
@@ -1082,7 +1145,7 @@ export function mountGuests21(host,opts){
  }
  function ledgerView25(){
   const a=ledger25(s,all(),pol)
-  const labels={open:'открыто',staff:'у сотрудника',sent:'ждём ответа',declined:'отказ',withdrawn:'отозвано',booked:'ожидает оплаты',paid:'оплачено',done:'выполнено',closed:'закрыто',review:'на проверке',quote:'предложено',empty:'нет вариантов'}
+  const labels={free:'бесплатно',open:'открыто',staff:'у сотрудника',sent:'ждём ответа',declined:'отказ',withdrawn:'отозвано',booked:'ожидает оплаты',paid:'оплачено',done:'выполнено',closed:'закрыто',review:'на проверке',quote:'предложено',empty:'нет вариантов'}
   return '<details class="offer22"><summary>Кошелёк и проводки · '+a.rows.length+'</summary>'+stat('Автономно за один заказ',Number.isFinite(a.limit)?rub(a.limit):'Без лимита')+stat('План расходов 8ty на запросы',rub(a.budget))+stat('Остаток плана',rub(a.available))+'<p>План расходов для сравнения. Каждый запрос Connect стоит 4 ₽ даже при отказе. Комиссия 8% только с внешних оплат через Connect. Для остальных заказов комиссия нулевая. Все операции смоделированы.</p>'+a.rows.map(r=>'<details><summary>'+esc(r.ref)+' · '+esc(labels[r.status]||r.status)+'</summary>'+stat('Отелю / маржа',rub(r.paid)+' / '+rub(r.margin))+stat('Ждём отелю',rub(r.pending))+stat('Партнёру',rub(r.partner))+stat('8ty · комиссия минус запросы',rub(r.fee)+' − '+rub(r.spend)+' = '+rub(r.fee-r.spend))+'</details>').join('')+'</details>'
  }
  function valueView23(){
@@ -1092,7 +1155,7 @@ export function mountGuests21(host,opts){
   ${card('Вклад агента',stat('Сэкономлено времени',minutes()+' мин')+stat('Через Connect выполнено',v.success)+stat('В том числе без сотрудника',v.automatic)+stat('Комиссия 8ty · модель 8%',rub(v.commission))+stat('Запросы по 4 ₽',rub(v.spend))+stat('Вошли после показа плана',v.enrolled)+btn('log','Сверить действия →','link'))}</div>
   <p class="note">Демо. Экономия гостя считается для выполненных заказов относительно доступной цены отеля при выборе. Комиссия применяется только к оплаченным внешним заказам из новых запросов. Стоимость модели и постоянные расходы не включены.</p>`+
   (queue().length?card('Сделки по запросам',queue().map(r=>stat(btn('case23:'+r.gid,people[r.gid].name+' · № '+r.number,'link','data-order="'+r.number+'"'),states23[r.status]+(r.status==='paid'?' · '+rub(r.chosen.price):''))).join('')):'')+
-  `<div class="line pad"><h2>Аналитика Чепоша</h2>${btn('segments','Сегменты →','link')}</div>`+dashboard()
+  `<div class="line pad"><h2>Аналитика Чепоша</h2>${btn('segments','Сегменты →','link')}</div>`+insightsView25()+dashboard()
  }
  function redrawList(){
   const a=el('#results'),b=el('#passport23')
@@ -1135,11 +1198,29 @@ export function mountGuests21(host,opts){
   (m.history.length?'<div class="memory24"><small>Как прошлый визит изменил план</small><strong>'+m.promise+'</strong><p>'+m.wish+'</p>'+btn('correct25:'+g.id,m.ignored?'Гость снова подтвердил просьбу':'Гость снял прошлую просьбу','ghost',disabled)+'</div>':'')+
   '<div class="timeline22">'+history(g)+stat((g.kind==='past'?'Завершено':'Бронь')+' · '+day(g.start)+' — '+day(g.end),rub(g.price))+(g.review?stat('Оценка',g.review+'/5'):'')+records+stat('Первый контакт · '+(m.history.length?m.history.at(-1).date:day(Math.min(0,g.start)-5)),'Сайт отеля')+'</div>')
  }
+ function guestSide25(g){
+  const list=shared25(s,people,pol,g.id)
+  return card('В поездке · вид гостя','<small>Предпросмотр 8ty · демо</small>'+(!list.length?'<p>Запросов через Connect пока нет.</p>':'')+list.slice().reverse().map(j=>{
+   const attrs=disabled+' data-order="'+j.number+'"'
+   return '<div class="box"><h3>'+j.title+'</h3><p>'+(j.waiting?'Поставщик отказал. Списаний нет. ':'')+(j.status==='paid'&&!j.selected?.price?'Выполнено бесплатно':states23[j.status])+'</p>'+
+    (j.selected?'<strong>'+esc(j.selected.name)+' · '+rub(j.selected.price)+'</strong>':'')+
+    (j.receipt?'<p>Подтверждение '+esc(j.receipt)+'</p>':'')+
+    j.choices.map(o=>'<p>'+esc(o.name)+' · +'+o.minutes+' мин</p>'+btn('choose23:'+g.id,'Выбрать за '+rub(o.price),'ghost',attrs+' data-provider="'+o.key+'"')).join('')+
+    (['quote','empty','review'].includes(j.status)?btn('cancel23:'+g.id,'Отказаться','link',attrs):'')+'</div>'
+  }).join('')+btn('guest:'+g.id,'Вернуться в отель','link'))
+ }
  function exchange(g,ts){
-  return card('Путь решения · демо',`<div class="timeline22">${stat('Личный агент',signal(g)==='connected'?'В поездке':'Предпросмотр')}${stat('8ty Connect',ts.some(t=>t.service)?'Вариант выбран':'Проверка вариантов')}${stat('Агент отеля',ts.some(t=>t.status==='open')?'Нужно решение':'Ведёт план')}</div>`+
+  return card('Путь решения · демо',btn('viewGuest25:'+g.id,'Глазами гостя','link')+`<div class="timeline22">${stat('Личный агент',signal(g)==='connected'?'В поездке':'Предпросмотр')}${stat('8ty Connect',ts.some(t=>t.service)?'Вариант выбран':'Проверка вариантов')}${stat('Агент отеля',ts.some(t=>t.status==='open')?'Нужно решение':'Ведёт план')}</div>`+
    ts.filter(t=>!['privacy','gift'].includes(t.key)).map(t=>`<div class="box">${label(t)}<small>${status[t.status]} ${t.price?'· '+rub(t.price):''}</small>${t.status==='sent'?(t.key==='early'&&s.tick?'Срок предложения истёк':act(t,'approve','Принять','primary'))+act(t,'refuse','Отказаться'):''}</div>`).join('')+btn('guest:'+g.id,'Вернуться в профиль','link'))
  }
 
+ function insightsView25(){
+  const groups=insights25(s),first=groups[0],x=data.pms25
+  const pms=x?'<details class="offer22"><summary>Брони Чепоша · 27 декабря, 18:25 МСК</summary>'+stat('Подтверждено',x[1]+' из '+x[0])+stat('Сумма броней',rub(x[2]))+stat('Оплачено по PMS',rub(x[3]))+stat('Доля оплаты',(100*x[3]/x[2]).toFixed(1).replace('.',',')+'%')+'<p>Срез владельца на 27 декабря 2026 года, включая будущие заезды. События отмен отсутствуют. Недели создания 42–49 неполные. Суммы броней не входят в эффект агента.</p></details>':''
+  if(!first)return pms+'<p>Для разбора спроса создайте первый запрос гостя.</p>'
+  const tip=first.shortage?'Нет подходящего предложения. Проверьте цену, ограничения и доступность.':first.rerouted?'Был отказ поставщика. Проверьте запасной вариант до следующей смены.':'Наблюдаю за исполнением. Пока нет сигнала для замены поставщика.'
+  return '<details class="offer22"><summary>Спрос и отказы · '+title23[first.kind]+'</summary><p>'+tip+'</p>'+groups.map(b=>stat(title23[b.kind]+' · всего '+b.total,'Выполнено '+b.fulfilled+' · открыто '+b.pending+' · закрыто без заказа '+b.lost)+'<small>Без вариантов сейчас · '+b.shortage+' / С отказом поставщика за смену · '+b.rerouted+'</small>').join('')+'<p>Отказ поставщика может завершиться успешной заменой. При малой выборке показываем количество случаев. Причинный эффект требует контрольной группы.</p></details>'+pms
+ }
  function dashboard(){
   const total=data.days.reduce((a,b)=>a+b[0],0),inBot=data.days.reduce((a,b)=>a+b[2],0)
   const bar=(label,n,d)=>`<div class="line"><span>${label}</span><b>${n} из ${d} · ${d?(100*n/d).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%':'—'}</b></div><div class="bar"><i style="width:${d?n*100/d:0}%"></i></div>`
@@ -1194,6 +1275,7 @@ export function mountGuests21(host,opts){
    (panel==='askguest'?btn('guest:'+id,'К решениям гостя →','link'):issues()[0]?btn('guest:'+issues()[0].g.id,'Открыть приоритет →','link'):''))
    case 'source':return card('Границы данных',`<p>${data.real?'Источник — «Гости & Брони» и «Конверсия & Боты» Чепоша. Срез на 28 декабря 2026. Смена и аналитика используют агрегаты.':'Пример без подключения к PMS.'}</p><p>Заезды, проживание и выезды могут пересекаться. Их нельзя складывать для подсчёта уникальных людей.</p><p>Реестр ниже — демонстрационные профили с условными номерами, визитами, предпочтениями и ценами. Действия не меняют PMS, сообщения не отправляются.</p>`+btn('analytics','Открыть аналитику','primary'))
    case 'log':return card('Журнал смены',stat('Время по нормативам',minutes()+' мин')+stat('Оплачено в модели',rub(earned()))+history())
+   case 'viewGuest25':return guestSide25(g)
    case 'trip':return exchange(g,ts)+renderCase23(g)
    case 'rules':return card('Самостоятельность агента',`<p>Уровень L${pol.mode} · лимит услуги ${rub(Math.min(pol.limit,context22(s).limit))}. ${pol.stop?'Автоматизация остановлена в «Операциях».':''}</p>`+stat('L1','Ответы по каталогу')+stat('L2','Решает управляющий')+stat('L3','Подтверждённые заказы в лимите')+`<p>Доплаты и переселение требуют согласия. Отказ от промо действует даже на паузе.</p><div class="choices">${btn('pause',s.pause?'Возобновить':'Пауза агента','ghost',disabled)}${btn('toggle',s.auto?'Только с проверкой':'Разрешить по правилам','ghost',disabled)}${opts.nav?btn('nav:8','Полномочия →','link'):''}${btn('reset','Сбросить демо','link',disabled)}</div>`)
    case 'batch':return card('Согласовать выборочно',`<p>Отметьте решения. Платные услуги потребуют ответа гостя. Скрытые позиции передаются сотруднику отдельно.</p>`+lines(batch.map(t=>`<label class="stat"><input type="checkbox" value="${t.id}"><span>${t.g.name} · ${t.action}<small>${t.price?'Цена '+rub(t.price):'Расход '+rub(t.cost)}</small></span></label>`))+`<p id="cost">Ничего не выбрано</p>`+btn('commit','Согласовать выбранные','primary','disabled'))
@@ -1337,6 +1419,7 @@ async function query(text){
   if(k==='segments')return show('segments')
   if(k==='promises')return show('promises')
   if(k==='locate'){id=n;sub=0;return show('guest')}
+  if(k==='viewGuest25'){id=n;return show('viewGuest25')}
   if(k==='case23'){orderView=+b.dataset.order||null;id=n;return show('case23')}
   if(k==='new23'){id=n;service=null;return show('new23')}
   if(['permit25','evening25','retry25'].includes(k)){const next=workflow25(s,people,pol,k,v);if(next!==s){s=next;opts.save(s);draw()}return}
@@ -1347,7 +1430,7 @@ async function query(text){
   if(k==='promise23'){send23(k,n);return draw()}
   if(['choose23','failed23','paid23','manual23','cancel23'].includes(k)){
    const ok=send23(k,n,{number:+b.dataset.order,key:b.dataset.provider})
-   if(ok){orderView=+b.dataset.order;draw();if(panel)show('case23')}
+   if(ok){const personal=panel==='viewGuest25';orderView=+b.dataset.order;draw();if(panel)show(personal?'viewGuest25':'case23')}
    return
   }
   if(k==='prompt23'||k==='discuss'){
