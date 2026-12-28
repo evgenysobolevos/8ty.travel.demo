@@ -1,3 +1,4 @@
+import {usePulse} from "./Pulse"
 import {append,activeCase,resolve} from "./cowork.mjs"
 import Today from "./Today"
 import {HotelProfile, Switcher, Trend, Timeline} from './Workday'
@@ -461,6 +462,7 @@ export default function Space({ account, go, connect, act }: any) {
     weeks.reduce((n: number, a: any) => n + a[field], 0);
   
   const g=s.growth||initialGrowth()
+  const pulse=usePulse({s,g,queue,stats,reports:data.reports,shift:data.shift},key)
   const saveGrowth=(growth:any)=>save({...s,growth})
   const work=<Operations page={page} g={g} save={saveGrowth} nav={nav}/>
   const figures=stats?<div className="bsGrid">
@@ -707,7 +709,7 @@ export default function Space({ account, go, connect, act }: any) {
           {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
           {[11,12,13].includes(page)&&work}
           {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
-          {page===1&&<Desk {...{items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
+          {page===1&&<Desk {...{pulse,items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
           {page === 2 && (
             <>
               <div className="bsBox">

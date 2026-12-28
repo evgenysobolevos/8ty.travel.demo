@@ -1,3 +1,5 @@
+import {Priorities,Scan,Chart,Economics} from './Pulse'
+import {stage,steps,late} from './shift.mjs'
 import {estimate,blocks,phases} from "./growth.mjs"
 import {CalendarRange,ChevronRight,Clock3,ArrowUpRight,ArrowRight,MessageSquare,Inbox} from "lucide-react"
 import React,{useState,useEffect,useRef} from 'react'
@@ -21,9 +23,13 @@ export function Desk(props:any){
  const [history,show]=useState(false)
  const [mobile,display]=useState(false)
  const editor=useRef<HTMLTextAreaElement>(null)
- const choose=(id:any)=>{save({...s,currentCase:id});set('Спросить');show(false);display(false);write('')}
+ const choose=(id:any)=>{save({...s,currentCase:id});set('Спросить');show(false);display(!!id&&!!all.find((c:any)=>c.id===id)?.task&&!all.find((c:any)=>c.id===id)?.task.closed);write('')}
 
  const [panel,panelSet]=useState('')
+ const select=(v:string)=>{
+   if(v==='scan'||v==='cash')panelSet(v)
+   else {set(v==='queue'?'Поручения':v==='menu'?'Сверить меню':v);display(false)}
+ }
  const dialog=useRef<HTMLDialogElement>(null)
  useEffect(()=>{if(panel)dialog.current?.showModal()},[panel])
  const report=weekly(stats,props.shift)
@@ -74,13 +80,13 @@ export function Desk(props:any){
  }
  const prompts=[
   [FileText,'Подготовь сводку для передачи смены','Заезды, заявки и вопросы для стойки'],
-  [Receipt,props.reports?.quotes?.length?'Проверь продажи из диалогов':'Сколько оплачено по PMS?',props.reports?.quotes?.length?'Согласованные цены и сверка с чеками':'Брони и оплаты за период'],
+  [Receipt,'Сколько оплачено по PMS?','Брони и оплаты за период'],
   [CalendarDays,'Как увеличить загрузку?','Сравнение скидок и проверка ресурсов · модель']
  ]
  return <div className="vDesk cw">
  {panel&&<dialog className="dayDetail" ref={dialog} onCancel={()=>panelSet('')} aria-label="Сверка"><section>
-  <div className="dayFlex"><h2>{panel==='sales'?'Продажи из диалогов':'Сверка оплат'}</h2><button aria-label="Закрыть" onClick={()=>panelSet('')}><X size={17}/></button></div>
-  {panel==='sales'?<Evidence quotes={props.reports.quotes} records={s.quoteRecords||{}} stats={stats} save={(id:string,row:any,label:string)=>{
+  <div className="dayFlex"><h2>{panel==='scan'?'Фоновые проверки':panel==='cash'?'Вклад агента':panel==='sales'?'Продажи из диалогов':'Сверка оплат'}</h2><button aria-label="Закрыть" onClick={()=>panelSet('')}><X size={17}/></button></div>
+  {panel==='scan'?<Scan ctx={props}/>:panel==='cash'?<Economics ctx={props}/>:panel==='sales'?<Evidence quotes={props.reports.quotes} records={s.quoteRecords||{}} stats={stats} save={(id:string,row:any,label:string)=>{
     const rec={...s.quoteRecords}
     if(row)rec[id]=row
     else delete rec[id]
@@ -99,12 +105,10 @@ export function Desk(props:any){
  {mode==='Спросить'&&<div className="cwMobile"><button aria-pressed={!mobile} onClick={()=>display(false)}>Диалог</button><button aria-pressed={mobile} onClick={()=>display(true)}>{current?'Результат':'Сегодня'}</button></div>}
  <div className={'deskGrid '+(mobile?'cwShow':'')+(mode==='Спросить'?' cwTalk':'')}><div className="deskMain">
    {mode==='Спросить'&&<div className={'cwChat '+(chat.length?'hasTurns':'')}>
-   {!chat.length?<div className="cwIntro">
-    <i className="cwOrb"/><h1>Что поручим агенту?</h1>
-    <p>Чепош Парк · локальное демо без отправки</p></div>:
+   {!chat.length?<Priorities ctx={props} select={select} choose={choose}/>:
     <div className="cwLine cwHead"><span><i className="cwOrb"/>{current.title}</span><small>{current.done?'Завершено':'Демо'}</small></div>}
     {!!chat.length&&<div className="vMessages" ref={end} role="log">
-     {[...chat].reverse().map(([q,r,n,name,rate,time]:any,i:number)=><div className="vTurn" key={i}><div>{q}</div><span><Sparkles size={16}/>8ty {time&&<small>{new Date(time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small>}</span><p>{r}</p><button onClick={()=>action(n,name)}>{name}<ArrowRight size={15}/></button></div>)}
+     {[...chat].reverse().map(([q,r,n,name,rate,time]:any,i:number)=><div className="vTurn" key={i}><div>{q}</div><span><Sparkles size={16}/>8ty {time&&<small>{new Date(time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small>}</span><p>{r}</p>{i===chat.length-1&&<Chart key={current.id+current.kind} ctx={{...props,current}}/>}<button onClick={()=>action(n,name)}>{name}<ArrowRight size={15}/></button></div>)}
     </div>}
     {chat.length>0&&<button className="cwResult" onClick={()=>display(true)}>Открыть результат <ArrowRight size={15}/></button>}
     <form className="vWrite" onSubmit={e=>{e.preventDefault();submit()}}>
@@ -112,11 +116,11 @@ export function Desk(props:any){
      <div className="cwLine"><button type="button" onClick={()=>set('Сверить меню')}><Paperclip size={17}/> Прайс</button>
      <button type="button" className="cwOrigin" onClick={()=>nav(origin)}>{place}<ArrowUpRight size={14}/></button><button className="bsPrimary" disabled={!input.trim()} aria-label="Задать вопрос"><ArrowUp size={19}/></button></div>
     </form>
-    {!chat.length&&<div className="cwPrompts">{prompts.map(([Icon,q,h]:any)=><button key={q} onClick={()=>{ask(q);display(false)}}><i><Icon/></i><span><span>{q}</span><small>{h}</small></span><ArrowUpRight/></button>)}
+    {!chat.length&&<div className="cwPrompts cueTen">{prompts.map(([Icon,q,h]:any)=><button key={q} onClick={()=>{ask(q);display(false)}}><i><Icon/></i><span><span>{q}</span><small>{h}</small></span><ArrowUpRight/></button>)}
     <details><summary>Ещё вопросы</summary>{Array.from(new Set([context,'Хватит ли смены?','Кто ждёт ответа?','Сколько стоит трансфер?','Что с бюджетом?','Как включить авто?'])).filter(q=>!prompts.some(p=>p[1]===q)).map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</details></div>}
    </div>}
    {mode==='Поручения'&&<>
-    {tasks.length>0&&<div className="bsBox cwPending"><h2>Поручения команды · {tasks.length}</h2><small>На устройстве · без отправки</small>{tasks.map((c:any)=><button key={c.id} onClick={()=>choose(c.id)}><span>{c.task.title}<small>{c.task.owner} · {c.task.due}</small></span><ChevronRight size={16}/></button>)}</div>}
+    {tasks.length>0&&<div className="bsBox cwPending"><h2>Поручения команды · {tasks.length}</h2><small>На устройстве · без отправки</small>{tasks.map((c:any)=><button key={c.id} onClick={()=>choose(c.id)}><span>{c.task.title}<small>{c.task.owner} · {steps[stage(c.task)]} · {late(c.task,props.pulse.now)?'Просрочено':c.task.deadline?new Date(c.task.deadline).toLocaleString('ru-RU'):c.task.due}</small></span><ChevronRight size={16}/></button>)}</div>}
     {work}<div className="bsBox"><h2>Обращения · {queue.length}</h2>{jobs(queue)}<button onClick={()=>nav(2)}>Разобрать заявки →</button></div></>}
    {mode==='Сверить меню'&&<div className="bsBox"><FileSpreadsheet/><h2>Обновление прайса</h2><p>Загрузите CSV или TSV до 256 КБ. Код или точное название, затем цена в рублях через точку с запятой. Обработка на устройстве.</p>
    <div className="bsRow"><label className="deskLoad">Выбрать файл<input type="file" accept=".csv,.tsv,.txt" onChange={async e=>{
@@ -131,7 +135,7 @@ export function Desk(props:any){
    <button onClick={()=>nav(4)}>Открыть каталог →</button></div>}
   </div>
   <div className="deskRail">
-   {mode==='Спросить'?<Workfile key={(current?.id||'start')+current?.kind} ctx={{...props,current}} select={set}/>:mode==='Сверить меню'?<div className="bsBox"><small>Источник · каталог отеля</small><h2>Меню · {menu.length} с ценой</h2>
+   {mode==='Спросить'?<Workfile key={(current?.id||'start')+current?.kind} ctx={{...props,current}} select={select}/>:mode==='Сверить меню'?<div className="bsBox"><small>Источник · каталог отеля</small><h2>Меню · {menu.length} с ценой</h2>
    <p>Загрузите прайс с кодами, например</p>{menu.slice(0,3).map((a:any)=><div className="bsOrder" key={a.ref}><b>{a.name}</b><code>{a.ref};{a.price}</code></div>)}
    <p>Только изменённые строки попадут на согласование.</p></div>:
    <div className="bsBox vSheet"><small>Задача № {g.number} · симуляция</small><h2>Заполнить свободные ночи</h2>

@@ -1,0 +1,65 @@
+.bs.v4 .cw .cwChat:not(.hasTurns){padding:clamp(23px,2.4vw,36px);background:radial-gradient(ellipse at 89% -12%,#e0e5ff,transparent 46%),linear-gradient(170deg,#fafaff,#fff 40%)}
+.briefName{display:flex;align-items:center;gap:12px;color:#312ec0;font-size:16px;font-weight:550}
+.briefName .cwOrb{width:32px;height:32px}
+.bs.v4 .cw .prior .cwLine button{padding:9px 13px;background:#ffffffb8;border-radius:20px;color:#4035b9}
+.bs.v4 .prior h1{font:500 clamp(31px,2.7vw,45px)/1.14 Onest;margin:23px 0 6px;letter-spacing:-.05em}
+.bs.v4 .prior p{margin:0 0 19px;font-size:14px;color:#61667a}
+.bs.v4 .cw .decision{display:flex;text-align:left;width:100%;border-radius:0;border-bottom:1px solid #edeef5;align-items:center;background:transparent;padding:16px 0;gap:13px;font-size:16px;justify-content:start;white-space:normal;overflow-wrap:anywhere;font-weight:500}
+.bs.v4 .decision b{margin-left:auto;white-space:nowrap;flex-shrink:0;font:500 clamp(16px,1.3vw,20px) Onest;letter-spacing:-.03em}
+.decision i{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border-radius:13px;background:#edeaff;color:#5744d8}
+.decision:nth-of-type(2) i{background:#e2f6ef;color:#008167}
+.decision:nth-of-type(3) i{background:#e8f1ff;color:#3866c6}
+.decision>svg{color:#777e90;flex-shrink:0}
+.bs.v4 .cw .decision:hover{color:#312ada}
+.bs.v4 .cw .moreDec{color:#4540db;background:none;padding:9px 0}
+.bs.v4 .cw .prior{margin-bottom:20px}
+.bs.v4 .cw .cueTen{margin-top:14px;display:flex;flex-wrap:wrap;gap:7px}
+.bs.v4 .cw .cueTen>button{font-size:13px;color:#42495d;border-radius:20px;background:#f4f6fb;padding:9px 13px;width:fit-content;border:none;font-weight:450}
+.bs.v4 .cw .cueTen>button:hover{background:#e8eaff;color:#312ada}
+.cueTen>button>svg,.cueTen>button i,.bs.v4 .cw .cueTen>button small{display:none!important}
+.cueTen details{width:100%}
+.bs.v4 .cw .tenSummary .moneyTen{border-radius:16px;padding:18px;background:#f3f6fc;font-size:14px;align-items:start;margin:12px 0}
+.moneyTen b{font:500 clamp(26px,2.3vw,36px)/1.24 Onest;letter-spacing:-.05em;display:block;margin:6px 0;overflow-wrap:anywhere}
+.bs.v4 .cw .tenSummary .moneyTen:hover{background:#ecefff}
+.tenChart{background:#f7f8fc;border-radius:17px;padding:15px;margin-bottom:12px}
+.bs.v4 .cw .tenChart button{display:grid;grid-template-columns:30% 1fr auto;width:100%;background:none;box-shadow:none;padding:8px 0;text-align:left;font-size:13px;gap:8px;align-items:center}
+.tenChart i{display:block;height:10px;border-radius:5px;background:#e3e7f2}
+.tenChart em{display:block;height:100%;border-radius:inherit;background:#a0a9ef}
+.tenChart button[aria-pressed=true] em{background:#4436ee}
+.bs.v4 .cw .tenChart button[aria-pressed=true]{color:#3323ce}
+.tenChart b{font-weight:550}
+.bs.v4 .cw .tenChart button b{white-space:nowrap}
+.bs.v4 .cw .hasTurns .vMessages{max-height:58vh}
+.teamTen{margin:14px 0;border-top:1px solid #e8ebf3;padding-top:12px;overflow-wrap:anywhere}
+.teamTen progress{width:100%;height:10px;accent-color:#382dd9}
+.teamTen summary{display:flex;gap:6px;cursor:pointer;color:#4b4d70;align-items:center;font-size:14px}
+.teamTen summary:after{content:'＋';margin-left:auto}
+.teamTen details[open] summary:after{content:'−'}
+.teamTen details{margin-bottom:14px}
+.teamTen input,.teamTen select{max-width:100%;font:14px Onest;border-radius:10px;border:1px solid #e2e4ed;padding:9px}
+.teamTen label{justify-content:space-between;flex-wrap:wrap}
+.teamTen blockquote{margin:9px 0;border-left:3px solid #8078f8;padding:8px}
+.bs.v4 .cw .teamTen button{margin:8px 6px 4px 0;color:#3027ca;background:#efefff;padding:10px 14px}
+.scanRow{border-bottom:1px solid #e4e6ec;padding:10px 0}
+.bs.v4 .cw .cwPending button{white-space:normal}
+@media(max-width:670px){
+ .bs.v4 .cw .cwChat:not(.hasTurns){padding:17px}
+ .bs.v4 .cw .decision{gap:7px;font-size:15px;display:grid;grid-template-columns:1fr auto}
+ .bs.v4 .cw .decision>svg,.bs.v4 .cw .decision i{display:none}
+ .bs.v4 .cw .decision b{font-size:15px}
+ .bs.v4 .prior h1{font-size:27px;margin-top:18px}
+ .bs.v4 .prior p,.bs.v4 .cw .decision small{font-size:12px}
+ .briefName{font-size:14px;gap:6px}
+ .bs.v4 .cw .prior .cwLine button{font-size:12px;padding:7px}
+ .bs.v4 .cw .cwChat.hasTurns{padding:14px}
+ .tenChart{padding:10px}
+ .bs.v4 .cw .tenChart button{font-size:12px}
+ .bs.v4 .cw .hasTurns .vMessages{max-height:50vh}
+}
+@media(max-width:360px){.briefName .cwOrb{width:20px;height:20px}.bs.v4 .cw .decision{grid-template-columns:1fr}.bs.v4 .cw .decision b{margin:0}.bs.v4 .cw .prior .cwLine button svg{display:none}}
+.bs.v4 .cw .vTurn>.tenChart{width:100%;margin:12px 0;background:#f7f8fc;container-type:inline-size}
+.bs.v4 .cw .tenChart button span{color:inherit;word-break:normal;overflow-wrap:normal}
+@container(max-width:350px){
+ .bs.v4 .cw .tenChart button{grid-template-columns:1fr auto;gap:4px 8px}
+ .bs.v4 .cw .tenChart i{grid-column:1/-1;grid-row:2;height:6px}
+}
