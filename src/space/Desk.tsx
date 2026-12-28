@@ -4,8 +4,39 @@ import React,{useState,useEffect,useRef} from 'react'
 import {ArrowUp,Paperclip,Sparkles,Check,ClipboardList,FileSpreadsheet} from 'lucide-react'
 import {previewMenu} from './menu.mjs'
 
-export function Desk({items,chat,ask,nav,queue,work,g,save,s,stats,place,origin,jobs}:any){
- const [mode,set]=useState(origin===4||s.menuDraft?.length?'Сверить меню':origin===2?'Поручения':'Спросить')
+import {activeCase,threads} from './cowork.mjs'
+import {Workfile} from './Workfile'
+import {Plus,History,Receipt,FileText,CalendarDays,ChevronDown,X} from 'lucide-react'
+import './cowork.css'
+import {Evidence} from './Evidence'
+import {Review} from './Morning'
+import {weekly} from './morning.mjs'
+
+export function Desk(props:any){
+ const {items,chat,ask,nav,queue,work,g,save,s,stats,place,origin,jobs}=props
+ const current=activeCase(s)
+ const all=threads(s)
+ const tasks=all.filter((x:any)=>x.task&&!x.task.closed).sort((a:any,b:any)=>Number(b.task.due==='Сейчас')-Number(a.task.due==='Сейчас'))
+ const count=tasks.length+queue.length
+ const [history,show]=useState(false)
+ const [mobile,display]=useState(false)
+ const editor=useRef<HTMLTextAreaElement>(null)
+ const choose=(id:any)=>{save({...s,currentCase:id});set('Спросить');show(false);display(false);write('')}
+
+ const [panel,panelSet]=useState('')
+ const dialog=useRef<HTMLDialogElement>(null)
+ useEffect(()=>{if(panel)dialog.current?.showModal()},[panel])
+ const report=weekly(stats,props.shift)
+ const action=(n:number,name:string)=>{
+  if(name==='Сверить с чеками'&&props.reports?.quotes?.length)panelSet('sales')
+  else if(name==='Открыть сверку'&&report)panelSet('payments')
+  else if(name==='Открыть прайс')set('Сверить меню')
+  else nav(n)
+ }
+ const audit=(fields:any,text:string)=>{
+  save({...s,...fields,log:[{time:new Date().toISOString(),ref:'Сверка',text},...s.log]})
+ }
+ const [mode,set]=useState(origin===4?'Сверить меню':origin===2?'Поручения':'Спросить')
  const [section,focus]=useState('План')
  const a=estimate(g), risks=blocks(g)
  const rub=(n:number)=>n.toLocaleString('ru-RU')+' ₽'
@@ -14,7 +45,7 @@ export function Desk({items,chat,ask,nav,queue,work,g,save,s,stats,place,origin,
  const next=risks.includes('Сверьте остатки')?8:a.gap&&g.status==='draft'?13:12
  const nextLabel=next===8?'Проверить доступ':next===13?'Проверить смену':'Открыть кампанию'
  const end=useRef<HTMLDivElement>(null)
- useEffect(()=>{if(end.current)end.current.scrollTop=end.current.scrollHeight},[chat,mode])
+ useEffect(()=>{if(end.current)end.current.scrollTop=end.current.scrollHeight},[chat,mode,mobile])
  const [input,write]=useState('')
  const [warning,warn]=useState('')
  const menu=items.filter((a:any)=>a.group==='Меню'&&a.price)
@@ -24,10 +55,10 @@ export function Desk({items,chat,ask,nav,queue,work,g,save,s,stats,place,origin,
    const rows=previewMenu(text,items)
    save({...s,menuDraft:rows})
    warn(rows.length?'':'Цены совпадают. Изменений нет.')
-  }catch(e){save({...s,menuDraft:null});warn((e as Error).message)}
+  }catch(e){warn((e as Error).message)}
  }
  function publish(){
-  if(!draft?.length)return
+  if(!draft?.length||warning)return
   const overrides={...s.overrides}
   for(const row of draft){
    const match=items.find((a:any)=>a.ref===row.ref)
@@ -37,38 +68,70 @@ export function Desk({items,chat,ask,nav,queue,work,g,save,s,stats,place,origin,
   save({...s,overrides,menuDraft:null,log:[{time:new Date().toISOString(),ref:'Меню',text:'Обновление в демо · '+draft.map((r:any)=>r.name+' '+r.old+' → '+r.price+' ₽').join(', ')},...s.log]})
   warn('Меню обновлено в демо. Предыдущие заказы сохранены.')
  }
- return <div className="vDesk">
- <div className="vTabs">{['Спросить','Сверить меню','Поручения'].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>set(m)}>{m}{m==='Сверить меню'&&draft?.length?' · '+draft.length:m==='Поручения'?' · '+(queue.length+1):''}</button>)}<button onClick={()=>nav(origin)}>{place}<ArrowUpRight size={14}/></button></div>
- <div className="deskGrid"><div className="deskMain">
-   {mode==='Спросить'&&<div className="bsBox vThread">
-    <div className="vChatTitle"><Sparkles size={21}/><b>Агент Чепоша</b><small>Локальные сценарии</small></div>
-    {!chat.length&&<div className="vWelcome"><h2>Что разобрать вместе?</h2>
-      <p>Открыт раздел «{place}». Могу сравнить тарифы, проверить загрузку команды или подготовить изменения в меню.</p>
-      {Array.from(new Set([context,'Хватит ли смены?','Кто ждёт ответа?','Сколько стоит трансфер?','Что с бюджетом?','Как включить авто?'])).map(q=><button key={q} onClick={()=>ask(q)}>{q}<ArrowRight size={16}/></button>)}</div>}
+ const submit=()=>{
+  if(!input.trim())return
+  ask(input);write('');display(false)
+ }
+ const prompts=[
+  [FileText,'Подготовь сводку для передачи смены','Заезды, заявки и вопросы для стойки'],
+  [Receipt,props.reports?.quotes?.length?'Проверь продажи из диалогов':'Сколько оплачено по PMS?',props.reports?.quotes?.length?'Согласованные цены и сверка с чеками':'Брони и оплаты за период'],
+  [CalendarDays,'Как увеличить загрузку?','Сравнение скидок и проверка ресурсов · модель']
+ ]
+ return <div className="vDesk cw">
+ {panel&&<dialog className="dayDetail" ref={dialog} onCancel={()=>panelSet('')} aria-label="Сверка"><section>
+  <div className="dayFlex"><h2>{panel==='sales'?'Продажи из диалогов':'Сверка оплат'}</h2><button aria-label="Закрыть" onClick={()=>panelSet('')}><X size={17}/></button></div>
+  {panel==='sales'?<Evidence quotes={props.reports.quotes} records={s.quoteRecords||{}} stats={stats} save={(id:string,row:any,label:string)=>{
+    const rec={...s.quoteRecords}
+    if(row)rec[id]=row
+    else delete rec[id]
+    audit({quoteRecords:rec},label+' · '+(!row?'Возвращено на сверку':row.state==='excluded'?'Исключено из сверки':'Сверено вручную'))
+  }}/>:<Review report={report} review={s.review?.key===report.key?s.review:null} progress={s.inReview?.key===report.key?s.inReview:null}
+    update={(checks:boolean[])=>{audit({inReview:{key:report.key,checks}},'Сверка в работе');panelSet('')}}
+    finish={(risk:number)=>{audit({review:{key:report.key,risk},inReview:null},'Сверка · просрочено '+rub(risk));panelSet('')}}/>}
+ </section></dialog>}
+ <div className="cwBar">
+ <div className="cwTabs">{['Спросить','Сверить меню','Поручения'].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{set(m);display(false);show(false)}}>{m}{m==='Сверить меню'&&draft?.length?' · '+draft.length:m==='Поручения'&&count?' · '+count:''}</button>)}</div>
+ <div className="cwActions"><button aria-expanded={history} onClick={()=>show(!history)}><History/>История</button><button onClick={()=>choose(null)}><Plus/>Новый диалог</button></div>
+ </div>
+ {history&&<div className="cwHistory"><div className="cwLine"><b>Мои диалоги</b><button aria-label="Закрыть историю" onClick={()=>show(false)}><X/></button></div>
+ {!all.length&&<p>Здесь появятся ваши вопросы и рабочие документы.</p>}
+ {all.map((c:any)=><button key={c.id} onClick={()=>choose(c.id)}><span>{c.title}<small>{c.done?'Завершено':'В работе'} · сообщений от агента {c.turns.length}</small></span><ChevronRight size={16}/></button>)}</div>}
+ {mode==='Спросить'&&<div className="cwMobile"><button aria-pressed={!mobile} onClick={()=>display(false)}>Диалог</button><button aria-pressed={mobile} onClick={()=>display(true)}>{current?'Результат':'Сегодня'}</button></div>}
+ <div className={'deskGrid '+(mobile?'cwShow':'')+(mode==='Спросить'?' cwTalk':'')}><div className="deskMain">
+   {mode==='Спросить'&&<div className={'cwChat '+(chat.length?'hasTurns':'')}>
+   {!chat.length?<div className="cwIntro">
+    <i className="cwOrb"/><h1>Что поручим агенту?</h1>
+    <p>Чепош Парк · локальное демо без отправки</p></div>:
+    <div className="cwLine cwHead"><span><i className="cwOrb"/>{current.title}</span><small>{current.done?'Завершено':'Демо'}</small></div>}
     {!!chat.length&&<div className="vMessages" ref={end} role="log">
-     {[...chat].reverse().map(([q,r,n,name]:any,i:number)=><div className="vTurn" key={i}><div>{q}</div><span><Sparkles size={16}/>8ty</span><p>{r}</p><button onClick={()=>nav(n)}>{name}<ArrowRight size={15}/></button></div>)}
+     {[...chat].reverse().map(([q,r,n,name,rate,time]:any,i:number)=><div className="vTurn" key={i}><div>{q}</div><span><Sparkles size={16}/>8ty {time&&<small>{new Date(time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small>}</span><p>{r}</p><button onClick={()=>action(n,name)}>{name}<ArrowRight size={15}/></button></div>)}
     </div>}
-    <form className="vWrite" onSubmit={e=>{e.preventDefault();ask(input);write('')}}>
-     <textarea rows={2} placeholder="Поручите задачу или задайте вопрос" value={input} aria-label="Вопрос агенту" onChange={e=>write(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(input);write('')}}}/>
-     <div className="bsBetween"><button type="button" onClick={()=>set('Сверить меню')}><Paperclip size={17}/> Прайс</button>
-     <button type="button" onClick={()=>ask(context)}>{context}</button><button className="bsPrimary" disabled={!input.trim()} aria-label="Задать вопрос"><ArrowUp size={18}/></button></div>
+    {chat.length>0&&<button className="cwResult" onClick={()=>display(true)}>Открыть результат <ArrowRight size={15}/></button>}
+    <form className="vWrite" onSubmit={e=>{e.preventDefault();submit()}}>
+     <textarea ref={editor} rows={2} maxLength={2000} placeholder="Спросите об отеле или поручите задачу…" value={input} aria-label="Вопрос агенту" onChange={e=>write(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit()}}}/>
+     <div className="cwLine"><button type="button" onClick={()=>set('Сверить меню')}><Paperclip size={17}/> Прайс</button>
+     <button type="button" className="cwOrigin" onClick={()=>nav(origin)}>{place}<ArrowUpRight size={14}/></button><button className="bsPrimary" disabled={!input.trim()} aria-label="Задать вопрос"><ArrowUp size={19}/></button></div>
     </form>
+    {!chat.length&&<div className="cwPrompts">{prompts.map(([Icon,q,h]:any)=><button key={q} onClick={()=>{ask(q);display(false)}}><i><Icon/></i><span><span>{q}</span><small>{h}</small></span><ArrowUpRight/></button>)}
+    <details><summary>Ещё вопросы</summary>{Array.from(new Set([context,'Хватит ли смены?','Кто ждёт ответа?','Сколько стоит трансфер?','Что с бюджетом?','Как включить авто?'])).filter(q=>!prompts.some(p=>p[1]===q)).map(q=><button key={q} onClick={()=>ask(q)}>{q}</button>)}</details></div>}
    </div>}
-   {mode==='Поручения'&&<>{work}<div className="bsBox"><h2>Обращения · {queue.length}</h2>{jobs(queue)}<button onClick={()=>nav(2)}>Разобрать заявки →</button></div></>}
+   {mode==='Поручения'&&<>
+    {tasks.length>0&&<div className="bsBox cwPending"><h2>Поручения команды · {tasks.length}</h2><small>На устройстве · без отправки</small>{tasks.map((c:any)=><button key={c.id} onClick={()=>choose(c.id)}><span>{c.task.title}<small>{c.task.owner} · {c.task.due}</small></span><ChevronRight size={16}/></button>)}</div>}
+    {work}<div className="bsBox"><h2>Обращения · {queue.length}</h2>{jobs(queue)}<button onClick={()=>nav(2)}>Разобрать заявки →</button></div></>}
    {mode==='Сверить меню'&&<div className="bsBox"><FileSpreadsheet/><h2>Обновление прайса</h2><p>Загрузите CSV или TSV до 256 КБ. Код или точное название, затем цена в рублях через точку с запятой. Обработка на устройстве.</p>
    <div className="bsRow"><label className="deskLoad">Выбрать файл<input type="file" accept=".csv,.tsv,.txt" onChange={async e=>{
      const file=e.target.files?.[0];e.target.value=''
      if(!file)return
-     if(file.size>262144){warn('Файл больше 256 КБ');save({...s,menuDraft:null});return}
+     if(file.size>262144){warn('Файл больше 256 КБ');return}
      try{preview(await file.text())}catch{warn('Не удалось прочитать файл')}
    }}/></label>
    <button onClick={()=>preview(menu.slice(0,3).map((a:any,i:number)=>a.ref+';'+(a.price+(i===0?100:0))).join('\n'))}>Взять пример</button></div>
    <p role="status">{warning}</p>
-   {!!draft?.length&&<><small>Изменения · {draft.length} · прежняя и новая цена</small>{draft.map((r:any)=><div key={r.ref} className="bsOrder"><b>{r.name}</b><p>{r.old} → {r.price} ₽</p></div>)}<div className="bsRow"><button className="bsPrimary" onClick={publish}>Подтвердить в демо</button><button onClick={()=>{save({...s,menuDraft:null});warn('Черновик удалён')}}>Отменить</button></div></>}
+   {!!draft?.length&&<><small>Изменения · {draft.length} · прежняя и новая цена</small>{draft.map((r:any)=><div key={r.ref} className="bsOrder"><b>{r.name}</b><p>{r.old} → {r.price} ₽</p></div>)}<div className="bsRow"><button className="bsPrimary" disabled={!!warning} onClick={publish}>Подтвердить в демо</button><button onClick={()=>{save({...s,menuDraft:null});warn('Черновик удалён')}}>Отменить</button></div></>}
    <button onClick={()=>nav(4)}>Открыть каталог →</button></div>}
   </div>
   <div className="deskRail">
-   {mode==='Сверить меню'?<div className="bsBox"><small>Источник · каталог отеля</small><h2>Меню · {menu.length} с ценой</h2>
+   {mode==='Спросить'?<Workfile key={(current?.id||'start')+current?.kind} ctx={{...props,current}} select={set}/>:mode==='Сверить меню'?<div className="bsBox"><small>Источник · каталог отеля</small><h2>Меню · {menu.length} с ценой</h2>
    <p>Загрузите прайс с кодами, например</p>{menu.slice(0,3).map((a:any)=><div className="bsOrder" key={a.ref}><b>{a.name}</b><code>{a.ref};{a.price}</code></div>)}
    <p>Только изменённые строки попадут на согласование.</p></div>:
    <div className="bsBox vSheet"><small>Задача № {g.number} · симуляция</small><h2>Заполнить свободные ночи</h2>
@@ -79,7 +142,7 @@ export function Desk({items,chat,ask,nav,queue,work,g,save,s,stats,place,origin,
     {section==='Расчёт'&&<><small>Прогноз изменения маржи</small><h3>{rub(a.net)}</h3><div className="opRows">{[0,15,20].map(v=><div key={v}>{v?'Скидка '+v+'%':'Без акции'}<b>{rub(estimate(g,v).net)}</b></div>)}</div><p>Одинаковый спрос для сравнения. Расход на показ включён.</p><button onClick={()=>nav(12)}>Изменить условия</button></>}
     {section==='Источники'&&<><p>Учебная неделя из шести номеров. Учёт PMS ведётся отдельно.</p><button onClick={()=>nav(11)}>Шахматка · {scope}</button><button onClick={()=>nav(4)}>Каталог · {items.length}</button><button onClick={()=>nav(14)}>{stats?'Срез PMS · 27.12':'Продажи'}</button></>}
    </div>}
-   <div className="bsBox vMini"><button onClick={()=>set('Поручения')}><Inbox size={17}/>Ждут ответа · {queue.length}</button><button onClick={()=>nav(9)}>Журнал →</button></div>
+   <div className="bsBox vMini"><button onClick={()=>set('Поручения')}><Inbox size={17}/>В очереди · {count}</button><button onClick={()=>nav(9)}>Журнал →</button></div>
   </div>
  </div></div>
 }

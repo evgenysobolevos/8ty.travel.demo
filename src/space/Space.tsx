@@ -1,3 +1,4 @@
+import {append,activeCase,resolve} from "./cowork.mjs"
 import Today from "./Today"
 import {HotelProfile, Switcher, Trend, Timeline} from './Workday'
 import './refine.css'
@@ -101,7 +102,7 @@ export default function Space({ account, go, connect, act }: any) {
   });
   const [finder,find]=useState(false),[filter,setFilter]=useState('Все'),[origin,remember]=useState(0)
   const [rights,rightsSet]=useState<any>(s.rights||{})
-  const [page, P] = useState(0),
+  const [page, P] = useState(()=>document.querySelector('meta[name="8ty-cowork"]')?1:0),
     [drawer, D] = useState(false),
     [query, Q] = useState(""),
     [group, G] = useState(""),
@@ -114,7 +115,7 @@ export default function Space({ account, go, connect, act }: any) {
     [timeout, T] = useState(false),
     [axis, A] = useState("arrival"),
     [selected, W] = useState("2026-W52"),
-    [chat, H] = useState<any[]>(s.conversation||[]),
+    
     
     [count, C] = useState(12),
 
@@ -346,22 +347,28 @@ export default function Space({ account, go, connect, act }: any) {
       <ArrowRight size={17} />
     </button>
   );
-  function answer(rows:any[]){
-    H(rows.slice(0,30)); save({...s,conversation:rows.slice(0,30)})
+  const current=activeCase(s)
+  const chat=current?.turns||[]
+  function answer(rows:any[],kind='',independent=false){
+    const row=rows[0]
+    const group=kind||({2:'requests',3:'guests',4:'catalog',6:'finance',8:'rules',12:'growth',13:'growth'} as any)[row[2]]||'general'
+    save(append(s,row,group,crypto.randomUUID(),Date.now(),independent))
   }
   function discuss(lead:any) {
-    if(lead.key==='menu'){nav(1);return}
+    if(lead.key==='menu'){nav(1);remember(4);return}
     const tips:Record<string,string>={
       welcome:'Спросите, удобно ли гостю открыть план поездки. Если да, покажите, где найти услуги отеля. Сохранение текста на главной не отправляет сообщений.',
       week:'Без списка броней могу показать проверку только на учебной группе. Не включайте отправку по одному лишь числу заездов.'
     }
     const row=['Что делать сейчас? '+lead.title, [lead.detail,tips[lead.key]].filter(Boolean).join(' '),lead.page??0,lead.page===null?'Вернуться к задаче':lead.label]
-    if(chat[0]?.[1]!==row[1])answer([row,...chat])
+    if(chat[0]?.[1]!==row[1])answer([row],({balance:'payments',week:'guests',welcome:'guests'} as any)[lead.key],true)
     nav(1)
   }
   function ask(q: string) {
     if(!q.trim())return
-    q=q.slice(0,2000)
+    q=q.trim().slice(0,2000)
+    const result=resolve(q,{stats,shift:data.shift,reports:data.reports,s,g,queue},current?.kind)
+    if(result){answer([[q,...result.slice(0,3),result[4]]],String(result[3]));return}
     if(stats&&/оборот|оплачен|сколько брон|финанс|выруч/i.test(q)){
       answer([[q,'По PMS на 27 декабря сумма подтверждённых броней '+money(amount('totalRub'))+', отражено оплат '+money(amount('paidRub'))+'. Отмены не поступали. Для денежного потока нужна выписка.',6,'Проверить оплаты'],...chat]);return
     }
@@ -696,11 +703,11 @@ export default function Space({ account, go, connect, act }: any) {
           </button>
         </header>
         <article key={page}>
-          {page!==0&&<div className="vTop"><h1>{page===1?'Работа с агентом':titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
+          {page!==0&&page!==1&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
           {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
           {[11,12,13].includes(page)&&work}
           {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
-          {page===1&&<Desk {...{items,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
+          {page===1&&<Desk {...{items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
           {page === 2 && (
             <>
               <div className="bsBox">
@@ -1173,7 +1180,7 @@ export default function Space({ account, go, connect, act }: any) {
                     L(7000);
                     B(100);
                     U(2);rightsSet({});
-                    H([]);
+                    
                     nav(0);
                   }}
                 >

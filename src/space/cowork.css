@@ -1,0 +1,72 @@
+.bs.v4[data-view="1"]{background:#f7f8fb;--purple:#3931e7}
+.bs.v4[data-view="1"] article{margin-top:18px}
+.cw *{min-width:0}
+.cwBar,.cwLine,.cwTabs,.cwActions,.cwTools,.cwRates,.cwHead span,.cwPair{display:flex;align-items:center;gap:8px}
+.cwBar,.cwLine,.cwPair{justify-content:space-between}
+.bs.v4 .cwBar{margin:0 0 20px;flex-wrap:wrap;gap:12px}
+.bs.v4 .cw button,.cw a{font-size:14px;gap:7px;line-height:1.35;transition:background .15s,color .15s}
+.bs.v4 .cw button:focus-visible,.cw a:focus-visible{outline:2px solid #554def;outline-offset:2px}
+.cwTabs{background:#ebedf4;border-radius:15px;padding:4px;gap:0}
+.bs.v4 .cwTabs button,.bs.v4 .cwActions button,.bs.v4 .cwMobile button{padding:9px 14px;background:none;border-radius:12px;color:#565e71}
+.bs.v4 .cw button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #1e215916;color:#211f31}
+.bs.v4 .cwActions button{background:white;border:1px solid #e8eaf0;color:#242636;border-radius:25px}
+.cwActions svg,.cwTools svg,.cwOverview button svg,.cwPrompts svg{width:17px;height:17px;flex-shrink:0}
+.bs.v4 .cw .deskGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:20px;align-items:start}
+.cwChat,.cwPaper,.cwOverview,.cwHistory{background:white;border:1px solid #e7e9f1;border-radius:26px;padding:clamp(20px,2vw,32px);box-shadow:0 3px 8px #11124803}
+.cwChat{background:radial-gradient(ellipse at 50% 0,#e7eaff,transparent 42%),#fff;display:flex;flex-direction:column;padding:clamp(23px,3vw,54px)}
+.cwIntro{text-align:center;margin:8px 0 25px}
+.cwOrb{display:inline-block;width:58px;height:58px;border-radius:50%;box-shadow:0 8px 20px #3933dd2a,inset 0 0 6px #ffffff90;background:radial-gradient(circle at 34% 27%,#fff 2%,#b5f2ff 11%,transparent 34%),radial-gradient(at 75% 22%,#ffaef7,transparent 52%),radial-gradient(at 26% 86%,#1d91ff,transparent 55%),#3815ee}
+.bs.v4 .cwIntro h1{font:500 clamp(31px,2.85vw,48px)/1.15 Onest;letter-spacing:-.055em;margin:16px 0 8px;text-wrap:balance}
+.bs.v4 .cwIntro p{margin:0;color:#666b80;font-size:14px}
+.bs.v4 .cw .vWrite{background:white;border-radius:23px;border:1px solid #dfe1ef;box-shadow:0 5px 24px #2519640b,0 1px 5px #15133d06;padding:14px}
+.bs.v4 .cw .vWrite:focus-within{border-color:#9f9af9}
+.bs.v4 .cw .vWrite textarea{min-height:63px;font-size:17px;padding:4px 7px;max-height:160px}
+.bs.v4 .cw .vWrite button{background:#f4f5f9;color:#33364b;border-radius:24px;padding:9px 13px}
+.bs.v4 .cw .vWrite .cwOrigin{margin-right:auto;background:none;color:#64687e}
+.bs.v4 .cw .vWrite button.bsPrimary{background:var(--purple);color:white;padding:11px}
+.bs.v4 .cw .vWrite button.bsPrimary:disabled{opacity:.55}
+.cwPrompts{margin-top:24px}
+.bs.v4 .cwPrompts button,.bs.v4 .cwOverview>button,.bs.v4 .cwHistory>button{width:100%;display:flex;align-items:center;justify-content:start;padding:15px 3px;text-align:left;background:none;border-radius:0;gap:14px;font-size:16px;font-weight:500;white-space:normal}
+.bs.v4 .cwPrompts>button+button,.bs.v4 .cwOverview>button+button{border-top:1px solid #eff0f5}
+.bs.v4 .cwPrompts button:hover,.bs.v4 .cwOverview button:hover,.bs.v4 .cwHistory button:hover,.bs.v4 .cwActions button:hover{color:var(--purple);background:#f8f8ff}
+.bs.v4 .cw small{display:block;color:#6b7182;font-size:13px;font-weight:400;line-height:1.4;margin-top:3px}
+.bs.v4 .cwPrompts i,.cwOverview button i{border-radius:13px;width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;background:#eeedff;color:#5147de}
+.cwPrompts i svg,.cwOverview i svg{width:20px;height:20px}
+.bs.v4 .cwPrompts button:nth-child(2) i,.cwOverview button:first-of-type i{background:#e5f6ef;color:#078364}
+.bs.v4 .cwPrompts button:nth-child(3) i,.cwOverview button:nth-of-type(2) i{background:#e9f1ff;color:#426fd3}
+.cwPrompts button>svg,.cwOverview>button>svg,.cwHistory>button>svg{margin-left:auto;color:#797e93}
+.cwPrompts summary{cursor:pointer;margin-top:15px;color:#626980;font-size:14px}
+.cwOverview .cwLine>b{font-size:24px;font-weight:500;letter-spacing:-.04em}
+.bs.v4 .cwOverview .cwLine button{background:none;color:var(--purple);padding:4px}
+.cwCounts{display:grid;grid-template-columns:repeat(3,1fr);background:#f6f7fa;border-radius:17px;margin:21px 0 29px;padding:17px 0}
+.cwCounts span{padding-left:16px;color:#656c7d;font-size:13px}
+.cwCounts span+span{border-left:1px solid #e4e6ed}
+.cwCounts b{display:block;font:500 29px Onest;letter-spacing:-.045em;color:#20222c;margin-top:3px}
+.bs.v4 .cwOverview h3{font-size:18px;letter-spacing:-.02em;margin:0 0 5px}
+.cwQuiet{margin-top:22px;color:#61687d;font-size:13px;line-height:1.5}
+.bs.v4 .cwChat.hasTurns{background:white;padding:24px;min-height:540px}
+.cwHead .cwOrb{width:28px;height:28px;flex-shrink:0}
+.cwHead span{font-size:17px;font-weight:500;overflow-wrap:anywhere}
+.cwHead small{flex-shrink:0}
+.bs.v4 .cw .vMessages{overflow-wrap:anywhere;max-height:48vh}
+.cw .vTurn p{white-space:pre-line}
+.cwPair{border-bottom:1px solid #eaedf1;padding:12px 0;font-size:15px}
+.cwPair b{white-space:nowrap;font-weight:500}
+.bs.v4 .cwPaper h2{margin:8px 0 18px;font-size:25px}
+.cwPaper label{display:flex;align-items:center;gap:6px;margin:20px 0 8px;font-size:14px}
+.cwPaper textarea{font:15px/1.5 Onest;width:100%;resize:vertical;border-radius:14px;padding:13px;border:1px solid #e1e3ee}
+.bs.v4 .cwTools button,.cwTools a,.bs.v4 .cwRates button{background:#f2f3f8;border-radius:22px;padding:10px 12px;color:#33354a;display:flex;align-items:center;gap:6px;text-decoration:none;font-size:13px}
+.bs.v4 .cwRates button[aria-pressed=true]{background:var(--purple);color:white}
+.cwTools,.cwRates{margin:12px 0;flex-wrap:wrap}
+.bs.v4 .cwFinish{width:100%;background:#efefff;color:#3e35cc;padding:13px;margin:10px 0 6px}
+.cwHistory{margin-bottom:20px;max-height:330px;overflow:auto;overflow-wrap:anywhere}
+.bs.v4 .cw .cwResult,.cwMobile{display:none}
+@media(max-width:1120px){.bs.v4 .cw .deskGrid{grid-template-columns:1fr}.bs.v4 .cw .cwResult,.cwMobile{display:flex;margin-bottom:12px;gap:6px}.cwTalk:not(.cwShow) .deskRail,.cwTalk.cwShow .deskMain{display:none}.cwChat{padding:24px}.bs.v4 .cwMobile button{padding:6px 13px}}
+@media(max-width:670px){.bs.v4 .cwBar{gap:10px;margin-bottom:12px}.cwTabs,.cwActions{width:100%;justify-content:space-between}.bs.v4 .cwTabs button,.bs.v4 .cwActions button{font-size:13px;padding:8px 9px}.cwChat,.bs.v4 .cwChat.hasTurns,.cwOverview,.cwPaper{padding:17px;border-radius:21px}.cwOrb{width:42px;height:42px}.bs.v4 .cwIntro h1{font-size:28px}.cwIntro{margin:4px 0 16px}.bs.v4 .cw .vWrite textarea{font-size:16px;min-height:70px}.bs.v4 .cw .vWrite .cwOrigin{display:none}.cwPrompts{margin-top:10px}.bs.v4 .cwPrompts>button{gap:9px;font-size:15px}.bs.v4 .cwPrompts small{font-size:12px}.cwHead span{font-size:15px}.cwHead small{display:none}.bs.v4 .cwChat.hasTurns{min-height:430px}.bs.v4 .cw .vMessages{max-height:37vh}.cw .vTurn>div{max-width:100%}.cw .vTurn p{font-size:15px}}
+@media(max-width:380px){.bs.v4 .cwTabs button{font-size:12px;padding:7px 5px}.cw .cwRates{gap:4px}.bs.v4 .cwRates button{padding:8px}.bs.v4 .cwPrompts i{display:none}}
+.bs.v4 .cwTask>button{padding:9px 0;font-size:14px;background:none;color:#3730cf}
+.cwTask label{justify-content:space-between;flex-wrap:wrap}
+.cwTask select{font:14px Onest;max-width:100%;border-radius:11px;padding:8px;border:1px solid #e1e4ef;color:#242638;background:white}
+.bs.v4 .cwPending button{display:flex;width:100%;text-align:left;background:none;justify-content:space-between;overflow-wrap:anywhere;border-radius:0;padding:16px 0;border-bottom:1px solid #e7e9ef}
+.cwPending button svg{flex-shrink:0}
+.bs.v4 .cwRates button[aria-pressed=true]{background:#352de8;color:#fff}
