@@ -1,0 +1,63 @@
+.bs.v4[data-view="0"] article{margin-top:8px}
+.bs.v4 .dayBanner{min-height:148px;padding:21px 30px}
+.bs.v4 .dayIdentity h1{font-size:clamp(34px,3vw,48px);margin:7px 0}
+.bs.v4 .dayMode{margin:0}
+.bs.v4 .dayCard.mBrief{display:grid;grid-template-columns:1fr;gap:18px 4%;padding:26px 30px 14px;background:radial-gradient(ellipse at 93% -10%,#dce4ff,transparent 58%),linear-gradient(112deg,#fff 4%,#f1f3ff 85%);border:1px solid #dfe3f4;box-shadow:0 6px 25px #202f6e05}
+.bs.v4 .dayCard.withWeek{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.bs.v4 .mBrief .dayDiscuss{border:1px solid #e3e5f7}
+.bs.v4 .mBrief .dayFocus{padding:18px 0}
+.bs.v4 .mBrief .dayFocus h2{font-size:clamp(26px,2.4vw,39px);line-height:1.13;margin:0 0 11px;text-wrap:balance}
+.bs.v4 .mBrief .dayFocus p{max-width:56ch;margin-bottom:17px}
+.mBriefBody,.mQueue,.mWeek{display:flex;flex-direction:column}
+.mWeek{background:#ffffffed;border-radius:20px;padding:22px 24px;box-shadow:0 8px 30px #212d6407;justify-content:center}
+.bs.v4 .mWeek .daySwitch{background:#f1f3f8}
+.bs.v4 .mWeek .daySwitch button{font-size:13px;padding:7px 11px}
+.mAmount{font:500 clamp(29px,2.55vw,43px)/1.16 Onest;letter-spacing:-.05em;margin:19px 0 3px;overflow-wrap:anywhere}
+.mWeek>span,.mTrace,.mShiftFoot{font-size:13px;color:#5a6276}
+.mBar{height:12px;border-radius:6px;overflow:hidden;background:#e6e9f1;margin:19px 0 8px}
+.mBar i{display:block;height:100%;border-radius:6px;background:linear-gradient(100deg,#119f8f,#36b394)}
+.mLine,.mTrace,.mShiftFoot{display:flex;align-items:center;gap:8px}
+.mLine{margin:5px 0;font-size:15px;color:#545e74}
+.mLine:before{content:'';background:#22a68c;width:9px;height:9px;border-radius:50%}
+.mLine+.mLine:before{background:#dae0eb}
+.mLine b{margin-left:auto;color:#171c28;font-weight:530;white-space:nowrap}
+.bs.v4 .day button:is(.mChange,.mFoot,.mResume),.bs.v4 .mTrace button,.bs.v4 .mShiftFoot button{padding:0;background:none;color:#3730d3;font-size:14px;gap:5px}
+.bs.v4 .day button.mChange{margin-top:auto;text-align:left;justify-content:start;gap:12px;border-radius:10px;color:#393e52}
+.mChange span:first-child{background:#def6ec;color:#08765b;font-size:18px;padding:9px 11px;border-radius:12px;font-weight:550}
+.mChange span:first-child.down{background:#ffede7;color:#9e391a}
+.bs.v4 .mChange small{color:#3930dd;margin-top:3px;font-size:13px}
+.bs.v4 .day button.mFoot{padding-top:13px;margin-top:10px;border-top:1px solid #edf0f5;border-radius:0;justify-content:space-between}
+.mTrace{grid-column:1/-1;border-top:1px solid #e1e5f4;padding-top:13px}
+.mTrace>svg{color:#0a9271;flex-shrink:0}
+.bs.v4 .mTrace button,.bs.v4 .mShiftFoot button{margin-left:auto;white-space:nowrap;font-size:13px}
+.mQueue .dayNext{margin:18px 0}
+.mShiftFoot{margin-top:auto;padding-top:12px;border-top:1px solid #eceef4}
+.bs.v4 .day button.mResume{margin-top:16px;justify-content:start}
+.mCheck,.mEntry{font-size:15px;display:flex;align-items:center;gap:12px;margin:15px 0}
+.mCheck input{width:20px;height:20px;flex-shrink:0;accent-color:#332bed}
+.mEntry{display:grid;margin:23px 0 16px}
+.mEntry input{font:16px Onest;padding:13px;border:1px solid #d8ddea;border-radius:13px;width:100%;box-sizing:border-box}
+@media(min-width:761px) and (max-width:1120px){
+ .bs.v4 .dayCard.withWeek{padding:21px 18px 13px;gap:15px;grid-template-columns:1.1fr 1fr}
+ .mWeek{padding:18px 16px}.bs.v4 .mBrief .dayFocus p{font-size:15px}
+ .bs.v4 .mWeek .daySwitch button{font-size:12px;padding:7px}
+}
+@media(max-width:760px){
+ .bs.v4 .dayBanner{padding:18px;gap:14px}
+ .bs.v4 .dayIdentity>span{display:none}
+ .bs.v4 .dayBanner h1{margin-bottom:0}
+ .bs.v4 .dayCard.mBrief{grid-template-columns:minmax(0,1fr);padding:18px 17px 14px;gap:17px}
+ .mWeek{padding:16px}.mAmount{margin-top:12px}.mBar{margin-top:12px}
+ .bs.v4 .mChange span:first-child{font-size:16px;padding:8px}
+ .bs.v4 .day button.mChange{font-size:13px}
+ .mTrace{align-items:flex-start;font-size:12px}
+ .bs.v4 .mBrief .dayFocus p{font-size:15px}
+ .bs.v4 .mWeek .daySwitch button{font-size:12px;padding:7px 8px}
+ .mLine{font-size:14px}
+}
+@media(max-width:360px){.bs.v4 .dayCard.mBrief{padding:13px}.mWeek{padding:12px}.bs.v4 .mWeek .daySwitch button{font-size:11px}.bs.v4 .dayAgent{font-size:15px;gap:6px}.mLine{font-size:12px}}
+.mChange span:first-child,.mTrace button,.mShiftFoot button{flex-shrink:0;white-space:nowrap}
+.bs.v4 .mWeek .mFoot{text-align:left}
+.mWeek .mLimit{font-size:12px;color:#686e82;margin-top:8px}
+.bs.v4 .mTrace button{flex-shrink:0}
+@media(max-width:540px){.mTrace{flex-wrap:wrap}.mTrace span{flex:1}.bs.v4 .mTrace button{font-size:12px}.mChange span:nth-child(2){line-height:1.35}}

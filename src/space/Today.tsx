@@ -4,11 +4,14 @@ import {snapshotTotals,brief,greeting,inviteCheck,sample} from './today.mjs'
 import {estimate} from './growth.mjs'
 import Value from './Value'
 import './today.css'
+import {weekly,managerTasks} from './morning.mjs'
+import {Week,Review,Trend} from './Morning'
+import './morning.css'
 
 const n=(x:number)=>x.toLocaleString('ru-RU')
 const rub=(v:number)=>n(v)+' ₽'
 const date=(s:string)=>new Date(s.slice(0,10)+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','')
-const icons:any={week:CalendarDays,growth:CalendarRange,request:Inbox,menu:BookOpen,pms:ShieldCheck,welcome:MessagesSquare,channel:Clock3,unknown:Clock3,fulfil:Check}
+const icons:any={balance:ShieldCheck,week:CalendarDays,growth:CalendarRange,request:Inbox,menu:BookOpen,pms:ShieldCheck,welcome:MessagesSquare,channel:Clock3,unknown:Clock3,fulfil:Check}
 
 function Drawer({title,close,children}:any){
  const ref=useRef<HTMLDialogElement>(null)
@@ -42,13 +45,23 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
  const reception=s.homeFocus==='shift'
  const pending=open.filter((j:any)=>j.status==='confirmed')
  const prepared=s.frontDesk?.date===shift?.observed&&!!s.frontDesk
- const tasks=brief({queue,shift,g,draft:s.menuDraft,prepared,reception,unconfirmed:pending})
+ const base=brief({queue,shift,g,draft:s.menuDraft,prepared,reception,unconfirmed:pending})
+ const report=weekly(stats,shift)
+ const manager=!!report&&!reception
+ const review=report&&s.review?.key===report.key?s.review:null
+ const progress=report&&s.inReview?.key===report.key?s.inReview:null
+ const plan=report&&s.weekGoal?.day===report.week.fromDate?s.weekGoal.value:0
+ const tasks=managerTasks(base,report,review||progress,reception)
  const lead=tasks[0]
+ const record=(fields:any,message:string)=>{
+   save({...s,...fields,log:[{ref:'Сверка',text:message,time:new Date().toISOString()},...s.log]})
+   set('')
+ }
  const model=estimate(g)
  const totals=stats&&snapshotTotals(stats.arrival)
  const broken=items.filter((x:any)=>x.mediaCheck==='failed').length
  const entries=[...g.events.map((e:any)=>({...e,target:12})),...s.log.map((e:any)=>({...e,target:e.ref==='Стойка'?0:9}))].sort((a,b)=>+new Date(b.time)-+new Date(a.time))
- const title:any={welcome:'Приветствие для стойки',week:'Заезды на семь дней',sources:'Откуда данные',growth:'Свободные ночи',shift:'Сводка смены',agent:'Обращения к агенту',actions:'План смены'}
+ const title:any={mix:'Заезды с 28 декабря по 3 января',balance:'Сверка оплат',trend:'Динамика и план',welcome:'Приветствие для стойки',week:'Заезды на семь дней',sources:'Откуда данные',growth:'Свободные ночи',shift:'Сводка смены',agent:'Обращения к агенту',actions:'План смены'}
  const action=(task:any)=>task.page===null?set(task.key):task.key==='growth'&&g.status==='draft'?set('growth'):nav(task.page)
  const close=()=>{set('');mark('');test(false);edit(s.frontDesk?.text||greeting)}
  const prepare=(meal:any)=>{
@@ -82,26 +95,39 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
    <div className="dayBanner">
     <img alt="" src={hotel}/>
     <div className="dayIdentity">
-     <button className="dayStamp" onClick={()=>set('sources')}><CalendarDays size={16}/>{shift?'Понедельник, 28 декабря 2026':'Учебная смена'}<Info size={14}/></button>
+     <button className="dayStamp" onClick={()=>set('sources')}><CalendarDays size={16}/>{shift?'Пн, 28 декабря 2026':'Учебная смена'}<Info size={14}/></button>
      <h1>Чепош Парк</h1>
      <span>{shift?'Срез отеля · МСК':'Демонстрационные данные'}　·　Без отправки</span>
     </div>
     <div className="dayShift">{metrics.map(([Icon,l,v]:any)=><button key={l} onClick={()=>nav(3)}><span><Icon size={16}/>{l}</span><b>{v}</b></button>)}</div>
    </div>
    <div className="dayFlex dayMode"><h2>Сегодня</h2><div className="daySwitch" aria-label="Фокус главной страницы">{[['owner','Управление'],['shift','Ресепшен']].map(([v,l])=><button key={v} aria-pressed={reception===(v==='shift')} onClick={()=>save({...s,homeFocus:v})}>{l}</button>)}</div></div>
-   <div className="dayMain">
-   <section className="dayCard dayLead">
-    <div className="dayFlex"><span className="dayAgent"><i/>Агент 8ty</span><button className="dayDiscuss" onClick={()=>lead?discuss(lead):nav(1)}>Обсудить <ArrowUpRight size={16}/></button></div>
-    {lead?<><div className="dayFocus">
-     <small>{lead.due}</small><h2>{lead.title}</h2>
+   <section className={'dayCard dayLead mBrief'+(manager?' withWeek':'')}>
+   <div className="mBriefBody">
+    <div className="dayFlex"><span className="dayAgent"><i/>Сводка 8ty</span><button className="dayDiscuss" onClick={()=>lead?discuss(lead):nav(1)}>Обсудить <ArrowUpRight size={16}/></button></div>
+    {lead?<div className="dayFocus">
+     <h2>{lead.title}</h2>
      <p>{lead.detail}</p>
      <button className="bsPrimary" onClick={()=>action(lead)}>{lead.label}<ArrowRight size={17}/></button>
-    </div>
-    {!reception&&stats&&<button className="valScroll" onClick={()=>document.getElementById('agent-value')?.scrollIntoView({block:'start'})}>Вклад агента и расчёты ↓</button>}
+    </div>:<div className="dayFocus"><h2>Нет срочных задач</h2><button onClick={()=>nav(3)}>Открыть гостей</button></div>}
+    {manager&&<button className="mChange" onClick={()=>set('trend')}>
+      <span className={report.change<0?"down":""}>{report.pct!=null?(report.pct>0?'+':'')+report.pct.toLocaleString('ru-RU',{maximumFractionDigits:1})+'%':'—'}</span>
+      <span>Сумма броней · 21–27 и 14–20 дек.<small>{plan?'План недели · '+Math.round(100*report.week.totalRub/plan)+'% · '+rub(plan):'Задать план на эту неделю'}</small></span><ChevronRight size={16}/>
+    </button>}
+   </div>
+   {manager&&<Week {...{report,review,progress,open:set}}/>}
+   <div className="mTrace"><Check size={16}/><span>{manager?'8ty сравнил суммы броней и оплат · PMS · 27 дек., 18:25 МСК':'Сводка смены · без отправки'}{prepared?' · Приветствие готово':''}{manager&&review?' · Ручная сверка сохранена':''}</span><button onClick={()=>set('sources')}>Источники <Info size={14}/></button></div>
+   </section>
+   <div className="dayMain">
+   <section className="dayCard mQueue">
+    <div className="dayFlex"><h2>Дальше по смене</h2><button onClick={()=>nav(2)}>Заявки <ChevronRight size={15}/></button></div>
+    {manager&&(review||progress)&&<button className="mResume" onClick={()=>set('balance')}>{review?'По ручной сверке просрочено '+rub(review.risk):'Продолжить сверку · '+progress.checks.filter(Boolean).length+' из 3'}<ChevronRight size={16}/></button>}
     <div className="dayNext">{tasks.slice(1).map((task:any)=>{
       const Icon=icons[task.key]||Inbox
       return <button key={task.key} onClick={()=>action(task)}><i><Icon size={20}/></i><span><b>{task.title}</b><small>{task.hint} · {task.due}</small></span><ChevronRight size={17}/></button>
-    })}</div></>:<div className="dayFocus"><h2>Нет срочных задач</h2><p>Проверьте план смены или откройте заявки гостей.</p><button onClick={()=>nav(3)}>Открыть гостей</button></div>}
+    })}</div>
+    {tasks.length<2&&<p>Других задач пока нет.</p>}
+    <div className="mShiftFoot"><span>{queue.length?'Ожидают ответа · '+queue.length:'Нет заявок в очереди'} · демо</span><button onClick={()=>nav(9)}>Журнал <ChevronRight size={14}/></button></div>
    </section>
    {!reception&&stats?<Value {...{stats,shift,items,s,nav,Drawer,faq,prepare}}/>:<section className="dayCard">
     <h2>{reception?'Работа на стойке':'Работа отеля'}</h2>
@@ -118,7 +144,7 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
     <div className="dayFlex"><h2>Работа агента</h2><button onClick={()=>nav(9)}>Журнал <ChevronRight size={16}/></button></div>
     {counts&&<div className="dayRecord"><div><strong>{counts.bot} из {counts.requests}</strong><p>обращений с меткой «бот» за всё время</p></div><div><div className="dayProgress"><i style={{width:100*counts.bot/counts.requests+'%'}}/></div><small>С меткой «сотрудник» · {counts.staff}</small></div><button onClick={()=>set('agent')}>Разобрать <ArrowUpRight size={15}/></button></div>}
     <div className="dayEvents"><small>В этой демонстрации · автономно исполнено {result}</small>
-    {entries.slice(0,3).map((e,i)=><button key={i} onClick={()=>e.target?nav(e.target):set('welcome')}><History size={16}/><span>{e.text}</span><small>{new Date(e.time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></button>)}
+    {entries.filter(e=>!reception||e.ref!=='Сверка').slice(0,3).map((e,i)=><button key={i} onClick={()=>e.target?nav(e.target):set('welcome')}><History size={16}/><span>{e.text}</span><small>{new Date(e.time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></button>)}
     {!entries.length&&<p>Пока нет выполненных действий. Первая запись появится после работы с поручением.</p>}
     </div>
    </section>
@@ -130,6 +156,15 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
    <div className="dayBottom"><button onClick={()=>nav(11)}>Открыть шахматку</button><button onClick={()=>nav(14)}>Продажи и тарифы</button><button onClick={()=>nav(1)}>Рабочий стол агента</button><button onClick={()=>set('sources')}>Источники</button></div>
    <div className="dayMobile">{[[LayoutGrid,'Сегодня',0],[Sparkles,'Агент',1],[CalendarRange,'Операции',11],[Menu,'Ещё',-1]].map(([Icon,l,to]:any)=><button key={l} onClick={()=>to<0?toggleMenu():to?nav(to):window.scrollTo(0,0)}><Icon size={20}/>{l}</button>)}</div>
    {panel&&<Drawer title={title[panel]} close={close}>
+    {panel==='mix'&&manager&&<>
+      <p>По PMS на 27 декабря, 18:25 МСК. Брони сгруппированы по дате первого заезда.</p>
+      <div className="moneyRows"><div>Подтверждено всего<b>{report.week.bookings}</b></div><div>Статус PAID<b>{report.week.PAID}</b></div><div>Статус CONFIRMED<b>{report.week.CONFIRMED}</b></div></div>
+      <p>Статус брони не показывает сумму просрочки. Для сверки нужны договорные сроки и выписка.</p>
+      <p>В отчёте приглашений за семь дней — {shift.next7.bookings} броней. Это отдельная выборка за 28 декабря. Без списка идентификаторов причину расхождения установить нельзя.</p>
+      <button className="bsPrimary" onClick={()=>set('balance')}>Сверить оплаты</button>
+    </>}
+    {panel==='balance'&&manager&&<Review {...{report,review,progress}} update={(checks:boolean[])=>record({inReview:{key:report.key,checks}},'Сверка оплат в работе · локально')} finish={(risk:number)=>record({inReview:null,review:{key:report.key,risk}},'Ручная сверка · просрочено '+rub(risk))}/>}
+    {panel==='trend'&&manager&&<Trend {...{report,plan}} store={(value:number)=>{save({...s,weekGoal:{day:report.week.fromDate,value}});close()}}/>}
     {panel==='growth'&&<>
      <p>Учебная шахматка · январь. Свободно {model.free} из {model.fund} ночей. Из них {model.organic} ожидаются без акции.</p>
      <div className="valBig">Изменение маржи · модель<b>{rub(model.net)}</b></div>

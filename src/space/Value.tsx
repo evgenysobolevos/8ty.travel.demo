@@ -27,11 +27,11 @@ export default function Value({stats,shift,items,s,nav,Drawer,faq,prepare}:any){
  }
  const summary=report&&rows([['Продажи отеля за вычетом возвратов',rub(report.sales)],['Комиссии отелю',rub(report.fees)],['Сокращение затрат',rub(report.saved)],['Затраты по задачам',rub(-report.cost)],['Итого по файлу',rub(report.net)]])
  return <section id="agent-value" className="dayCard valCard">
-  <div className="dayFlex"><h2>Вклад агента</h2><button onClick={()=>set('money')} className="valLink"><ReceiptText size={16}/> Сверка</button></div>
+  <div className="dayFlex"><h2>Вклад агента</h2><button onClick={()=>set('money')} className="valLink"><ReceiptText size={16}/> CSV</button></div>
   {report?<div className="valFact"><small>{report.example?'Учебный пример · вымышленные суммы':'По файлу'} · {date(report.from)}{report.from===report.to?'':' — '+date(report.to)}</small><strong>{rub(report.net)}</strong>
    <p>Продажи и комиссии {rub(report.sales+report.fees)} · экономия {rub(report.saved)} · затраты {rub(report.cost)}</p><button className="valText" onClick={()=>put(null)}>{report.example?'Закрыть пример':'Убрать отчёт'}</button></div>:
-   <div className="valFact"><small>По данным отеля · за всё время</small><strong>Нужна сверка оплат</strong>
-    <p>{stats.allTime.buyersClassified} гостей с признаком покупки. Суммы заказов, возвраты и экономия в отчёте не указаны.</p><button className="valText" onClick={example}>Показать пример расчёта <ArrowUpRight size={14}/></button></div>}
+   <div className="valFact"><small>По данным отеля · за всё время</small><strong>Доход пока не подтверждён</strong>
+    <p>{stats.allTime.buyersClassified} гостей с признаком покупки. Для расчёта нужны суммы продаж, возвратов и затрат.</p><button className="valText" onClick={example}>Показать пример расчёта <ArrowUpRight size={14}/></button></div>}
   {demo&&<button className="valDemo" onClick={()=>set('demo')}>Демо · продажи и комиссии {rub((amount.direct+amount.hotel)*100)} <ChevronRight size={16}/></button>}
   <div className="valIdeas"><small>Расчётные сценарии</small>
    {meal&&<button onClick={()=>set('meal')}><i><TrendingUp size={19}/></i><span>Предложить завтрак<small>Порций · {orders} × {rub(meal.price*100)}</small></span><b>{rub(plan.margin)}<small>маржа</small></b><ChevronRight size={16}/></button>}
