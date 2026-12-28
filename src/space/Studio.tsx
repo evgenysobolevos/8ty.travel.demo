@@ -1,3 +1,4 @@
+import {Inventory,Night} from './Rehearsal'
 import React,{useState} from 'react'
 import {ArrowUpRight,ArrowRight,ChevronRight,Check,ChartNoAxesCombined,History,Download} from 'lucide-react'
 import {append,activeCase,updateCase} from './cowork.mjs'
@@ -14,9 +15,10 @@ export function Welcome({ctx,select}:any){
  return <div className="hello11">
   <div className="cwLine"><span className="briefName"><i className="cwOrb"/>8ty · Чепош Парк</span><button onClick={()=>select('scan')}><History size={16}/>Проверки</button></div>
   <h1>{s?'Доброе утро, Евгений':'Добро пожаловать'}</h1>
-  <p>{s?'На 28 декабря ожидаем '+s.arrivals+' заезда и '+s.departures+' выездов. В отеле '+s.inhouse+' гостя. ':'Учебная смена. '}{d.lateCount?'Просрочено поручений — '+d.lateCount+'.':d.tasks.length?'Открытых поручений — '+d.tasks.length+'.':''}</p>
+  <p>{s?'28 декабря · в отеле '+s.inhouse+' гостя. Сегодня '+s.arrivals+' заезда и '+s.departures+' выездов. ':'Учебная смена. '}{d.lateCount?'Просрочено поручений — '+d.lateCount+'.':d.tasks.length?'Открытых поручений — '+d.tasks.length+'.':''}</p>
   <button className="insight11" onClick={()=>select('scan')}><span><Check size={16}/></span><div>{last?'Проверил очередь и сроки'+(last.gap!=null?', оплаты по PMS':'')+(last.checked?' и цены из диалогов':'')+'.':'Локальная проверка на паузе.'}{delta!=null&&<small>{delta?'Изменение числа решений с прошлой проверки · '+(delta>0?'+':'')+delta:'Число открытых решений не изменилось'}</small>}</div><ChevronRight size={17}/></button>
   {d.p.open>0&&<button className="compact11" onClick={()=>select('cash')}>Согласовано · {rub(d.p.agreed/100)} <small>Нужна сверка оплат</small></button>}
+  <Night session={ctx.s.rehearsal} open={()=>select('night')}/>
   <h3>{d.decisions.length?'Вам на решение':'Срочных решений нет'}</h3>
  </div>
 }
@@ -71,13 +73,14 @@ export function Plan({ctx}:any){
   save(updateCase({...s,growth,log:[{ref:'План',time:new Date().toISOString(),text:'Подготовлено к согласованию · модель '+rub(a.net)},...s.log]},{...c,submitted:growth.number,versions:[{plan:p,time:Date.now()},...c.versions]}))
  }
  const rows=[['Маржа новых ночей',a.nights*(a.price-4500)],['Скидка на базовый спрос',-a.organic*150*p.rate],['Показ',-a.spend],['Доп. смена и техника',-a.resources],['Итого',a.net]]
- const file=['Чепош Парк · модель · январь · даты '+g.days.join(', '),'Цель '+p.goal+' ₽','Скидка '+p.rate+'% · доп. ночи '+a.nights,...rows.map(([k,v])=>k+' · '+v+' ₽'),...a.issues].join('\n')
+ const file=['Чепош Парк · модель · январь · даты '+a.model.days.join(', '),'Цель '+p.goal+' ₽','Скидка '+p.rate+'% · доп. ночи '+a.nights,...rows.map(([k,v])=>k+' · '+v+' ₽'),...a.issues].join('\n')
  return <div className="plan11">
- <small>Учебная шахматка · январь · {g.days.join(', ')}</small>
+ <small>Учебная шахматка · январь · {a.model.days.join(', ')}</small>
  <h2>План роста</h2>
  <strong>{rub(a.net)}</strong><small>Прогноз изменения маржи за выбранные даты</small>
  <progress max={100} value={a.share}/><div className="cwLine"><span>{a.share.toFixed(1)}% цели</span><span>Ещё {rub(a.remaining)}</span></div>
  <label>Цель на январь, ₽<input type="number" min="1" max="1000000000" value={p.goal||''} onChange={e=>change({goal:Math.max(0,Math.min(1e9,Math.floor(+e.target.value)))})}/></label>
+ <Inventory plan={p} g={g} change={change}/>
  <h3>Сравнение скидок</h3>
  {[0,10,15,20].map(rate=>{
   const n=calculate(g,{...p,rate}).net

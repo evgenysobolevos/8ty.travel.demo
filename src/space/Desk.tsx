@@ -1,3 +1,5 @@
+import {briefPlan} from './mission.mjs'
+import {Rehearsal} from './Rehearsal'
 import {Attach} from './Studio'
 import {append} from './cowork.mjs'
 import {TeamHub,Advisor} from './TeamHub'
@@ -32,6 +34,7 @@ export function Desk(props:any){
  }
  const all=threads(s)
  const tasks=all.filter((x:any)=>x.task&&!x.task.closed).sort((a:any,b:any)=>Number(b.task.due==='Сейчас')-Number(a.task.due==='Сейчас'))
+ const recalculated=current?.kind==='plan'&&current.plan?briefPlan(g,current.plan):null
  const count=tasks.length+queue.length
  const [wide,expand]=useState(false)
  const [history,show]=useState(false)
@@ -41,7 +44,8 @@ export function Desk(props:any){
 
  const [panel,panelSet]=useState('')
  const select=(v:string)=>{
-   if(v==='scan'||v==='cash')panelSet(v)
+   if(v==='night'){set('Смена');show(false);display(false)}
+   else if(v==='scan'||v==='cash')panelSet(v)
    else {set(v==='queue'?'Поручения':v==='menu'?'Сверить меню':v);display(false)}
  }
  const dialog=useRef<HTMLDialogElement>(null)
@@ -91,14 +95,15 @@ export function Desk(props:any){
  }
  const submit=()=>{
   if(!input.trim())return
-  ask(input);write('');display(false)
+  if(/ранн.*заезд|ночн.*смен/i.test(input)&&!/отправ|запусти|подтверди/i.test(input))select('night');else ask(input);write('');display(false)
  }
  const prompts=[
   [FileText,'Подготовь сводку для передачи смены','Заезды, заявки и вопросы для стойки'],
   [Receipt,'Сколько оплачено по PMS?','Брони и оплаты за период'],
   [CalendarDays,'Как увеличить загрузку?','Сравнение скидок и проверка ресурсов · модель']
  ]
- return <div className={"vDesk cw studio11"+(wide&&current&&mode==="Спросить"?" wide11":"")}>
+ if(mode==='Смена')return <Rehearsal ctx={props} back={()=>choose(null)}/>
+ return <div className={"vDesk cw studio11" +(wide&&current&&mode==="Спросить"?" wide11":"")}>
  {panel&&<dialog className="dayDetail" ref={dialog} onCancel={()=>panelSet('')} aria-label="Сверка"><section>
   <div className="dayFlex"><h2>{panel==='attach'?'Материалы для работы':panel==='scan'?'Фоновые проверки':panel==='cash'?'Вклад агента':panel==='sales'?'Продажи из диалогов':'Сверка оплат'}</h2><button aria-label="Закрыть" onClick={()=>panelSet('')}><X size={17}/></button></div>
   {panel==='attach'?<Attach onPick={(kind:string)=>{panelSet(kind==='cash'?'cash':'');if(kind==='menu')select('menu')}} ctx={{...props,current}}/>:panel==='scan'?<Scan ctx={props} close={()=>panelSet('')}/>:panel==='cash'?<>{!!props.reports?.quotes?.length&&<button className="bsPrimary" onClick={()=>panelSet('sales')}>Сверить цены с чеками · {props.reports.quotes.length}</button>}<Economics ctx={props}/></>:panel==='sales'?<Evidence quotes={props.reports.quotes} records={s.quoteRecords||{}} stats={stats} save={(id:string,row:any,label:string)=>{
@@ -123,7 +128,7 @@ export function Desk(props:any){
    {!chat.length?<Priorities ctx={props} select={select} choose={choose}/>:
     <div className="cwLine cwHead"><span><i className="cwOrb"/>{current.title}</span><small>{current.done?'Завершено':'Демо'}</small></div>}
     {!!chat.length&&<div className="vMessages" ref={end} role="log">
-     {[...chat].reverse().map(([q,r,n,name,rate,time]:any,i:number)=><div className="vTurn" key={i}><div>{q}</div><span><Sparkles size={16}/>8ty {time&&<small>{new Date(time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small>}</span><p>{r}</p>{i===chat.length-1&&<Chart key={current.id+current.kind} ctx={{...props,current}}/>}<button onClick={()=>action(n,name)}>{name}<ArrowRight size={15}/></button></div>)}
+     {[...chat].reverse().map(([q,r,n,name,rate,time]:any,i:number)=><div className="vTurn" key={i}><div>{q}</div><span><Sparkles size={16}/>8ty {time&&<small>{new Date(time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small>}</span>{i===chat.length-1&&recalculated&&name==='Открыть план'&&r.includes('Январь · модель')&&!r.endsWith(recalculated)?<><small className="update12">Пересчитал по текущим условиям</small><p aria-live="polite">{recalculated}</p><details className="past12"><summary>Исходный расчёт</summary><p>{r}</p></details></>:<p>{r}</p>}{i===chat.length-1&&<Chart key={current.id+current.kind} ctx={{...props,current}}/>}<button onClick={()=>action(n,name)}>{name}<ArrowRight size={15}/></button></div>)}
     </div>}
     {chat.length>0&&<button className="cwResult" onClick={()=>display(true)}>Открыть результат <ArrowRight size={15}/></button>}
     <form className="vWrite" onSubmit={e=>{e.preventDefault();submit()}}>

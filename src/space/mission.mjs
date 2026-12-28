@@ -6,12 +6,14 @@ export function seedPlan(g){
  return {goal:1000000,rate:g.rate,demand:g.demand,robot:g.robot,extra:g.extra,lease:g.lease||0,labour:g.labour||0,baseVersion:g.version,number:g.number}
 }
 export function calculate(g,p){
- const model={...g,rate:p.rate,demand:p.demand,robot:p.robot,extra:p.extra,labour:p.labour,lease:p.lease}
+ const selected=g.days.filter(d=>p.days?.includes(d))
+ const model={...g,days:selected.length?selected:g.days,rate:p.rate,demand:p.demand,robot:p.robot,extra:p.extra,labour:p.labour,lease:p.lease}
  const a=estimate(model)
  const labour=Math.round(p.extra*p.labour/60)
  const lease=p.robot?p.lease:0
  const net=a.net
  const issues=blocks(model)
+ if(p.days&&selected.length!==p.days.length)issues.push('Верните актуальные даты кампании')
  if(g.version!==p.baseVersion||p.number!==g.number)issues.push('Изменились условия кампании')
  if(g.status!=='draft')issues.push('Черновик закрыт для изменений')
  if(p.extra&&!p.labour)issues.push('Укажите стоимость дополнительного часа')
@@ -22,7 +24,7 @@ export function briefPlan(g,p){
  const a=calculate(g,p)
  const alternative=calculate(g,{...p,rate:10})
  const hint=p.rate>10&&g.cap>=10&&alternative.net>a.net?'При том же спросе скидка 10% даст на '+rub(alternative.net-a.net)+' больше маржи. Сначала проверьте спрос на меньшую скидку. ':''
- return 'Январь · модель на '+g.days.length+' дн. из учебной шахматки. При скидке '+p.rate+'% и '+a.nights+' дополнительных ночах прогноз маржи '+rub(a.net)+'. '+(a.remaining?'До цели '+rub(p.goal)+' не хватает '+rub(a.remaining)+'.':'Цель достижима по заданным допущениям.')+'\n\n'+
+ return 'Январь · модель на '+a.model.days.length+' дн. из учебной шахматки. При скидке '+p.rate+'% и '+a.nights+' дополнительных ночах прогноз маржи '+rub(a.net)+'. '+(a.remaining?'До цели '+rub(p.goal)+' не хватает '+rub(a.remaining)+'.':'Цель достижима по заданным допущениям.')+'\n\n'+
  hint+'На уборку нужно '+a.work+' мин, доступно '+(g.staff+p.extra)+' мин. '+(a.gap?'Добавьте '+a.gap+' мин или сократите нагрузку. ':'Времени достаточно. ')+(p.robot&&!p.lease?'Робот считается уже доступным. Для лизинга укажите платёж за период. ':'')+
  (p.rate>g.cap?'Скидка выше лимита '+g.cap+'%. ':'')+'Для прогноза на месяц нужны остатки и тарифы PMS на весь январь.'
 }

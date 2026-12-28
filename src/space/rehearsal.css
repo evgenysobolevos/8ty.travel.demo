@@ -1,0 +1,75 @@
+.bs.v4 .studio11 .prior .night12{display:flex;width:100%;margin-top:10px;justify-content:start;padding:15px 18px;gap:14px;text-align:left;background:linear-gradient(112deg,#161836,#302871 72%,#4844af);color:white;border-radius:18px;white-space:normal;align-items:center}
+.night12 i{background:#ffffff1a;color:#e3ddff;width:37px;height:37px;display:grid;place-items:center;flex-shrink:0;border-radius:50%}
+.bs.v4 .night12 b{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font:550 17px/1.4 Onest}
+.bs.v4 .night12 em{border-radius:8px;background:#ffffff20;color:#efefff;font:450 12px Onest;padding:3px 7px}
+.bs.v4 .studio11 .night12 small{display:block;color:#e1e2ff;font-size:14px;margin-top:3px}
+.night12>svg{margin-left:auto;flex-shrink:0}
+.bs.v4 .live12{max-width:1450px;margin:auto;color:#171a2c;font:400 16px/1.55 Onest}
+.bs.v4 .live12 header,.live12 .receipt12,.live12 label,.live12 .total12{display:flex;position:static;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;height:auto;background:none;padding:0;margin:0 0 18px;border:0}
+.live12 header span,.live12 .identity12{font:500 14px Onest;color:#51566d}
+.live12 .split12{display:grid;grid-template-columns:1.26fr 1fr;gap:20px;align-items:start}
+.bs.v4 .live12 section{background:white;border-radius:26px;padding:clamp(22px,2.1vw,38px);border:1px solid #e6e9f1;min-width:0}
+.bs.v4 .live12 section:first-child{background:radial-gradient(ellipse at 98% -18%,#dedfff,transparent 41%),white}
+.live12 .identity12{display:flex;align-items:center;gap:10px;color:#4339bd}
+.live12 .identity12 .cwOrb{width:28px;height:28px}
+.bs.v4 .live12 h1{font:520 clamp(28px,2.4vw,40px)/1.13 Onest;letter-spacing:-.05em;margin:19px 0 10px}
+.bs.v4 .live12 h2{font:520 25px/1.2 Onest;letter-spacing:-.04em;margin:18px 0 12px}
+.bs.v4 .live12 .total12{justify-content:start;margin-bottom:8px;color:#107660;font-size:14px}
+.live12 .total12 b{font:550 31px Onest;letter-spacing:-.04em}
+.bs.v4 .live12 p{font:400 16px/1.55 Onest;color:#494f66;margin:8px 0 14px}
+.bs.v4 .live12 small{font:400 14px/1.4 Onest;color:#646b81;display:block;margin:4px 0}
+.live12 hr{border:0;border-top:1px solid #eaebf3;margin:23px 0}
+.bs.v4 .live12 button,.live12 a{border-radius:14px;padding:11px 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:normal;background:#f0f1fc;font:500 15px Onest;color:#3e36b9;transition:background .16s,transform .16s;cursor:pointer}
+.bs.v4 .live12 button svg{width:17px;height:17px}
+.bs.v4 .live12 button:disabled{opacity:.5;cursor:default}
+.bs.v4 .live12 button:not(:disabled):hover{background:#e2e5ff}
+.bs.v4 .live12 button:active,.bs.v4 .night12:active{transform:scale(.986)}
+.bs.v4 .live12 .go12,.bs.v4 .live12 form button{background:#3931db;color:#fff}
+.bs.v4 .live12 .go12:not(:disabled):hover,.bs.v4 .live12 form button:hover{background:#2219bc}
+.bs.v4 .live12 summary{cursor:pointer;color:#4035cd;font:500 15px Onest;margin:14px 0}
+.live12 .track12{margin:18px 0}
+.track12>div{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:11px;padding:8px 0;color:#696d83;font-size:15px}
+.track12 i{border-radius:50%;display:grid;place-items:center;background:#f0f1f8;font:500 14px Onest;width:28px;height:28px}
+.track12 .passed{color:#22253a}
+.track12 .passed i{background:#def6ee;color:#08765e}
+.track12 .running{color:#4034e0}
+.track12 .running i{background:#453add;color:#fff;animation:glow12 1.4s infinite}
+@keyframes glow12{50%{box-shadow:0 0 0 6px #4830f321}}
+.live12 .actions12{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.bs.v4 .live12 .register12 button{display:flex;justify-content:space-between;text-align:left;width:100%;padding:13px 15px;color:#202538;background:transparent;border:1px solid transparent}
+.bs.v4 .live12 .register12 button[aria-pressed=true]{border-color:#babaec;background:#f4f4ff;color:#3529b6}
+.live12 .register12 button>b{white-space:nowrap}
+.bs.v4 .live12 .rule12,.live12 .status12,.live12 .grant12{padding:18px;border-radius:19px;background:#f6f7fb;margin:16px 0}
+.bs.v4 .live12 .grant12{background:white;border:1px solid #dfe0fa}
+.live12 .rule12 input{width:100%;accent-color:#4438e5}
+.live12 .rule12 button{margin-top:9px}
+.bs.v4 .live12 .receipt12{margin:0;font:500 17px Onest}
+.bs.v4 .live12 form{display:flex;align-items:center;gap:6px;border:1px solid #dddfec;border-radius:18px;padding:9px 10px;margin-top:18px}
+.bs.v4 .live12 form input{flex:1;min-width:0;border:none;background:none;padding:5px;font:400 16px Onest}
+.bs.v4 .live12 form button{border-radius:50%;width:36px;height:36px;padding:0}
+.bs.v4 .live12 .latest12{margin-top:12px}
+.bs.v4 .studio11 .plan11 .board12>div{display:grid;grid-template-columns:32px repeat(7,minmax(0,1fr));gap:4px;margin:12px 0;align-items:center;text-align:center;font-size:13px}
+.bs.v4 .studio11 .plan11 .board12 div button{margin:0;min-width:0;font-size:13px;padding:0;height:30px;border-radius:7px;display:grid;place-items:center}
+.bs.v4 .studio11 .plan11 .board12 div button[aria-pressed=true]{background:#4942cf;color:white}
+.bs.v4 .studio11 .plan11 .board12 div .cell12.cB{background:#e2e3ff;color:#4b4aa5}
+.bs.v4 .studio11 .plan11 .board12 div .cell12.cF{background:#dbf6ed;color:#147359}
+.bs.v4 .studio11 .plan11 .board12 div .cell12.cX{background:#e8e8ed;color:#686978}
+.bs.v4 .studio11 .plan11 .board12 div .cell12.cH{background:#ffecd5;color:#994914}
+.bs.v4 .studio11 .plan11 .board12 div .cell12[aria-pressed=true]{outline:2px solid #4938e9;outline-offset:-1px}
+@media(min-width:1121px){.bs.v4 .studio11 .daily11 .planCard11{background:#f0f1ff;color:#3428ba}.bs.v4 .studio11 .daily11 .planCard11 small{color:#555892}.bs.v4 .studio11 .daily11 .planCard11:hover{background:#e8e9ff}}
+@media(max-width:1050px){.live12 .split12{grid-template-columns:1fr}}
+@media(max-width:640px){
+.bs.v4 .live12 section{padding:17px;border-radius:20px}
+.bs.v4 .live12 .track12>div{font-size:13px;gap:6px}
+.bs.v4 .studio11 .prior .night12{padding:12px;gap:8px}
+.bs.v4 .studio11 .prior .night12 i{display:none}
+.bs.v4 .studio11 .prior .night12 small{font-size:13px}
+.bs.v4 .live12 .register12 button{padding:10px}
+.bs.v4 .live12 .status12,.bs.v4 .live12 .grant12{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.track12 .running i{animation:none}.bs.v4 .live12 button{transition:none}}
+.bs.v4 .studio11 .update12{display:inline-block;color:#08765e;background:#e7f8f2;padding:6px 10px;font-size:14px;border-radius:10px;margin-top:8px}
+.past12{margin-bottom:14px}
+.past12 summary{cursor:pointer;font-size:14px;color:#535d74}
+.bs.v4 .live12 .grant12 button{margin:4px 3px 4px 0}
+.bs.v4 .studio11 .prior .night12:hover{box-shadow:0 6px 20px #3128a22b}
