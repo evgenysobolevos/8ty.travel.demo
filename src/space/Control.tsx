@@ -118,6 +118,7 @@ export function Control({s,save,nav,g,stats,shift,reports,items,photo,tab,openTa
  {tab===3&&<><Rota ctx={ctx}/><Resources ctx={ctx}/><Operations page={13} g={g} save={write} nav={nav}/></>}
  </>
  return <div className={'ops13'+(modern?' unified18':'')}>
+ {s.guestLoad25&&<details><summary>Гости · модель смены · {s.guestLoad25.title}</summary>{s.guestLoad25.lines.map((line:string)=><p key={line}>{line}</p>)}</details>}
  {modern?<Live17 {...{ctx,tab,photo,details,tabs,select}} rehearsal={<Daily16 {...{ctx,tab,photo}}/>}/>:<>
  <div className="opHeading"><h1>Операции</h1><span>Демо · без отправки</span></div>
  <div className="nav13">{tabs.map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>select(i)}>{t}</button>)}</div>

@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef} from 'react'
-import {mountGuests21} from './guests21.mjs'
+import {mountGuests21,operations25,roster21} from './guests21.mjs'
 
 // A private build can supply an updated anonymous daily snapshot via data.guestShift.
 // The sample branch contains no production guest records or private business totals.
@@ -23,16 +23,17 @@ export default function Guests21(props:any){
  useLayoutEffect(()=>{
   const {s,data,g,plans,nav,focus}=current.current
   const live=s.operations?.live17
-  return mountGuests21(ref.current!,{data:snapshot(data),state:s.guests21,focus,
-   policy:{owner:g.role==='owner',rights:s.rights||{},mode:s.mode,limit:s.limit,
+  const input=snapshot(data)
+  const policy={owner:g.role==='owner',rights:s.rights||{},mode:s.mode,limit:s.limit,
     food:plans.find((p:any)=>p.group==='Меню'),ride:plans.find((p:any)=>p.group==='Трансфер'),
-    stop:!!(live?.paused||live?.blocked)},
+    stop:!!(live?.paused||live?.blocked)}
+  return mountGuests21(ref.current!,{data:input,state:s.guests21,focus,policy,
    nav:(n:number)=>nav(n,n===11?2:undefined),
    save:(next:any)=>{
     const {save,s:prev}=current.current
     const event=next.events[0]
     const entry={time:new Date().toISOString(),text:'Гости · демо · '+(event?.text||'Смена'),ref:''}
-    save({...prev,guests21:next,log:[entry,...prev.log]})
+    save({...prev,guests21:next,guestLoad25:input?.real?operations25(next,roster21(input),policy):null,log:[entry,...prev.log]})
    }})
  },[])
  return <div ref={ref}/>

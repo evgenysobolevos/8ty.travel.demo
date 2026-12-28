@@ -222,7 +222,7 @@ export function economics22(s,ts,g){
    if(t.external){partner+=t.price;continue}
    paid+=t.price
    if(t.by==='8ty')auto+=t.price
-   variable+=Math.round(t.price*(t.key==='early'?.12:/трансфер/i.test(t.title)?.75:/завтрак/i.test(t.title)?.4:.35))
+   variable+=Math.round(t.price*(t.key==='early'?.12:/трансфер/i.test(t.action)?.75:/завтрак/i.test(t.action)?.4:.35))
   }
   if(t.status==='booked'&&!t.external)pending+=t.price
   if(['done','paid'].includes(t.status))expense+=t.cost
@@ -286,10 +286,21 @@ export function compare22(g,s,pol,ts){
  add('Обратный трансфер',pol.ride?.hidden?0:pol.ride?.price||6500,c.snow?7100:5700,'Служба такси',0,c.snow?40:15,g.family?74:55,'Выезд '+date21(g.end)+' · один класс машины')
  return list.sort((a,b)=>b.probability-a.probability)
 }
+export function funnel25(s,people,ts){
+ const guests=people.filter(g=>g.kind==='arrival')
+ const n=fn=>guests.filter(fn).length
+ const base=n(g=>g.bot),shown=n(g=>s.invited?.[g.id]),joined=n(g=>s.invited?.[g.id]&&s.joined?.[g.id])
+ const ready=n(g=>invitation22(g,s,ts)==='ready'),wait=n(g=>invitation22(g,s,ts)==='shown')
+ const blocked=n(g=>invitation22(g,s,ts)==='skip')
+ const orders=(s.cases23||[]).filter(j=>guests.some(g=>g.id===j.gid)&&j.afterJoin25&&j.status==='paid')
+ return {total:guests.length,base,shown,joined,ready,wait,blocked,rate:shown?Math.round(joined*100/shown):null,
+ buyers:new Set(orders.map(j=>j.gid)).size,margin:orders.reduce((v,j)=>v+(j.chosen.hotel?j.chosen.price-j.chosen.cost:0),0),
+ commission:Math.round(orders.reduce((v,j)=>v+(j.chosen.hotel?0:j.chosen.price),0)*.08)}
+}
 export function invitation22(g,s,ts){
  const caseOpen=ts.find(t=>t.g.id===g.id&&['sent','open','staff'].includes(t.status))
  if(g.bot||s.joined?.[g.id])return 'connected'
- if(s.off[g.id]||!allowed25(g,s)||g.kind==='past'||caseOpen||g.kind==='in'&&!g.end)return 'skip'
+ if(s.off[g.id]||!allowed25(g,s)||g.kind==='past'||(s.cases23||[]).some(j=>j.gid===g.id&&!['closed','paid'].includes(j.status))||caseOpen||g.kind==='in'&&!g.end)return 'skip'
  return s.invited?.[g.id]?'shown':'ready'
 }
 export function promise22(g){
@@ -376,7 +387,7 @@ export function transact23(old,people,p,cmd){
   if(r||g.kind==='past'||!service23.includes(cmd.kind)||!Number.isInteger(cmd.max)||cmd.max<0||cmd.max>100000||!['fast','budget','balance'].includes(cmd.priority))return old
   if(tasks21(s,people,p).some(t=>t.g.id===g.id&&['sent','booked','paid'].includes(t.status)&&(t.key==='food'&&cmd.kind==='meal'||t.key==='proposal'&&({ride:/трансфер/i,meal:/завтрак/i,rest:/spa|спа/i})[cmd.kind].test(t.action))))return old
   if(cases.some(a=>a.gid===g.id&&a.kind===cmd.kind&&a.status==='paid'))return old
-  r={gid:g.id,kind:cmd.kind,number:cases.length+1,priority:cmd.priority,max:cmd.max,fixed:!!cmd.fixed,origin24:!!cmd.origin24,failed:[],trail:[]}
+  r={afterJoin25:!!s.joined?.[g.id],gid:g.id,kind:cmd.kind,number:cases.length+1,priority:cmd.priority,max:cmd.max,fixed:!!cmd.fixed,origin24:!!cmd.origin24,failed:[],trail:[]}
   cases.push(r)
   log(g.bot||s.joined?.[g.id]?'Личный агент':'Гость на стойке',title23[r.kind]+' · до '+fee23(r.max)+'. Переданы только условия запроса.')
   quote()
@@ -423,6 +434,22 @@ export function transact23(old,people,p,cmd){
  }
  s.version++
  return s
+}
+export function ledger25(s,ts,p){
+ const rows=ts.map(t=>{
+  const e=economics22(s,[t])
+  return {ref:t.g.code+' · '+t.action,paid:e.paid,margin:e.margin,partner:e.partner,pending:e.pending,spend:0,fee:0,status:t.status}
+ })
+ let external=0
+ for(const j of s.cases23||[]){
+  const v=value23({...s,cases23:[j]})
+  const fee=Math.round((external+v.partner)*.08)-Math.round(external*.08)
+  external+=v.partner
+  rows.push({ref:'Connect № '+j.number+' · '+(j.receipt||'без квитанции'),paid:v.direct,margin:v.margin,partner:v.partner,pending:v.pending,spend:v.spend,fee,status:j.status})
+ }
+ const sum=k=>rows.reduce((v,r)=>v+r[k],0)
+ const spend=sum('spend'),budget=s.wallet25??400
+ return {rows,paid:sum('paid'),margin:sum('margin'),pending:sum('pending'),partner:sum('partner'),net:sum('fee')-spend,spend,budget,available:Math.max(0,budget-spend),limit:Math.min(p.limit??Infinity,s.ceiling??Infinity)}
 }
 export function value23(s,g){
  const jobs=(s.cases23||[]).filter(r=>!g||g.id===r.gid)
@@ -685,6 +712,27 @@ export function workflow25(s,people,p,key,id){
 }
 
 // The model may only propose a bounded query. Changes require a fresh, explicit confirmation.
+export function operations25(s,people,p){
+ const ts=tasks21(s,people,p),jobs=(s.cases23||[]).filter(j=>j.status==='booked'&&j.chosen?.hotel)
+ const arrivals=people.filter(g=>g.kind==='arrival'),leaving=people.filter(g=>g.kind==='in'&&!g.end)
+ const byRoom=new Set(leaving.map(g=>g.unit))
+ const turns=arrivals.filter(g=>byRoom.has(g.unit))
+ const active=ts.filter(t=>['open','sent','staff'].includes(t.status))
+ const early=active.find(t=>t.key==='early'),load=context22(s).load
+ const priority=early&&load<90&&!s.tick?early.g.unit:null
+ const kitchen=jobs.filter(j=>j.kind==='meal').length+ts.filter(t=>(t.key==='food'||t.key==='proposal'&&/завтрак/i.test(t.action))&&t.status==='booked'&&!t.external).length
+ const portions=2*kitchen,stock=s.kitchenStock25??2
+ const clean=turns.length*35,robot=Math.min(turns.length,6)*10
+ const rides=jobs.filter(j=>j.kind==='ride').length+active.filter(t=>['ride','delay'].includes(t.key)).length
+ const extra=Math.max(0,portions-stock)
+ const result={load,priority,turns:turns.length,clean,robot,manual:clean-robot,rides,minutes:rides*(s.snow?210:120),portions,extra,spa:jobs.filter(j=>j.kind==='rest').length}
+ result.title='Смена гостей в домах · '+turns.length+' / Команда · '+result.manual+' мин / Порции · '+portions+' / Поездки · '+rides
+ result.lines=[priority?'Сначала сверить готовность дома '+priority+' до раннего заезда.':load>=90?'Ранний заезд закрыт. Предложить хранение багажа.':'Уборка по времени заезда.',
+ 'Уборка по 35 мин на дом. Робот берёт '+robot+' мин из '+clean+'. Остаток на команду — '+result.manual+' мин.',
+ 'Кухня · порций в заказах — '+portions+', резерв '+stock+'. '+(extra?'Дозаказать '+extra+' по 325 ₽ после проверки остатков.':'Закупка не нужна.'),
+ 'Трансферы и открытые запросы · '+rides+' × '+(s.snow?'210':'120')+' мин. SPA · броней '+result.spa+'.']
+ return result
+}
 export function plan25(text,prior=null){
  const x=text.toLowerCase().replace(/ё/g,'е')
  const filter=/только|оставь|из них|из этих|а если|вместо|исключ|для них|им |теперь им|по ним|а на|и еще/.test(x)
@@ -1022,6 +1070,7 @@ export function mountGuests21(host,opts){
   const unattended=people.filter(g=>g.kind==='arrival'&&g.visits>1&&!s.promises23?.[g.id])
   return `<section class="command23"><form id="copilot23" class="search"><i class="orb"></i><input aria-label="Поручение агенту" placeholder="Например, кого нужно встретить или что с Анной?" maxlength="240" required><button type="submit" class="primary">↑</button></form>
   <div class="tools">${['Семьи на завтра','Передай смену','Что с водителем?','Что без агента?','Кого встретить?','Лимит 3000'].map(x=>btn('prompt23',x)).join('')}</div></section>
+  ${(()=>{const o=operations25(s,people,pol);return '<details class="offer22"><summary>Нагрузка служб · модель<br>'+o.title+'</summary>'+o.lines.map(line=>'<p>'+line+'</p>').join('')+(opts.nav?btn("nav:11","В операции →","link"):"")+'</details>'})()}
   <div class="weather22"><div class="tools">${btn('weather',s.snow?'Снег · 3 ч 30 мин':'Ясно · 2 ч в пути','ghost',disabled)}${btn('load','Загрузка '+context22(s).load+'%','ghost',disabled)}${btn('pause',s.pause?'Возобновить':'Пауза агента','ghost',disabled)}</div>
   <div class="choices">${s.tick<5?btn('next','Событие '+(s.tick+1)+' из 5 →','ghost',disabled):btn('reset','Повторить смену','ghost',disabled)}</div></div>
   ${flight24()}${s.events[0]&&!pilot24().some(a=>a.gid===s.events[0].guest)?`<div class="update22" role="status">Последнее действие · ${esc(s.events[0].text)}</div>`:''}
@@ -1031,10 +1080,15 @@ export function mountGuests21(host,opts){
   card('Обещания перед встречей · '+unattended.length,`<p>Повторные гости сегодняшнего заезда. Проверяю пожелания, записанные отелем.</p>`+unattended.slice(0,4).map(g=>stat(record25(g,s).promise,btn('locate:'+g.id,g.name+' →','link'))).join('')+btn('promises','Весь список','link'))+
   card('Хронология смены',history())
  }
+ function ledgerView25(){
+  const a=ledger25(s,all(),pol)
+  const labels={open:'открыто',staff:'у сотрудника',sent:'ждём ответа',declined:'отказ',withdrawn:'отозвано',booked:'ожидает оплаты',paid:'оплачено',done:'выполнено',closed:'закрыто',review:'на проверке',quote:'предложено',empty:'нет вариантов'}
+  return '<details class="offer22"><summary>Кошелёк и проводки · '+a.rows.length+'</summary>'+stat('Автономно за один заказ',Number.isFinite(a.limit)?rub(a.limit):'Без лимита')+stat('План расходов 8ty на запросы',rub(a.budget))+stat('Остаток плана',rub(a.available))+'<p>План расходов для сравнения. Каждый запрос Connect стоит 4 ₽ даже при отказе. Комиссия 8% только с внешних оплат через Connect. Для остальных заказов комиссия нулевая. Все операции смоделированы.</p>'+a.rows.map(r=>'<details><summary>'+esc(r.ref)+' · '+esc(labels[r.status]||r.status)+'</summary>'+stat('Отелю / маржа',rub(r.paid)+' / '+rub(r.margin))+stat('Ждём отелю',rub(r.pending))+stat('Партнёру',rub(r.partner))+stat('8ty · комиссия минус запросы',rub(r.fee)+' − '+rub(r.spend)+' = '+rub(r.fee-r.spend))+'</details>').join('')+'</details>'
+ }
  function valueView23(){
   const v=money(),e=eco(),m=e.margin+v.margin
   return `<div class="cards23">${[['Гостю',v.guestSaved?rub(v.guestSaved):v.success+' из '+queue().filter(a=>a.status!=='closed').length,v.guestSaved?'Экономия к доступной цене отеля':'Выполнено запросов · экономия 0 ₽'],['Отелю',rub(m),'Маржа услуг и решений смены'],['8ty',rub(v.commission-v.spend),'Комиссия за вычетом запросов Connect']].map(([l,x,d])=>`<section><h3>${l}</h3><strong>${x}</strong><small>${d}</small></section>`).join('')}</div>
-  ${live?flight24():''}${impact24()}<div class="pair">${card('Деньги отеля',stat('Оплачено за услуги',rub(e.paid+v.direct))+stat('Себестоимость',rub(e.variable+v.cost))+stat('Расходы на решения',rub(e.expense))+stat('Ожидается оплата',rub(e.pending+v.pending))+stat('Оплачено партнёрам',rub(e.partner+v.partner))+'<small>Выручка за проживание сюда не входит. Дополнительный эффект отеля относительно продаж без агента пока не измерен.</small>')}
+  ${live?flight24():''}${impact24()}${ledgerView25()}<div class="pair">${card('Деньги отеля',stat('Оплачено за услуги',rub(e.paid+v.direct))+stat('Себестоимость',rub(e.variable+v.cost))+stat('Расходы на решения',rub(e.expense))+stat('Ожидается оплата',rub(e.pending+v.pending))+stat('Оплачено партнёрам',rub(e.partner+v.partner))+'<small>Выручка за проживание сюда не входит. Дополнительный эффект отеля относительно продаж без агента пока не измерен.</small>')}
   ${card('Вклад агента',stat('Сэкономлено времени',minutes()+' мин')+stat('Через Connect выполнено',v.success)+stat('В том числе без сотрудника',v.automatic)+stat('Комиссия 8ty · модель 8%',rub(v.commission))+stat('Запросы по 4 ₽',rub(v.spend))+stat('Вошли после показа плана',v.enrolled)+btn('log','Сверить действия →','link'))}</div>
   <p class="note">Демо. Экономия гостя считается для выполненных заказов относительно доступной цены отеля при выборе. Комиссия применяется только к оплаченным внешним заказам из новых запросов. Стоимость модели и постоянные расходы не включены.</p>`+
   (queue().length?card('Сделки по запросам',queue().map(r=>stat(btn('case23:'+r.gid,people[r.gid].name+' · № '+r.number,'link','data-order="'+r.number+'"'),states23[r.status]+(r.status==='paid'?' · '+rub(r.chosen.price):''))).join('')):'')+
@@ -1134,7 +1188,7 @@ export function mountGuests21(host,opts){
    case 'promises':return card('Обещания перед встречей',lines(people.filter(p=>p.kind==='arrival'&&p.visits>1&&!s.promises23?.[p.id]).map(p=>stat(memory23(p).promise,btn('locate:'+p.id,p.name+' →','link')))))
    case 'segments':return card('Сегменты',s.draft.length?btn('saved','Аудитория · '+s.draft.length,'link'):'')+segments.map(([title,f,desc],i)=>btn('seg:'+i,'<h3>'+title+'</h3><b>'+people.filter(g=>match21(g,f,s)).length+' ↗</b><small>'+desc+'</small>','segment card')).join('')
    case 'economy':return ledger()+card('Сверка',history())
-   case 'invite':{const a=people.filter(p=>p.kind==='arrival'&&['ready','shown'].includes(signal(p)));return card('На стойке · '+a.length,'<p>Только заезд сегодня, без входа, с согласием, без открытых проблем. Приглашение можно показать в профиле. Демо · без отправки.</p>'+stat('Показано в модели',Object.keys(s.invited||{}).length)+stat('Вошли после показа',Object.keys(s.joined||{}).length)+lines(a.map(p=>row(p))))}
+   case 'invite':{const f=funnel25(s,people,all());const a=people.filter(p=>p.kind==='arrival'&&['ready','shown'].includes(signal(p)));return card('На стойке · '+a.length,'<p>Только заезд сегодня, без входа, с согласием, без открытых проблем. Приглашение можно показать в профиле. Демо · без отправки.</p>'+stat('Уже в 8ty до встречи',f.base+' из '+f.total)+stat('Можно показать / ждём решения',f.ready+' / '+f.wait)+stat('Пропустить',f.blocked)+stat('Вошли после показа сегодня',f.shown?f.joined+' из '+f.shown+' · '+f.rate+'%':'Показов пока нет')+'<details><summary>Что дали подключения</summary>'+stat('Оплатили через Connect',f.buyers)+stat('Маржа отеля',rub(f.margin))+stat('Комиссия 8ty до расходов',rub(f.commission))+'<p>Только новые заказы после входа у заезжающих сегодня. Связь с приглашением не доказывает прирост. Массовые приглашения выключены.</p></details>'+lines(a.map(p=>row(p))))}
    case 'ask':case 'askguest':return card(panel==='ask'?'Разбор смены':g.name+' · разбор',`<p>Спросите про гостя, решения и маржу. Можно задать лимит смены. ${window.manager20?'Локальная модель для открытых вопросов.':'Ответы по сценариям демо.'}</p>`+
    chat.map(([x,y])=>`<div class="bubble">${esc(x)}</div><p class="agentAnswer">${esc(y)}</p>`).join('')+document25(result25)+(proposal!=null?btn('limit','Применить лимит '+rub(proposal),'primary',disabled):'')+(scope!=null?btn('guest:'+scope,'Профиль · '+people[scope].name,'link'):'')+`<form class="search"><input maxlength="240" aria-label="Спросить агента" placeholder="Что сделать первым?"><button class="primary" type="submit">↑</button></form><div class="tools">${['Что срочно?','Что с Анной?','Почему так?','Альтернатива','Сколько заработали?','Что агент сделал сам?',...(panel==='askguest'?['Что предложить?']:[])].map((x,i)=>btn('question:'+i,x)).join('')}</div>`+
    (panel==='askguest'?btn('guest:'+id,'К решениям гостя →','link'):issues()[0]?btn('guest:'+issues()[0].g.id,'Открыть приоритет →','link'):''))
