@@ -126,6 +126,13 @@ export function change21(source,people,policy,command){
    Object.assign(s.states[i],{external:offer.win.external,service:offer.name,provider:offer.win.name})
    break
   }
+  case 'input25':{
+   const rule=signals25.find(a=>a[0]===command.key)
+   if(!rule||!people[command.id])return source
+   s.inputs25??={};const facts=s.inputs25[command.id]??={}
+   if(facts[command.key]!=null)delete facts[command.key];else facts[command.key]=rule[3]
+   log({g:people[command.id]},'Условия теста · '+rule[1]+' · '+(facts[command.key]??'сброс'),'review');break
+  }
   case 'init':break
   case 'next':if(s.tick>=5)return source;s.tick++
    if(s.tick===1){
@@ -548,6 +555,54 @@ export function portrait25(g,s,people,ts){
  ]
  return {stage,issue,next,items}
 }
+// Rule thresholds and weights are illustrative, independent of partner payouts.
+export const signals25=[
+ ['flight','Задержка рейса, мин',45,90,'Рейс задержан','Пересчитать встречу',10,1,1],
+ ['pickup','Минут без машины',10,25,'Нет водителя','Запросить резерв',5,4,2],
+ ['night','Час приезда',22,23,'Ночной заезд','Подготовить инструкцию',45,1,1],
+ ['early','Минут до обычного заезда',90,150,'Ранний заезд','Проверить готовность',30,2,1],
+ ['extend','Запрошено ночей',1,2,'Нужно продление','Сверить свободные ночи',45,2,2],
+ ['meal','Гостей без питания',1,2,'Тариф без завтрака','Сопоставить варианты',90,4,1],
+ ['birthday','Праздников в поездке',1,1,'День рождения','Согласовать комплимент',120,1,2],
+ ['return','Прошлых визитов',1,2,'Повторный визит','Поднять прошлые пожелания',180,1,1],
+ ['room','Минут задержки дома',1,25,'Дом не готов','Проверить свободный дом',10,2,2],
+ ['clean','Задержка уборки, мин',15,30,'Уборка задерживается','Передать старшей смены',10,1,2],
+ ['snow','Добавочное время пути, мин',20,90,'Дорога заняла больше времени','Пересчитать выезд',5,2,1],
+ ['tour','Отменённых экскурсий',1,1,'Экскурсия отменена','Подобрать замену',20,4,2],
+ ['spa','Свободных мест в SPA',1,1,'Освободилось место','Проверить лист ожидания',15,1,1],
+ ['complaint','Обращений по одной теме',2,3,'Повторная жалоба','Передать управляющему',5,1,2],
+ ['silence','Минут без ответа',15,25,'Нет ответа сотрудника','Сменить ответственного',10,1,2],
+ ['promise','Минут после срока',1,8,'Обещание просрочено','Сверить исполнение',5,2,2],
+ ['failure','Отказов перевозчика',1,1,'Поставщик отказал','Перезапросить варианты',5,4,2],
+ ['drop','Снижение цены, %',5,12,'Цена снизилась','Проверить условия отмены',30,4,1],
+ ['stock','Услуг без доступности',1,1,'Услуга недоступна','Исключить из подбора',5,1,1],
+ ['consent','Запрет на промо',1,1,'Нет согласия','Исключить из промо',0,0,1],
+ ['party','Изменение числа гостей',1,2,'Изменился состав','Проверить вместимость',30,1,2],
+ ['exit','Выезд сегодня',1,1,'Близится выезд','Собрать план выезда',60,1,1],
+ ['lost','Находок службы уборки',1,1,'Забытые вещи','Сверить владельца',30,1,2],
+ ['bad','Баллов ниже пяти',2,3,'Низкая оценка','Передать сервису',60,1,2],
+ ['again','Дней после выезда',60,120,'Возможен новый визит','Собрать черновик приглашения',240,2,2]
+]
+export function detect25(g,s,ts){
+ const list=ts.filter(t=>t.g.id===g.id),inStay=g.kind==='in',past=g.kind==='past',job=(s.cases23||[]).find(a=>a.gid===g.id&&!['closed','paid'].includes(a.status))
+ const active=k=>list.some(t=>t.key===k&&['open','staff','sent'].includes(t.status))
+ const base={flight:active('delay')?90:0,pickup:active('ride')?20:0,early:active('early')&&!s.tick?270:0,birthday:active('gift')?1:0,
+ return:g.kind==='arrival'&&!s.promises23?.[g.id]?g.visits-1:0,room:active('early')&&s.load>=90?20:0,
+ snow:s.snow&&(active('ride')||job?.kind==='ride')?90:0,spa:s.stock&&active('wait')?s.stock:0,complaint:active('move')?2:0,
+ promise:job?.late24?1:0,failure:job?.failed.length&&['quote','empty','review'].includes(job.status)?1:0,
+ consent:s.off[g.id]||!g.marketing?1:0,exit:inStay&&!g.end&&s.tick<5?1:0,bad:past&&g.review?5-g.review:0,again:past?-g.end:0}
+ const inputs=s.inputs25?.[g.id]||{}
+ return signals25.flatMap(([key,label,min,sample,title,action,due,cost,level])=>{
+  const value=inputs[key]??base[key]??0
+  if(value<min||past&&!['bad','again','lost','consent'].includes(key)||!past&&['bad','again','lost'].includes(key))return []
+  const blocked=['again','meal','birthday','drop','spa'].includes(key)&&(base.consent||inputs.consent||Math.max(base.bad,inputs.bad||0)>=2||active('move')||inputs.complaint>=2||active('privacy'))
+  const confidence=Math.min(99,Math.round((due<=10?90:due<=45?76:55)+Math.min(9,4*(value/min-1))))
+  return [{gid:g.id,key,id:g.id+'-'+key,title,label,value,action:blocked?'Отложить предложение':action,due,cost:blocked?0:cost,level,blocked:!!blocked,confidence,sim:inputs[key]!=null}]
+ })
+}
+export function readiness25(people,s,ts){
+ return people.flatMap(g=>detect25(g,s,ts)).sort((a,b)=>a.due-b.due||b.confidence-a.confidence||a.gid-b.gid||a.key.localeCompare(b.key))
+}
 export function index25(g,s,ts){
  const tasks=ts.filter(t=>t.g.id===g.id)
  const open=tasks.filter(t=>t.status==='open').sort((a,b)=>rank22(b,s)-rank22(a,s))[0]
@@ -738,7 +793,7 @@ export function mountGuests21(host,opts){
  function portraitCard25(g){
   const v=portrait25(g,s,people,all())
   return `<section class="portrait25"><small>${v.stage} · ${g.family?'С ребёнком':'Вдвоём'} · визит ${g.visits} · демо</small><h3>${esc(v.issue)}</h3><p>${esc(v.next)}</p>
-  <details><summary>Факты, пожелания и источники</summary>${v.items.map(([l,x,a])=>stat(l+'<small>'+esc(a)+'</small>',esc(x))).join('')}${story24(g)}</details>${preference25(g)}</section>`
+  <details><summary>Факты, пожелания и источники</summary>${v.items.map(([l,x,a])=>stat(l+'<small>'+esc(a)+'</small>',esc(x))).join('')}${story24(g)}</details>${preference25(g)}${detect25(g,s,all()).filter(a=>a.sim).map(a=>stat(a.title+' · тест',a.action)).join('')}</section>`
  }
  function passport23(g){
   if(!g)return `<div class="empty">Выберите другую группу или сбросьте поиск.<br>${btn('clear','Все гости','link')}</div>`
@@ -782,6 +837,20 @@ export function mountGuests21(host,opts){
   <label>Что важнее<select name="priority">${[['balance','Цена и время'],['budget','Минимальная цена'],['fast','Сэкономить время']].map(([key,title])=>'<option value="'+key+'" '+(priority24(g,s)===key?'selected':'')+'>'+title+'</option>').join('')}</select></label>
   <label><input type="checkbox" name="fixed"> Для поездки нужна фиксированная цена</label><p class="bad" role="status"></p><button class="primary" type="submit" ${disabled}>Сравнить варианты →</button></form>`)
  }
+ function radar25(){
+  const rows=readiness25(people,s,all()),focus=rows.filter(a=>a.key!=='consent'&&!a.blocked)
+  const review=a=>stat(btn('guest:'+a.gid,people[a.gid].name+' · '+a.title,'link')+'<small>'+a.action+' · '+(a.sim?'тест':'модель')+' · '+a.label+' — '+a.value+'</small>',a.due+' мин<small>'+a.confidence+'% · '+a.cost+' ₽ · '+(a.level===1?'без согласования':'с проверкой')+'</small>')
+  return card('Что заметил агент',`<small>Сигналы по гостям · срок реакции, оценка пользы и цена проверки в модели. Новые расходы не проводятся.</small>`+focus.slice(0,3).map(review).join('')+
+  '<details><summary>Остальные сигналы · '+Math.max(0,focus.length-3)+'</summary>'+focus.slice(3).map(review).join('')+'</details><details><summary>Исключено из предложений · '+rows.filter(a=>a.blocked||a.key==='consent').length+'</summary>'+rows.filter(a=>a.blocked||a.key==='consent').map(review).join('')+'</details>'+btn('input25','Смоделировать событие','ghost',disabled))
+ }
+ function simulate25(){
+  return card('Условия для проверки','<p>Меняются только тестовые входы. Применённые сигналы можно снять по одному.</p>'+signals25.map(([k,label,min,v,title])=>{
+   const g=people.find(g=>['again','bad','lost'].includes(k)?g.kind==='past'&&g.marketing:g.id===7&&g.kind==='arrival')
+   if(!g)return ''
+   const on=s.inputs25?.[g.id]?.[k]!=null
+   return stat(title+'<small>'+g.name+' · '+label+' — '+v+'</small>',btn('inputSet25:'+g.id,on?'Снять':'Проверить','ghost',disabled+' data-key="'+k+'"'))
+  }).join('')+btn('close','К результатам →','primary'))
+ }
  function team23(){
   const todo=issues(),a=control(),review=queue().filter(r=>r.status==='review')
   const unattended=people.filter(g=>g.kind==='arrival'&&g.visits>1&&!s.promises23?.[g.id])
@@ -790,7 +859,7 @@ export function mountGuests21(host,opts){
   <div class="weather22"><div class="tools">${btn('weather',s.snow?'Снег · 3 ч 30 мин':'Ясно · 2 ч в пути','ghost',disabled)}${btn('load','Загрузка '+context22(s).load+'%','ghost',disabled)}${btn('pause',s.pause?'Возобновить':'Пауза агента','ghost',disabled)}</div>
   <div class="choices">${s.tick<5?btn('next','Событие '+(s.tick+1)+' из 5 →','ghost',disabled):btn('reset','Повторить смену','ghost',disabled)}</div></div>
   ${flight24()}${s.events[0]&&!pilot24().some(a=>a.gid===s.events[0].guest)?`<div class="update22" role="status">Последнее действие · ${esc(s.events[0].text)}</div>`:''}
-  <section class="card queue22"><div class="line"><div class="tools">${['Решить','На контроле','Закрыто'].map((l,i)=>pick('lane:'+i,l+' · '+[todo.length,a.length,all().length-todo.length-a.length][i],lane===i)).join('')}</div>${!lane&&todo.length?btn('batch','Выбрать несколько','link',disabled):''}</div>
+  ${radar25()}<section class="card queue22"><div class="line"><div class="tools">${['Решить','На контроле','Закрыто'].map((l,i)=>pick('lane:'+i,l+' · '+[todo.length,a.length,all().length-todo.length-a.length][i],lane===i)).join('')}</div>${!lane&&todo.length?btn('batch','Выбрать несколько','link',disabled):''}</div>
   ${lines([todo,a,all().filter(t=>!['open','booked','sent','staff'].includes(t.status))][lane].map(t=>row(t.g,{...t,action:label(t),reason:t.status==='open'?t.reason:status[t.status]})),'Очередь пуста')}</section>`+
   (queue().length?card('Запросы из поездок · '+review.length+' на проверку',queue().slice().reverse().map(r=>stat(btn('case23:'+r.gid,people[r.gid].name+' · '+title23[r.kind],'link','data-order="'+r.number+'"'),states23[r.status])).join('')):'')+
   card('Обещания перед встречей · '+unattended.length,`<p>Повторные гости сегодняшнего заезда. Проверяю пожелания, записанные отелем.</p>`+unattended.slice(0,4).map(g=>stat(record25(g,s).promise,btn('locate:'+g.id,g.name+' →','link'))).join('')+btn('promises','Весь список','link'))+
@@ -889,6 +958,7 @@ export function mountGuests21(host,opts){
   const eligible=matches().filter(g=>eligible21(g,s))
   const batch=issues().filter(t=>!t.hidden&&t.key!=='privacy')
   switch(panel){
+   case 'input25':return simulate25()
    case 'resolve25':{const t=all().find(t=>t.id===task25);return t?who(t.g)+decision(t)+btn('guest:'+t.g.id,'Профиль гостя →','link'):'Решение больше не требуется'}
    case 'decisions25':return card('Решения управляющего',brief25(s,people,pol).queue.map(a=>a.g?row(a.g,a):stat(title23[a.kind],btn('case23:'+a.gid,people[a.gid].name+' →','link','data-order="'+a.number+'"'))).join('')||'Все решения приняты')
    case 'guest':return profile(g)
@@ -1024,6 +1094,7 @@ async function query(text){
   if(k==='locate'){id=n;sub=0;return show('guest')}
   if(k==='case23'){orderView=+b.dataset.order||null;id=n;return show('case23')}
   if(k==='new23'){id=n;service=null;return show('new23')}
+  if(k==='inputSet25')return update('input25',{id:n,key:b.dataset.key})
   if(k==='resolve25'){task25=n;return show('resolve25')}
   if(k==='correct25'){send23(k,n);return draw()}
   if(k==='pref24'){send23('preference24',n,{choice:b.dataset.pref});return draw()}
