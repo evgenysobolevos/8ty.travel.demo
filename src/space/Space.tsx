@@ -1,3 +1,4 @@
+import Commercial26 from './Commercial26'
 import Guests21 from './Guests21'
 import {syncShift} from './autopilot.mjs'
 import {respond} from './mission.mjs'
@@ -107,7 +108,7 @@ export default function Space({ account, go, connect, act }: any) {
   });
   const [finder,find]=useState(false),[filter,setFilter]=useState('Все'),[origin,remember]=useState(0)
   const [rights,rightsSet]=useState<any>(s.rights||{})
-  const [page, P] = useState(()=>document.querySelector('meta[name="8ty-guests"]')?3:document.querySelector('meta[name="8ty-operations"]')?11:document.querySelector('meta[name="8ty-cowork"]')?1:0),
+  const [page, P] = useState(()=>document.querySelector('meta[name="8ty-commercial"]')?14:document.querySelector('meta[name="8ty-guests"]')?3:document.querySelector('meta[name="8ty-operations"]')?11:document.querySelector('meta[name="8ty-cowork"]')?1:0),
     [drawer, D] = useState(false),
     [query, Q] = useState(""),
     [group, G] = useState(""),
@@ -729,12 +730,12 @@ export default function Space({ account, go, connect, act }: any) {
           </button>
         </header>
         <article key={page}>
-          {page!==0&&page!==1&&page!==11&&page!==3&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
+          {page!==0&&page!==1&&page!==11&&page!==3&&page!==14&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
           {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
           {page===11&&<Control {...{s,save,nav,g,stats,shift:data.shift,reports:data.reports,items,photo:data.dayPhotos,tab:opTab,openTab:showOperations}}/>}
           {page===12&&s.guests21?.draft?.length>0&&<div className="bsBox"><h2>Возврат гостей · {s.guests21.draft.length}</h2><p>Демо · сохранена аудитория с согласием. Рассылка на паузе.</p>{link("Открыть аудиторию",()=>{focusGuest("draft");nav(3)})}</div>}
           {[12,13].includes(page)&&work}
-          {page===14&&<>{figures}{report}<div className="bsDuo"><div className="bsBox"><h2>Прямой канал</h2><p>Проверьте доступность фонда перед предложением скидки.</p>{jump(11,"К шахматке")}</div><div className="bsBox"><h2>Дополнительные продажи</h2>{jump(6,"Услуги и расчёты")}</div></div></>}
+          {page===14&&<Commercial26 {...{stats,g,nav,saveGrowth}} daily={data.commercialDaily} />}
           {page===1&&<Desk {...{pulse,run,items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
           {page === 2 && (
             <>
