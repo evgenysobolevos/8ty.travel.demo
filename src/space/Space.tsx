@@ -106,7 +106,7 @@ function Revenue32(props:any){
   latest.current=props
   React.useLayoutEffect(()=>mount32(host.current!,{
     state:latest.current.s.revenue32,view:props.view,compact:props.compact,
-    open:()=>latest.current.toggle(true),exit:()=>latest.current.toggle(false),
+    open:()=>latest.current.toggle(true),exit:props.view==='attract'?undefined:()=>latest.current.toggle(false),
     legacy:()=>latest.current.legacy(true),
     persist:(next:any,version:number)=>{
       const {s,save}=latest.current
@@ -771,13 +771,14 @@ export default function Space({ account, go, connect, act }: any) {
           </button>
         </header>
         <article key={page}>
-          {page!==0&&page!==1&&page!==11&&page!==3&&page!==14&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
+          {page!==0&&page!==1&&page!==11&&page!==12&&page!==3&&page!==14&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
           {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
-          {[1,11,14].includes(page)&&!legacy27&&<Revenue32 legacy={showLegacy27} {...{s,save}} compact={!revenueOpen} view={page===1?'agent':page===11?'ops':'sales'} toggle={(open:boolean)=>{setRevenueOpen(open);window.scrollTo(0,0)}}/>}
+          {[1,11,12,14].includes(page)&&!legacy27&&<Revenue32 legacy={showLegacy27} {...{s,save}} compact={page!==12&&!revenueOpen} view={page===12?'attract':page===1?'agent':page===11?'ops':'sales'} toggle={(open:boolean)=>{setRevenueOpen(open);window.scrollTo(0,0)}}/>}
           {legacy27&&<Revenue27 {...{s,save}} compact={false} view="sales" toggle={()=>{showLegacy27(false);window.scrollTo(0,0)}}/>}
           {page===11&&!revenueOpen&&<Control {...{s,save,nav,g,stats,shift:data.shift,reports:data.reports,items,photo:data.dayPhotos,tab:opTab,openTab:showOperations}}/>}
           {page===12&&s.guests21?.draft?.length>0&&<div className="bsBox"><h2>Возврат гостей · {s.guests21.draft.length}</h2><p>Демо · сохранена аудитория с согласием. Рассылка на паузе.</p>{link("Открыть аудиторию",()=>{focusGuest("draft");nav(3)})}</div>}
-          {[12,13].includes(page)&&work}
+          {page===12&&!legacy27&&<details className="bsBox"><summary>Архив · отдельная январская модель на шесть номеров</summary>{work}</details>}
+          {page===13&&work}
           {page===14&&!revenueOpen&&<Commercial26 {...{stats,g,nav,saveGrowth}} daily={data.commercialDaily} />}
           {page===1&&!revenueOpen&&<Desk {...{pulse,run,items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
           {page === 2 && (
@@ -1404,6 +1405,7 @@ export default function Space({ account, go, connect, act }: any) {
     </div>
   );
 }
+
 
 
 
