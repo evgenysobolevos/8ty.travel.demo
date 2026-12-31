@@ -25,20 +25,22 @@ export function result35(orders){
  const done=orders.filter(o=>o.status==='Выполнено')
  return {count:done.length,total:done.reduce((a,b)=>a+b.price,0),margin:done.reduce((a,b)=>a+b.price-b.cost,0)}
 }
-export function mount35(host,data,commit=()=>{},more=null){
+export function mount35(host,data,commit=(_snapshot)=>{},more=null){
  const root=host.shadowRoot||host.attachShadow({mode:'open'}),pics=data.pics,priv=data.privateData,key='8ty.hotel35.'+(priv?'private':'example')
  const base=data.items.map(x=>({...x,price:x.priceKop==null?null:x.priceKop/100,...data.overrides?.[x.ref],sell:['Меню','СПА','Бани','Трансфер','Экскурсии'].includes(x.group)}))
  if(priv)base.push({ref:'BUFFET',group:'Меню',category:'ЗАВТРАКИ',name:'Шведский стол',price:1950,sell:true,info:faq[3]},{ref:'EVENT',group:'Афиша',name:'Йога у Катуни',info:'Пример расписания · суббота, 10:00. Уточнить участие у администратора.'})
  const get=()=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
- let st=get()||{changes:{},orders:[],events:[],allow:false,clarified:false,views:{},auto:false}
+ let st=(data.embedded?structuredClone(data.profile):get())||{changes:{},orders:[],events:[],allow:false,clarified:false,views:{},auto:false}
  if(data.overrides)for(const [k,v] of Object.entries(data.overrides))st.changes[k]={...st.changes[k],...v}
+ if(data.embedded)st.orders=data.orders
  st.misses??=[]
  let group='',query='',id='',tab='Отель',draft=[],msg='',slide=0,scenario='Обычный',page=24,copy='',volatile=false
  const $=s=>root.querySelector(s),rows=()=>base.map(x=>({...x,...st.changes[x.ref]})),find=r=>rows().find(x=>x.ref===r)
+ if(data.query&&find(data.query)){id=data.query;tab='Каталоги'}
  const btn=(act,label,c='',v='')=>'<button class="'+c+'" data-a="'+act+'" data-v="'+esc(v)+'">'+esc(label)+'</button>'
  function save(label){
  if(label)st.events.unshift({time:new Date().toLocaleString('ru-RU'),label})
- try{localStorage.setItem(key,JSON.stringify(st))}catch{volatile=true}
+ if(!data.embedded)try{localStorage.setItem(key,JSON.stringify(st))}catch{volatile=true}
  commit(st)
  }
  function patch(x,p){st.changes[x.ref]={...st.changes[x.ref],...p}}
@@ -53,6 +55,9 @@ export function mount35(host,data,commit=()=>{},more=null){
  function reason(x){
  if(x.hidden)return 'Позиция в стоп-листе. Предложение снято.'
  if(!x.sell)return ''
+ if(data.embedded&&x.category==='ЗАВТРАКИ'&&['Включён','Уточнить'].includes(data.meal))return data.meal==='Включён'?'Завтрак входит в тариф гостя.':'Питание по тарифу не подтверждено.'
+ if(data.byCar&&x.group==='Трансфер')return 'Гость едет на машине. Предложу парковку.'
+ if(data.embedded&&!x.price)return 'Сначала уточню цену у отеля. Оплата недоступна.'
  if(scenario==='Включён завтрак'&&x.category==='ЗАВТРАКИ')return 'Завтрак уже включён в тариф. Повторную покупку убрал.'
  if(scenario==='Приезд на авто'&&x.group==='Трансфер')return 'Гость едет на машине. Вместо трансфера предложу бесплатную парковку.'
  if(scenario==='Нет мест')return 'Нет свободных мест. Запрошу другое время.'
@@ -90,7 +95,7 @@ export function mount35(host,data,commit=()=>{},more=null){
  }
  function agent(){
  const a=rows(),bad=a.filter(x=>x.mediaCheck==='failed'),unknown=a.filter(x=>x.sell&&!x.price),dirty=draft.some(x=>x.error)
- return advice()+'<section class="box"><small class="blue">✦　Работа с агентом</small><h2>Что изменилось в отеле?</h2><p>Вставьте строки прайса или загрузите CSV / TXT. На каждой строке — название или код и цена, «стоп» или «вернуть». PDF, Excel и фото доступны в симуляции.</p><textarea aria-label="Обновление каталога" placeholder="Сила Чепоша 1490">'+esc(copy)+'</textarea><div class="actions">'+btn('review','Сравнить','primary')+btn('example','Пример обновления')+'<label>Файл<input type="file" accept=".txt,.csv,.tsv,.pdf,.xlsx,.jpg,.png"></label></div>'+
+ return advice()+(st.undo?btn('undo','Отменить публикацию · '+st.undo.length+' поз.','link'):'')+'<section class="box"><small class="blue">✦　Работа с агентом</small><h2>Что изменилось в отеле?</h2><p>Вставьте строки прайса или загрузите CSV / TXT. На каждой строке — название или код и цена, «стоп» или «вернуть». PDF, Excel и фото доступны в симуляции.</p><textarea aria-label="Обновление каталога" placeholder="Сила Чепоша 1490">'+esc(copy)+'</textarea><div class="actions">'+btn('review','Сравнить','primary')+btn('example','Пример обновления')+'<label>Файл<input type="file" accept=".txt,.csv,.tsv,.pdf,.xlsx,.jpg,.png"></label></div>'+
  (draft.length?'<h3>Проверка изменений</h3>'+draft.map(d=>'<p class="diff">'+esc(d.error?d.line+' · '+d.error:d.name+'　'+(d.patch.price?rub(d.before)+' → '+rub(d.patch.price):d.patch.hidden?'Снять с продажи':'Вернуть в каталог'))+'</p>').join('')+(dirty?'<p>Исправьте отмеченные строки. Ничего не опубликовано.</p>':btn('publish','Опубликовать в демо','primary'))+btn('clear','Отменить'):'')+'</section>'+
  '<section class="box"><h2>Что я проверил</h2>'+(priv?'<h3>Ресторан и шведский стол</h3><p>'+(st.clarified?'В демо подтверждено разное время для меню и шведского стола.':'Меню ресторана с 08:00, шведский стол с 08:30 по FAQ. Подтвердите, что речь о двух форматах.')+'</p>'+btn('clarify',st.clarified?'Отозвать подтверждение':'Подтвердить в демо')+'<h3>Сезонные предложения</h3><p>Летний клуб и осенние акции исключены из зимних рекомендаций до обновления дат.</p>':'')+'<h3>Без фиксированной цены · '+unknown.length+'</h3>'+unknown.map(x=>btn('detail',x.name,'link',x.ref)).join('')+'<h3>Проверка фото · '+bad.length+'</h3>'+bad.map(x=>btn('detail',x.name,'link',x.ref)).join('')+'</section>'+
  '<section class="box"><h2>Полномочия агента</h2><p>Цены требуют проверки. Стоп-лист можно применять автоматически по точному совпадению. L3 разрешается отдельно для каждой услуги в демо.</p>'+btn('auto',st.auto?'Автостоп включён':'Разрешить автостоп',st.auto?'on':'')+'</section>'
@@ -103,7 +108,7 @@ export function mount35(host,data,commit=()=>{},more=null){
  (o?order(o):block?(scenario==='Нет мест'?btn('miss','Смоделировать отказ','',x.ref):''):btn('order',['','Открыть сайт ↗','Запросить у отеля','Подтвердить заказ'][level(x)],'primary',x.ref))+'</section>'
  }
  function order(o){
- return '<div class="diff"><strong>'+esc(o.name)+' · '+rub(o.price)+'</strong><p>№ '+o.id+' · '+o.status+' · L'+o.level+'</p>'+(['Выполнено','Отменено'].includes(o.status)?'':btn('advance',o.status==='Запрос отправлен'?'Подтвердить за отель':'Отметить выполнение','',o.id)+btn('cancel','Отменить','link',o.id))+'</div>'
+ return '<div class="diff"><strong>'+esc(o.name)+' · '+rub(o.price)+'</strong><p>№ '+o.id+' · '+o.status+' · L'+o.level+'</p>'+(['Выполнено','Отменено','Возврат'].includes(o.status)?'':data.embedded?btn('requests','В заявки →','link'):btn('advance',o.status==='Запрос отправлен'?'Подтвердить за отель':'Отметить выполнение','',o.id)+btn('cancel','Отменить','link',o.id))+'</div>'
  }
  function detail(x){
  const room=x.group==='Номера',i=num(x),info=x.note||x.info||faq[i-257]||(room?'До '+x.capacity+' гостей. '+([178,181].includes(i)?'Время заезда уточняется.':i===185?'Заезд с 19:00.':'Заезд с 15:00.')+([174,184,185].includes(i)?' Без Wi-Fi.':' Wi-Fi.')+' Ранний заезд по согласованию.':x.group==='Ресторан'?'Завтрак 08:00–11:30 · Основное меню 12:00–23:00 · В номер 11:30–22:30.':jobs[x.group])
@@ -112,7 +117,7 @@ export function mount35(host,data,commit=()=>{},more=null){
  (x.mediaCheck==='failed'?'<p>Обложка не прошла проверку в снимке CMS.</p>':'')+
  (room&&x.pic?'<p>'+[10,9,7,8,10,8,8,8,12,7,18,18][i-174]+' фото в CMS</p>'+btn('zoom','Открыть фото'):'')+
  '<details><summary>Изменить описание</summary><textarea id="note">'+esc(info)+'</textarea>'+btn('note','Сохранить текст')+'</details>'+
- (x.sell?'<div class="pair"><label>Цена, ₽<input id="price" type="number" value="'+(x.price??'')+'"></label><label>Затраты, ₽ · модель<input id="cost" type="number" value="'+(x.cost??'')+'" placeholder="'+(x.price?cost(x):'—')+'"></label></div><div class="actions">'+btn('price','Сохранить')+btn('hide',x.hidden?'Вернуть в каталог':'В стоп-лист')+'</div><h3>Как оформить</h3><div class="actions">'+[1,2,3].map(l=>btn('level','L'+l+' '+['','Сайт','Сотрудник','Авто'][l],level(x)===l?'on':'',l)).join('')+'</div><p>'+['','Гость открывает сайт отеля. Продажа не засчитывается.','Сотрудник проверяет запрос до подтверждения.','Имитируем доступность и ответ API после согласия гостя.'][level(x)]+'</p>':'')+'</section></div><div>'+
+ (x.sell?'<div class="pair"><label>Цена, ₽<input id="price" type="number" value="'+(x.price??'')+'"></label><label>Затраты, ₽ · модель<input id="cost" type="number" value="'+(x.cost??'')+'" placeholder="'+(x.price?cost(x):'—')+'"></label></div><div class="actions">'+btn('price','Сохранить')+btn('hide',x.hidden?'Вернуть в каталог':'В стоп-лист')+'</div><h3>Как оформить</h3><div class="actions">'+[1,2,3].map(l=>btn('level','L'+l+' '+['','Сайт','Сотрудник','Авто'][l],level(x)===l?'on':'',l)).join('')+'</div><p>'+['','Гость открывает сайт отеля. Продажа не засчитывается.','Сотрудник проверяет запрос до подтверждения.','Авто только при подключённом API, доступной сумме и разрешении отеля. Иначе передам сотруднику.'][level(x)]+'</p>'+(data.embedded?btn('rules','Проверить полномочия','link'):''):'')+'</section></div><div>'+
  (x.sell?preview(x)+'<section class="box"><small>Демо · '+r.count+' выполнено</small><h2>'+rub(r.margin)+' маржи</h2><p>Выручка '+rub(r.total)+' · затраты '+rub(r.total-r.margin)+'</p></section>':'<section class="box"><small>Ответ гостю · предпросмотр</small><h2>'+esc(jobs[x.group])+'</h2><p>'+esc(x.hidden?'Скрыто':([275,281].includes(i)?'Запрошу актуальные условия.':info))+'</p>'+btn('hide',x.hidden?'Вернуть в каталог':'Скрыть')+'</section>')+'</div></div>'
  }
  function results(){
@@ -121,13 +126,16 @@ export function mount35(host,data,commit=()=>{},more=null){
  }
  let zoom=false
  function render(){
- root.innerHTML='<style>'+css+'</style><main><div class="flex"><strong class="brand">8ty <em>Business Space</em></strong><small>'+(priv?'Чепош Парк · CMS 28.12.26 · демо':'Учебные данные · демо')+'</small></div><nav>'+['Отель','Каталоги','Агент','План гостя','Результат'].map(t=>btn('tab',t,tab===t?'on':'',t)).join('')+'</nav>'+
+ root.innerHTML='<style>'+css+'</style><main>'+(data.embedded?'':'<div class="flex"><strong class="brand">8ty <em>Business Space</em></strong><small>'+(priv?'Чепош Парк · CMS 28.12.26 · демо':'Учебные данные · демо')+'</small></div>')+'<nav>'+['Отель','Каталоги','Агент','План гостя','Результат'].map(t=>btn('tab',t,tab===t?'on':'',t)).join('')+'</nav>'+
  (volatile?'<p>Изменения доступны до закрытия страницы.</p>':'')+(msg?'<div role="status">'+esc(msg)+'</div>':'')+
  (id?btn('back','← Назад','link')+detail(find(id)):tab==='Отель'?overview():tab==='Агент'?agent():tab==='Результат'?results():tab==='План гостя'?'<h2>Идеи для поездки</h2><p>Выберите ситуацию гостя в любой карточке. Учитываются доступность, тариф и способ поездки.</p><div class="grid plan">'+['Трансфер','Меню','СПА','Экскурсии','Бани'].map(g=>find(g==='Меню'?'BUFFET':g==='Трансфер'?'UI-233':'')||rows().find(x=>x.group===g&&x.price&&!x.hidden)).filter(Boolean).map(preview).join('')+'</div>':'<input id="query" type="search" placeholder="Поиск по названию, категории или коду" aria-label="Поиск" value="'+esc(query)+'"><div class="chips">'+['',...groups()].map(g=>btn('group',name(g)||'Все',g===group?'on':'',g)).join('')+'</div><div id="list">'+list()+'</div>')+(zoom?'<button class="zoom" data-a="zoom" aria-label="Закрыть фото">'+photo(find(id).pic,'Фото номера')+'</button>':'')+'</main>'
  }
  function publish(){
  if(!draft.length||draft.some(d=>d.error))return
  if(draft.some(d=>find(d.ref).price!==d.before||!!find(d.ref).hidden!==d.hidden)){msg='Данные изменились. Сравните заново.';draft=[];return}
+ draft=draft.filter(d=>d.patch.price!=null?d.patch.price!==d.before:d.patch.hidden!==d.hidden)
+ if(!draft.length){msg='Этот прайс уже действует. Новая версия не создана.';return}
+ st.undo=draft.map(d=>({ref:d.ref,patch:d.patch,was:d.patch.price!=null?{price:d.before}:{hidden:d.hidden}}))
  draft.forEach(d=>patch(find(d.ref),d.patch));msg='Обновлено в демо · '+draft.length;save(msg+' · '+draft.map(d=>d.name+' '+(d.patch.price?rub(d.before)+' → '+rub(d.patch.price):d.patch.hidden?'стоп':'возврат')).join(', '));draft=[];copy=''
  }
  const oninput=e=>{if(e.target.id==='query'){query=e.target.value;page=24;$('#list').innerHTML=list()}else if(e.target.matches('textarea:not(#note)')){copy=e.target.value;if(draft.length){draft=[];let pos=e.target.selectionStart;render();$('textarea').focus();$('textarea').setSelectionRange(pos,pos)}}}
@@ -139,7 +147,14 @@ export function mount35(host,data,commit=()=>{},more=null){
  const b=e.target.closest('[data-a]');if(!b)return
  const {a,v}=b.dataset,x=find(id||v);msg=''
  if(a==='tab'){scenario='Обычный';tab=v;group=query=id='';page=24}
- if(a==='more')more?.()
+ if(a==='requests')return data.openRequests()
+ if(a==='more')return more?.()
+ if(a==='rules')return data.openRules()
+ if(a==='undo'&&st.undo){
+ const ok=st.undo.every(u=>Object.keys(u.patch).every(k=>(find(u.ref)[k]??false)===u.patch[k]))
+ if(ok){for(const u of st.undo)patch(find(u.ref),u.was);msg='Предыдущая версия восстановлена';st.undo=null;save(msg)}
+ else msg='После публикации эти строки изменились. Сравните с текущей версией.'
+ }
  if(a==='next'){slide=(slide+1)%['hero','room','restaurant','pool','spa','barnhouse','breakfast'].filter(k=>pics[k]).length}
  if(a==='group'){group=v;tab='Каталоги';query='';page=24}
  if(a==='moreRows')page+=24
@@ -159,17 +174,20 @@ export function mount35(host,data,commit=()=>{},more=null){
  else{patch(x,{price:p,cost:c===''?null:+c});save(x.name+' · '+rub(x.price)+' → '+rub(p));msg='Стоимость обновлена в демо'}
  }
  if(a==='hide'){patch(x,{hidden:!x.hidden});save(x.name+(x.hidden?' · возвращено':' · снято с продажи'))}
- if(a==='level'){if(!x.price)msg='Сначала подтвердите стоимость';else{patch(x,{level:+v});save(x.name+' · L'+v)}}
+ if(a==='level'){if(data.embedded&&+v===3&&!['Меню','Трансфер'].includes(x.group))msg='Нет API для этой услуги. Доступно согласование.';else if(!x.price)msg='Сначала подтвердите стоимость';else{patch(x,{level:+v});save(x.name+' · L'+v)}}
  if(a==='miss'){st.misses.push({ref:x.ref,price:x.price});msg='Отказ учтён в демо';save(x.name+' · нет мест')}
- if(a==='order'&&!reason(x)){
+ if(a==='order'&&!reason(x)&&data.embedded){
+ if(!x.price){msg='Сначала получите цену от отеля. Оформление без согласованной суммы недоступно.'}
+ else try{const res=data.request(x,level(x));st.orders=res.jobs;msg=res.label}catch(err){msg=err.message}
+ }else if(a==='order'&&!reason(x)){
  if(level(x)===1){window.open('https://cheposhpark.ru/','_blank','noopener');return}
- if(!st.orders.some(o=>o.ref===v&&!['Выполнено','Отменено'].includes(o.status))){
+ if(!st.orders.some(o=>o.ref===v&&!['Выполнено','Отменено','Возврат'].includes(o.status))){
  st.orders.unshift({id:st.orders.length+1,ref:v,name:x.name,price:x.price,cost:cost(x),level:level(x),status:level(x)===3?'Подтверждено':'Запрос отправлен'});save(x.name+' · '+st.orders[0].status);msg=st.orders[0].status+' · демо'}
  }
  if(['advance','cancel'].includes(a)){
  const o=st.orders.find(o=>o.id===+v),y=find(o.ref)
  if(a==='advance'&&o.status==='Запрос отправлен'&&(!o.price||y.hidden||y.price!==o.price))msg='Изменились условия или нет цены. Отмените запрос и согласуйте новый.'
- else if(!['Выполнено','Отменено'].includes(o.status)){o.status=a==='cancel'?'Отменено':o.status==='Запрос отправлен'?'Подтверждено':'Выполнено';save(o.name+' · '+o.status);msg=o.status+' · демо'}
+ else if(!['Выполнено','Отменено','Возврат'].includes(o.status)){o.status=a==='cancel'?'Отменено':o.status==='Запрос отправлен'?'Подтверждено':'Выполнено';save(o.name+' · '+o.status);msg=o.status+' · демо'}
  }
  render()
  if(['tab','detail','back','group'].includes(a)||msg)host.scrollIntoView({block:'start'})

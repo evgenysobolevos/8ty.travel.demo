@@ -98,7 +98,7 @@ export function mount26(root,opts){
    </article>
    <article class="agent">
    <header><b class="brand"><i></i>8ty Агент</b><small>Сценарий · демо</small></header>
-   <p class="date">СберПремьер · ${period} января</p>
+   <p class="date">Альтернативный сценарий · СберПремьер · ${period} января</p>
    <h2>${next}</h2><strong>${chosen?plus(p.net):g.status==='closed'?(result.latest?plus(result.latest.net):'На сверке'):plus(live.net)}</strong>
    <small>${g.status==='closed'?(result.latest?'После сверки · демо':'Оценка после проживания'):'Прогноз прироста маржи'}</small>
    <p>${detail}</p>

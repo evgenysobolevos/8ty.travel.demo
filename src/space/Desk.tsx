@@ -62,7 +62,7 @@ export function Desk(props:any){
  const audit=(fields:any,text:string)=>{
   save({...s,...fields,log:[{time:new Date().toISOString(),ref:'Сверка',text},...s.log]})
  }
- const [mode,set]=useState(origin===4?'Сверить меню':origin===2?'Поручения':'Спросить')
+ const [mode,set]=useState('Спросить')
  const [section,focus]=useState('План')
  const a=estimate(g), risks=blocks(g)
  const rub=(n:number)=>n.toLocaleString('ru-RU')+' ₽'

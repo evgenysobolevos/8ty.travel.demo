@@ -1,3 +1,4 @@
+import {investment} from './invest.mjs'
 import React,{useState} from 'react'
 import {Mountain, CalendarRange, Bot, ArrowUpRight, Clock, Building, Sparkles, Check, ShieldCheck, Banknote, Truck} from 'lucide-react'
 const rub=(v:number)=>Math.round(v).toLocaleString('ru-RU')+' ₽'
@@ -39,16 +40,36 @@ const equipment=[
  {name:'Уборка помещений',maker:'Pudu Robotics',icon:Bot,price:1600000,lease:48000,desc:'Проверить покрытие, перепады высот и доступность станции.'},
  {name:'Умный номер',maker:'SberDevices',icon:Sparkles,price:90000,lease:2900,desc:'Проверить сеть, совместимость и очистку данных после выезда.'}
 ]
-export function Equipment({photos}:any){
+export function Equipment({photos,s,save,nav,shift}:any){
  const [saving,changeSaving]=useState(21000)
  const [idx,choose]=useState(0),[months,m]=useState(36),[advance,a]=useState(20),[rate,r]=useState(18),[mode,set]=useState('Кредит')
  const current=equipment[idx]
- const monthly=(v:number)=>v*(1-advance/100)*(rate?(rate/1200)/(1-(1+rate/1200)**(-months)):1/months)
+ const [jobs,volume]=useState(shift?.next7?.bookings?Math.round(shift.next7.bookings*30/7):450)
+ const [checked,check]=useState(false),[unsafe,block]=useState(false),[manual,override]=useState(false),[leasePrice,leaseSet]=useState(current.lease)
+ const effect=idx===0&&!manual?jobs*55-12000:saving
+ const calc=(device:any,type:string)=>investment({price:device.price,months,advance,rate,mode:type,lease:device===current?leasePrice:device.lease,saving:effect})
+ const summary=calc(current,mode),floor=Math.ceil((summary.equivalent+12000)/55)
+ function stage(){
+  const entry={...summary,name:current.name,mode,idx,effect,jobs,status:checked&&!unsafe&&summary.net>0?'Готово к пилоту':'Нужна проверка'}
+  save({...s,deviceCase:entry,log:[{time:new Date().toISOString(),text:current.name+' · '+entry.status,ref:'Техника'},...s.log]})
+ }
+ const monthly=(p:number)=>calc(equipment.find(d=>d.price===p),'Кредит').payment
  return <><div className="bsBetween"><div className="bsRow">{['Кредит','Лизинг','Покупка'].map(x=><button key={x} className={mode===x?'bsSelected':''} onClick={()=>set(x)}>{x}</button>)}</div><small>Сценарии цен · без коммерческих предложений</small></div>
- <div className="bsGrid">{equipment.map(({icon:Icon,name,maker,price,lease},i)=><button key={maker} className="opDevice" aria-pressed={idx===i} onClick={()=>{choose(i);changeSaving([21000,28000,2500][i])}}>{photos?<img src={photos[i]} alt={maker}/>:<Icon size={50} strokeWidth={1.3}/>}<small>{maker} · {["Butlerbot W3","CC1","SberPortal"][i]}</small><b>{name}</b><strong>{rub(mode==='Покупка'?price:mode==='Лизинг'?lease:monthly(price))}{mode!=='Покупка'&&' / мес.'}</strong></button>)}</div>
+ <div className="bsGrid">{equipment.map(({icon:Icon,name,maker,price,lease},i)=><button key={maker} className="opDevice" aria-pressed={idx===i} onClick={()=>{choose(i);leaseSet(lease);check(false);block(false);override(false);changeSaving([21000,28000,2500][i])}}>{photos?<img src={photos[i]} alt={maker}/>:<Icon size={50} strokeWidth={1.3}/>}<small>{maker} · {["Butlerbot W3","CC1","SberPortal"][i]}</small><b>{name}</b><strong>{rub(mode==='Покупка'?price:mode==='Лизинг'?(i===idx?leasePrice:lease):monthly(price))}{mode!=='Покупка'&&' / мес.'}</strong></button>)}</div>
  <div className="bsBox"><h2>{current.name}</h2><p>{current.desc}</p>{photos&&<small>Фото · {["RobotXShop","PB Tech","Технопарк"][idx]} · иллюстрация класса устройства</small>}
  {mode==='Кредит'&&<div className="bsGrid">{([['Срок, мес.',months,12,60,m],['Аванс, %',advance,0,80,a],['Ставка, %',rate,0,40,r]] as const).map(([label,v,min,max,setValue])=><label key={label}>{label} · {v}<input type="range" min={min} max={max} value={v} onChange={e=>setValue(+e.target.value)}/></label>)}</div>}
  <div className="opRows"><div>Цена<b>{rub(current.price)}</b></div>{mode!=='Покупка'&&<><div>Аванс<b>{rub(current.price*(mode==='Лизинг'?0.2:advance/100))}</b></div><div>Всего<b>{rub(mode==='Кредит'?current.price*advance/100+monthly(current.price)*months:current.lease*36+current.price*.21)}</b></div></>}</div><small>{mode==='Лизинг'?'36 месяцев, 20% аванс, 1% выкуп.':mode==='Кредит'?'Аннуитет, без комиссий и страховки. Округление до рубля.':'Разовый платёж.'} Доступность поставки требует проверки.</small>
- <div className="vPayback"><div><small>Оценка выгоды · модель</small><h2>{rub(saving-(mode==='Кредит'?monthly(current.price):mode==='Лизинг'?current.lease:0))} / мес.</h2><p>{saving>0?'Окупаемость при покупке за свои средства · '+Math.ceil(current.price/saving)+' мес.':'При нулевой экономии покупка не окупается.'}</p></div>
- <label>Экономия после обслуживания · {rub(saving)}<input type="range" min={0} max={100000} step={1000} value={saving} onChange={e=>changeSaving(+e.target.value)}/><small>После ежемесячного платежа. Аванс, выкуп и разовые расходы учитывайте отдельно.</small></label></div></div></>
+ {idx===0&&<div><p>{shift?.next7?.bookings?'В снимке PMS '+shift.next7.bookings+' броней на ближайшие 7 дней. Стартовая модель — одна доставка на бронь с пересчётом на 30 дней.':'Количество доставок задаётся в модели.'} За доставку высвобождается 10 минут × 550 ₽/ч × 60% = 55 ₽. Обслуживание обходится в 12 000 ₽ в месяц.</p>
+ <label>Доставок в месяц · {jobs}<input aria-label="Доставок в месяц" type="range" min="0" max="2000" value={jobs} onChange={e=>{volume(+e.target.value);override(false)}}/></label>
+ <p>Порог окупаемости с учётом всех выплат — {floor} доставок в месяц. Время сотрудников даёт денежную экономию только при фактическом снижении расходов.</p></div>}
+ {mode==='Лизинг'&&<label>Платёж в месяц · {rub(leasePrice)}<input type="range" min="0" max="100000" step="500" value={leasePrice} onChange={e=>leaseSet(+e.target.value)}/></label>}
+ <details open={idx!==0}><summary>Указать экономию вручную</summary><label>После обслуживания · {rub(effect)} / мес.<input type="range" min="0" max="100000" step="500" value={Math.max(0,effect)} onChange={e=>{override(true);changeSaving(+e.target.value)}}/></label></details>
+ <div className="mkNumbers"><div><small>Первый взнос</small><b>{rub(summary.deposit)}</b></div><div><small>Каждый месяц</small><b>{rub(summary.payment)}</b></div><div><small>Выкуп</small><b>{rub(summary.end)}</b></div></div>
+ <h2>{rub(summary.net)} за {summary.length} мес.</h2><p>Экономия после обслуживания {rub(effect*summary.length)} − выплаты {rub(summary.total)}. {summary.net<=0?'Агент рекомендует отложить покупку.':'Агент предлагает проверить эффект на пилоте.'}</p>
+ <details><summary>Сравнить полную стоимость</summary>{['Кредит','Лизинг','Покупка'].map(m=>{const r=calc(current,m);return <p key={m}>{m} · {rub(r.total)} за {r.length} мес. · {rub(r.equivalent)} в среднем за месяц</p>})}<p>Сроки могут отличаться. Остаточная стоимость и дисконтирование исключены.</p></details>
+ <h3>Готовность к пилоту</h3><div className="vChips"><button aria-pressed={checked} onClick={()=>check(!checked)}>{checked?'Площадка проверена':'Подтвердить проверку'}</button><button aria-pressed={unsafe} onClick={()=>block(!unsafe)}>{idx===2?'Сеть недоступна':'Заснеженный маршрут'}</button></div>
+ <p>{unsafe?'Автоматизация заблокирована. Передаю задачу сотруднику.':checked?'Проверка отмечена в демо.':'Сначала проверьте условия установки на объекте.'}</p>
+ <div className="bsRow"><button className="bsPrimary" onClick={stage}>Сохранить расчёт</button><button onClick={()=>nav(6)}>Финансы ↗</button><button onClick={()=>nav(11)}>План смены ↗</button></div>
+ {s.deviceCase&&<p role="status">Сохранено · {s.deviceCase.name} · {s.deviceCase.status} · {rub(s.deviceCase.net)}. Демо без заказа.</p>}
+ </div></>
 }

@@ -23,8 +23,8 @@ export const active = (j) =>
   ["queued", "confirmed", "unknown"].includes(j.status);
 export function totals(s) {
   const sum = (f) => s.jobs.reduce((v, j) => v + f(j), 0);
-  const spent = sum((j) => j.cost),
-    held = sum((j) => j.hold);
+  const spent = sum((j) => j.cost)+(s.calls||[]).reduce((n,c)=>n+c.cost,0),
+    held = sum((j) => j.hold)+(s.calls||[]).reduce((n,c)=>n+(c.state==='held'?c.reserve:0),0);
   const splits = s.jobs.map(split);
   const hotel = splits.reduce((n, a) => n + a.hotel, 0);
   const direct = sum((j) =>
@@ -108,7 +108,7 @@ export function step(old, event, ctx = {}) {
           event.price < 10000000,
         "Проверьте цену",
       );
-      s.overrides[id] = { price: event.price, hidden: event.hidden };
+      s.overrides[id] = { ...s.overrides[id], price: event.price, hidden: event.hidden };
       entry(
         "Изменение витрины · " +
           event.name +
@@ -140,7 +140,7 @@ export function step(old, event, ctx = {}) {
         !s.jobs.some((j) => j.ref === id && active(j)),
         "Заявка уже есть в работе",
       );
-      const policy=s.rights?.[id]||s.mode;
+      const policy=Math.min(s.rights?.[id]||s.mode,item.level??3,event.cap??3);
       const auto =
         policy === 3 && ctx.allowed && item.auto && item.price <= s.limit;
       if (item.partner)
@@ -168,10 +168,12 @@ export function step(old, event, ctx = {}) {
         attributed: !!item.partner && s.invite === "opened",
         id: "T-" + ++s.serial,
         name: item.name,
+        group:item.group,
         ref: id,
         status,
         level,
         price: item.price,
+        directCost:item.cost??Math.round(item.price*.55),
         cost,
         paid: false,
         hold: status === "unknown" ? hold : 0,
@@ -194,6 +196,14 @@ export function step(old, event, ctx = {}) {
     default: {
       requireThat(order, "Заявка не найдена");
       const j = order;
+      if(type==='requote'){
+        const x=ctx.items?.find(a=>a.ref===j.ref)
+        requireThat(!ctx.closed&&x&&!x.hidden&&j.status==='queued'&&event.consent===true&&event.price===x.price&&x.price!==j.price&&Number.isSafeInteger(x.price)&&x.price>0,'Обновите условия и получите согласие гостя')
+        entry('Гость согласовал изменение '+j.price+' → '+x.price+' ₽',id)
+        j.price=x.price
+        j.directCost=x.cost??Math.round(.55*x.price)
+        break
+      }
       if (type === "pay") {
         requireThat(
           !j.paid && ["confirmed", "done"].includes(j.status),
@@ -221,8 +231,8 @@ export function step(old, event, ctx = {}) {
       );
       if (type === "accept")
         requireThat(
-          !ctx.closed && ctx.items?.some((x) => x.ref === j.ref && !x.hidden),
-          "Услуга скрыта. Согласуйте альтернативу.",
+          !ctx.closed && ctx.items?.some((x) => x.ref === j.ref && !x.hidden && x.price===j.price),
+          "Услуга скрыта или изменилась цена. Запросите новое согласие.",
         );
       j.status = next;
       j.hold = 0;

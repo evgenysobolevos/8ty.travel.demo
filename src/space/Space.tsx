@@ -7,6 +7,10 @@ import {respond} from './mission.mjs'
 import {usePulse} from "./Pulse"
 import {append,activeCase,resolve} from "./cowork.mjs"
 import Today from "./Today"
+import {catalogOrders,catalogRequest,awaitingQuote} from './catalogBridge.mjs'
+import {Authority,Audit,Roles} from './Authority'
+import {BusinessFinance} from './BusinessFinance'
+import {Market,Wallet as AgentWallet} from './Market'
 import {mount35} from './Profile35.mjs'
 import {Switcher, Trend, Timeline} from './Workday'
 import './refine.css'
@@ -136,22 +140,30 @@ function Revenue27(props:any){
   return <div style={{width:'100%',minWidth:0,gridColumn:'1 / -1'}} ref={host}/>
 }
 
-function Profile35({s,save,go,nav}:any){
+function Profile35({s,save,go,nav,query,allowed,closed}:any){
   const host=React.useRef<HTMLDivElement>(null)
-  const latest=React.useRef({s,save})
-  latest.current={s,save}
+  const latest=React.useRef({s,save,allowed,closed})
+  latest.current={s,save,allowed,closed}
   useEffect(()=>{
     if(!host.current)return
-    return mount35(host.current,{...data,overrides:s.overrides,pics:{hero:hotel,room,restaurant:food,breakfast:food,spa:data.spa||room,pool:hotel,...data.pics}},(snapshot:any)=>{
+    return mount35(host.current,{...data,overrides:s.overrides,embedded:true,query,profile:s.profile,meal:s.meal,byCar:s.byCar,
+    orders:catalogOrders(s),openRequests:()=>nav(2),openRules:()=>nav(8),
+    request:(x:any,l:number)=>{
+      const ctx=latest.current
+      const next=catalogRequest(ctx.s,x,l,ctx.allowed,ctx.closed)
+      ctx.s=next
+      ctx.save(next)
+      return {jobs:catalogOrders(next),label:next.log[0].text}
+    },pics:{hero:hotel,room,restaurant:food,breakfast:food,spa:data.spa||room,pool:hotel,...data.pics}},(snapshot:any)=>{
       const state=latest.current.s
       const overrides={...state.overrides}
       for(const [ref,p] of Object.entries<any>(snapshot.changes)){
-        if(!data.items.some((x:any)=>x.ref===ref))continue
+        if(!data.items.some((x:any)=>x.ref===ref)&&ref!=='BUFFET')continue
         overrides[ref]={...overrides[ref],...p}
       }
       const event=snapshot.events[0]
       const log=event?[{ref:"Меню",time:new Date().toISOString(),text:event.label},...state.log]:state.log
-      latest.current.save({...state,overrides,log})
+      const next={...state,profile:structuredClone({...snapshot,orders:[]}),overrides,log};latest.current.s=next;latest.current.save(next)
     },()=>go("Hotel"))
   },[])
   return <div style={{gridColumn:'1 / -1',minWidth:0}}>
@@ -167,12 +179,12 @@ export default function Space({ account, go, connect, act }: any) {
       return seed();
     }
   });
+  const meal=s.meal||'Не включён',car=!!s.byCar
   const [finder,find]=useState(false),[filter,setFilter]=useState('Все'),[origin,remember]=useState(0)
   const [rights,rightsSet]=useState<any>(s.rights||{})
   const [page, P] = useState(()=>document.querySelector('meta[name="8ty-commercial"]')?14:document.querySelector('meta[name="8ty-guests"]')?3:document.querySelector('meta[name="8ty-operations"]')?11:document.querySelector('meta[name="8ty-cowork"]')?1:0),
     [drawer, D] = useState(false),
     [query, Q] = useState(""),
-    [group, G] = useState(""),
     [pick, S] = useState<any>(null),
     [msg, M] = useState(""),
     [edit, E] = useState<any>(null),
@@ -184,13 +196,10 @@ export default function Space({ account, go, connect, act }: any) {
     [selected, W] = useState("2026-W52"),
     
     
-    [count, C] = useState(12),
 
-    [volume, V] = useState(600),
-    [lease, Z] = useState(35000),
     [reset, J] = useState(false);
   const write = account.integration?.permissions.includes("create");
-  const items = data.items.map((a: any) => ({
+  const items = [...data.items,...(stats?[{ref:"BUFFET",group:"Меню",category:"ЗАВТРАКИ",name:"Шведский стол",priceKop:195000}]:[])].map((a: any) => ({
     ...a,
     price: a.priceKop == null ? null : a.priceKop / 100,
     ...s.overrides[a.ref],
@@ -201,7 +210,7 @@ export default function Space({ account, go, connect, act }: any) {
     );
     return {
       ...a,
-      title: stats ? title : a.name,
+      title: a.name||title,
       slot,
       icon,
       auto: group === "Меню" || group === "Трансфер",
@@ -269,8 +278,6 @@ export default function Space({ account, go, connect, act }: any) {
     S(null);
     E(null);
     Q("");
-    G("");
-    C(12);
     T(false);
     J(false);
     window.scrollTo(0, 0);
@@ -283,12 +290,13 @@ export default function Space({ account, go, connect, act }: any) {
       M("Изменения доступны только до закрытия страницы");
     }
   }
+  const offerings=[...plans,...items.filter((x:any)=>!plans.some(a=>a.ref===x.ref))];
   function run(type: string, fields: any = {}) {
     try {
       const next = step(
         s,
         { type, ...fields },
-        { allowed: write && booking && !closed, closed, items: plans },
+        { allowed: write && booking && !closed, closed, items: offerings },
       );
       M(next.log[0].text);
       save(next);
@@ -344,8 +352,10 @@ export default function Space({ account, go, connect, act }: any) {
           </div>
           <div className="bsRow">
             {!guest &&
-              j.status === "queued" &&
-              action(j, "accept", "Подтвердить")}
+              j.status === "queued" && (awaitingQuote(j,offerings)
+             ? <button onClick={()=>nav(10)}>Запросить согласие гостя · {money(awaitingQuote(j,offerings).price)}</button>
+             : action(j, "accept", "Подтвердить"))}
+            {guest&&awaitingQuote(j,offerings)&&<button onClick={()=>run("requote",{id:j.id,price:awaitingQuote(j,offerings).price,consent:true})}>Согласиться с новой ценой · {money(awaitingQuote(j,offerings).price)}</button>}
             {!guest &&
               j.status === "unknown" &&
               action(j, "verify", "Сверить с симулятором")}
@@ -370,61 +380,6 @@ export default function Space({ account, go, connect, act }: any) {
     ) : (
       <p>Здесь появятся заявки из плана гостя.</p>
     );
-  const filters = (arr: any[], field: string) => (
-    <div className="bsRow bsFilters">
-      <label>
-        <Search size={18} />
-        <input
-          placeholder="Поиск"
-          aria-label="Поиск"
-          value={query}
-          onChange={(e) => {
-            Q(e.target.value);
-            C(12);
-          }}
-        />
-      </label>
-      <select
-        aria-label="Раздел"
-        value={group}
-        onChange={(e) => {
-          G(e.target.value);
-          C(12);
-        }}
-      >
-        <option value="">Все разделы</option>
-        {Array.from(new Set<string>(arr.map((a) => a[field]))).map((v) => (
-          <option key={v}>{v}</option>
-        ))}
-      </select>
-    </div>
-  );
-  const filtered = (arr: any[], field: string) =>
-    arr.filter(
-      (a) =>
-        (!group || a[field] === group) &&
-        [
-          a.name,
-          a.category,
-          a.solution,
-          a.goal,
-          a.id,
-          a.ref,
-          a.candidates?.join(" "),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(query.toLowerCase().trim()),
-    );
-  const tools = filtered(data.catalog, "stage");
-  const more = (arr: any[]) =>
-    arr.length > count ? (
-      <button onClick={() => C(count + 24)}>
-        Показать ещё · {arr.length - count}
-      </button>
-    ) : !arr.length ? (
-      <p>Нет совпадений. Измените запрос или раздел.</p>
-    ) : null;
   const jump = (n: number, text: string) => (
     <button className="bsPrimary" onClick={() => nav(n)}>
       {text}
@@ -451,6 +406,14 @@ export default function Space({ account, go, connect, act }: any) {
   function ask(q: string) {
     if(!q.trim())return
     q=q.trim().slice(0,2000)
+    if(/кошел[еёь]к|wallet|резерв.*connect|расход.*агент/i.test(q)){
+       const balance=totals(s)
+       answer([[q,'Для задач осталось '+balance.available/100+' ₽. Потрачено '+balance.spent/100+' ₽, в резерве '+balance.held/100+' ₽. '+(balance.held?'До повторного запроса проверьте ответ.':'Незакрытых резервов нет.'),6,'Проверить журнал']]);return
+    }
+    if(/окуп|робот|лизинг/i.test(q)&&s.deviceCase){
+       const d=s.deviceCase
+       answer([[q,d.name+' · '+d.mode+'. За '+d.length+' мес. выплаты '+money(d.total)+', результат '+money(d.net)+'. '+(d.net<=0?'Предлагаю отложить покупку.':d.status),7,'Пересчитать']]);return
+    }
     const mission=respond(s,g,q,crypto.randomUUID(),Date.now())
     if(mission){save(mission);return}
     const result=resolve(q,{stats,shift:data.shift,reports:data.reports,s,g,queue},current?.kind)
@@ -661,13 +624,16 @@ export default function Space({ account, go, connect, act }: any) {
         </div>
       )}
   </>)
-  const finance=(<>{figures}
+  const finance=(<>{figures}<AgentWallet {...{s,nav}}/>
       {stats&&<div className="bsBox"><div className="bsBetween"><h2>Оплата бронирований</h2><Mark>Срез PMS · 27 декабря</Mark></div>
       <div className="vMeter"><i style={{width:100*amount("paidRub")/amount("totalRub")+"%"}}/></div>
       <div className="bsBetween"><b>{(100*amount("paidRub")/amount("totalRub")).toFixed(1)}% оплачено</b><span>Разница · {money(amount("totalRub")-amount("paidRub"))}</span></div>
       <p>Разницу нужно сверить с заездами, отменами и выпиской. В неё входят будущие проживания.</p>
+      <details><summary>Как сверены брони</summary>
+      <p>По датам заезда · {fmt(stats.arrival.reduce((a:number,r:any)=>a+r.bookings,0))}. По датам создания · {fmt(stats.created.reduce((a:number,r:any)=>a+r.bookings,0))}. Без даты создания · {stats.missingCreatedAt.bookings} на {money(stats.missingCreatedAt.totalRub)}.</p>
+      <p>События отмен отсутствуют. Недели 42–49 по дате создания неполные. В неделе 37 по заездам оплаты выше суммы броней. Проверьте доплаты и корректировки в PMS.</p></details>
       {link("Проверить недели в продажах",()=>nav(14))}</div>}
-      {work}{report}<small className="bsKicker">Отдельно · тестовые услуги</small>
+      <BusinessFinance {...{s,save,nav}}/>{work}{report}<small className="bsKicker">Отдельно · тестовые услуги</small>
       <div className="bsGrid">
         <Metric
           label="Оплачено в демо"
@@ -795,9 +761,11 @@ export default function Space({ account, go, connect, act }: any) {
         </header>
         <article key={page}>
           {page!==0&&page!==1&&page!==11&&page!==12&&page!==3&&page!==14&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
+          {page===0&&s.calls?.some((c:any)=>c.state==="held")&&<div className="bsBox bsBetween"><div><b>Проверить ответы партнёров</b><p>До сверки не повторяю вызов. В резерве Connect {(s.calls.filter((c:any)=>c.state==="held").reduce((n:number,c:any)=>n+c.reserve,0)/100).toLocaleString("ru-RU")} ₽.</p></div><button onClick={()=>nav(5)}>К проверке</button></div>}
           {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
           {[1,11,12,14].includes(page)&&!legacy27&&<Revenue32 legacy={showLegacy27} {...{s,save}} compact={page!==12&&!revenueOpen} view={page===12?'attract':page===1?'agent':page===11?'ops':'sales'} toggle={(open:boolean)=>{setRevenueOpen(open);window.scrollTo(0,0)}}/>}
           {legacy27&&<Revenue27 {...{s,save}} compact={false} view="sales" toggle={()=>{showLegacy27(false);window.scrollTo(0,0)}}/>}
+          {page===11&&!revenueOpen&&s.deviceCase&&<div className="bsBox bsBetween"><div><b>{s.deviceCase.name} · {s.deviceCase.status}</b><p>До подтверждения пилота оставляю нагрузку на смене.</p></div><button onClick={()=>nav(7)}>Проверить технику</button></div>}
           {page===11&&!revenueOpen&&<Control {...{s,save,nav,g,stats,shift:data.shift,reports:data.reports,items,photo:data.dayPhotos,tab:opTab,openTab:showOperations}}/>}
           {page===12&&s.guests21?.draft?.length>0&&<div className="bsBox"><h2>Возврат гостей · {s.guests21.draft.length}</h2><p>Демо · сохранена аудитория с согласием. Рассылка на паузе.</p>{link("Открыть аудиторию",()=>{focusGuest("draft");nav(3)})}</div>}
           {page===12&&!legacy27&&<details className="bsBox"><summary>Архив · отдельная январская модель на шесть номеров</summary>{work}</details>}
@@ -944,101 +912,23 @@ export default function Space({ account, go, connect, act }: any) {
             </>
           )}
 
-          {page === 4 && <Profile35 {...{s,save,go,nav}}/>}
+          {page === 4 && <Profile35 {...{s,save,go,nav,query,allowed:write&&booking&&!closed,closed}}/>}
           {page === 5 && (
             <>
               <Plugins s={s} nav={nav} run={run} write={write} connect={connect} g={g} adjust={(patch:any)=>{if(g.status==='draft')saveGrowth({...g,...patch,version:g.version+1})}}/>
-              <div className="bsBox" id="guestServices">
-                <h2>Каталог решений для гостя</h2>
-                <p>
-                  {tools.length} решений · в подборке {s.tools.length}.
-                  Провайдеры требуют проверки. Уровни и себестоимость модельные.
-                  Внешние вызовы отключены.
-                </p>
-                {filters(data.catalog, "stage")}
-                {tools.slice(0, count).map((a: any) => (
-                  <details key={a.id}>
-                    <summary>
-                      <small>
-                        {a.stage} · {a.level}
-                      </small>
-                      <b>{a.solution}</b>
-                    </summary>
-                    <p>{a.candidates.join(" · ")}</p>
-                    <small>
-                      {a.goal} · {a.proof}
-                    </small>
-                    <p>
-                      ≈ {money(a.estimatedKop / 100)} за {a.unit} · Wallet{" "}
-                      {a.wallet} · Ledger {a.ledger}
-                    </p>
-                    <button onClick={() => run("tool", { id: a.id })}>
-                      {s.tools.includes(a.id)
-                        ? "Убрать из подборки"
-                        : "Добавить в подборку"}
-                    </button>
-                  </details>
-                ))}
-                {more(tools)}
-                {s.tools.length > 0 && (
-                  <div className="bsInset">
-                    <b>Подборка отеля</b>
-                    {data.catalog
-                      .filter((a: any) => s.tools.includes(a.id))
-                      .map((a: any) => (
-                        <p key={a.id}>
-                          {a.solution} · {a.candidates.join(", ")}
-                        </p>
-                      ))}
-                  </div>
-                )}
-              </div>
+              <Market {...{s,save,nav,run,catalog:data.catalog.map((x:any)=>x.id.startsWith('SIM-')?{...x,reserveKop:Math.ceil(x.estimatedKop*1.25),proof:'Тестовый ответ поставщика'}:x)}}/>
             </>
           )}
           {page === 6 && finance}
           {page === 7 && (
             <>
-              <Equipment photos={data.devices}/>
+              <Equipment photos={data.devices} {...{s,save,nav,shift:data.shift}}/>
               {link("Проверить экран от лица гостя",()=>nav(10))}
-              <div className="bsBox">
-                <h2>Отдельный расчёт · доставка</h2>
-                <p>
-                  Симуляция лизинга · 10 минут на доставку, час работы 550 ₽,
-                  замещается 60%, сервис 12 000 ₽ в месяц.
-                </p>
-                <label>
-                  Доставок в месяц · {volume}
-                  <input
-                    type="range"
-                    min="0"
-                    max="2000"
-                    step="10"
-                    value={volume}
-                    onChange={(e) => V(+e.target.value)}
-                  />
-                </label>
-                <label>
-                  Платёж в месяц · {money(lease)}
-                  <input
-                    type="range"
-                    min="0"
-                    max="100000"
-                    step="1000"
-                    value={lease}
-                    onChange={(e) => Z(+e.target.value)}
-                  />
-                </label>
-                <h3>{money(volume * 55 - 12000 - lease)} / мес.</h3>
-                <small>
-                  Без аванса и выкупа. Условия условные, запрос в банк не
-                  отправляется.
-                </small>
-              </div>
             </>
           )}
           {page === 8 && (
             <>
-              <div className="bsBox vRules">
+              <div className="bsBox vRules"><Roles s={s}/>
                 <h2>Услуги в поездке</h2>
                 <p>
                   Для проживания и скидок действуют отдельные правила Hotel
@@ -1102,7 +992,7 @@ export default function Space({ account, go, connect, act }: any) {
                     Сохранить правила
                   </button>
                   <Mark>Сейчас L{s.mode}</Mark>
-                </div>
+                </div><Authority {...{s,plans,mode,limit,budget,rights,allowed:write&&booking&&!closed,closed,save:(next:any)=>{save(next);U(2);rightsSet({});M("Автозаказы приостановлены")}}}/>
               </div>
               <div className="bsBox">
                 <h2>Системы отеля</h2>
@@ -1116,6 +1006,7 @@ export default function Space({ account, go, connect, act }: any) {
             </>
           )}
           {page===8&&work}
+          {page===9&&<Audit {...{s,nav}}/>}
           {page===9&&<Timeline {...{s,g,nav}}/>}
           {page === 9 && (
             <div className="bsBox">
@@ -1142,16 +1033,12 @@ export default function Space({ account, go, connect, act }: any) {
               )}
               <div className="bsBox">
                 <h2>{closed ? "Поездка завершена" : "План поездки"}</h2>
-                {!closed && !plans[1].hidden && (
-                  <div className="bsInset">
-                    <b>Утро 12 октября</b>
-                    <p>
-                      Завтрак в тариф не входит. В отеле можно позавтракать за{" "}
-                      {money(plans[1].price)} на человека. До выезда на
-                      экскурсию останется час.
-                    </p>
-                  </div>
-                )}
+                {!closed&&<div className="bsInset">
+                  <div className="bsRow"><label>Завтрак · <select aria-label="Тариф завтрака" value={meal} onChange={e=>save({...s,meal:e.target.value})}>{['Не включён','Включён','Уточнить'].map(x=><option key={x}>{x}</option>)}</select></label>
+                  <button aria-pressed={car} onClick={()=>save({...s,byCar:!car})}>{car?'Еду на машине ✓':'Еду на машине'}</button></div>
+                  <p>{meal==='Включён'?'Завтрак уже включён в тариф. Повторно платить не нужно.':meal==='Уточнить'?'Уточните питание на стойке. До проверки я не предложу платный завтрак.':plans[1].hidden?'Завтрак из меню временно недоступен.':'12 октября · завтрак по меню '+money(plans[1].price)+' на человека.'}</p>
+                  {car&&<p>Вместо трансфера — бесплатная парковка у верхней стойки регистрации.</p>}
+                </div>}
                 <p>
                   Время и доступность смоделированы. Цены ·{" "}
                   {stats
@@ -1160,7 +1047,7 @@ export default function Space({ account, go, connect, act }: any) {
                   .
                 </p>
                 {plans
-                  .filter((a) => !a.hidden && (!a.partner || s.partner))
+                  .filter((a) => !a.hidden && (!a.partner || s.partner)&&!(car&&a.group==="Трансфер")&&!(meal!=="Не включён"&&a.group==="Меню"))
                   .map(({ icon: Icon, ...a }) => (
                     <div key={a.ref} className="bsPlan">
                       <div className="bsSymbol">
@@ -1241,7 +1128,7 @@ export default function Space({ account, go, connect, act }: any) {
                 </p>
                 <button
                   onClick={() => {
-                    save(seed());
+                    save({...s,...seed(),profile:null,access:{},entries:[],calls:[],unmet:{},rights:{},bankDraft:null,deviceCase:null,meal:null,byCar:false});
                     L(7000);
                     B(100);
                     U(2);rightsSet({});
@@ -1293,7 +1180,7 @@ export default function Space({ account, go, connect, act }: any) {
                     </button>
                   </div>
                 )}
-                {(s.rights?.[pick.ref]||s.mode) === 3 &&
+                {Math.min(s.rights?.[pick.ref]||s.mode,pick.level??3) === 3 &&
                 write &&
                 booking &&
                 !closed &&
@@ -1309,7 +1196,7 @@ export default function Space({ account, go, connect, act }: any) {
                   </label>
                 ) : (
                   <p>
-                    {(s.rights?.[pick.ref]||s.mode) === 1
+                    {Math.min(s.rights?.[pick.ref]||s.mode,pick.level??3) === 1
                       ? "Для оформления обратитесь на стойку отеля. Мы запишем только выбор."
                       : "Сотрудник проверит доступность. Оплата отдельно."}
                   </p>
@@ -1330,7 +1217,7 @@ export default function Space({ account, go, connect, act }: any) {
                     }
                   }}
                 >
-                  {(s.rights?.[pick.ref]||s.mode) === 1
+                  {Math.min(s.rights?.[pick.ref]||s.mode,pick.level??3) === 1
                     ? "Оформлю сам"
                     : "Согласен на " + money(pick.price)}
                 </button>
