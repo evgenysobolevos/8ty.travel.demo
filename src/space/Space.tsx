@@ -7,7 +7,8 @@ import {respond} from './mission.mjs'
 import {usePulse} from "./Pulse"
 import {append,activeCase,resolve} from "./cowork.mjs"
 import Today from "./Today"
-import {HotelProfile, Switcher, Trend, Timeline} from './Workday'
+import {mount35} from './Profile35.mjs'
+import {Switcher, Trend, Timeline} from './Workday'
 import './refine.css'
 import {Desk} from "./Desk"
 import React, { useState, useEffect } from "react";
@@ -135,6 +136,29 @@ function Revenue27(props:any){
   return <div style={{width:'100%',minWidth:0,gridColumn:'1 / -1'}} ref={host}/>
 }
 
+function Profile35({s,save,go,nav}:any){
+  const host=React.useRef<HTMLDivElement>(null)
+  const latest=React.useRef({s,save})
+  latest.current={s,save}
+  useEffect(()=>{
+    if(!host.current)return
+    return mount35(host.current,{...data,overrides:s.overrides,pics:{hero:hotel,room,restaurant:food,breakfast:food,spa:data.spa||room,pool:hotel,...data.pics}},(snapshot:any)=>{
+      const state=latest.current.s
+      const overrides={...state.overrides}
+      for(const [ref,p] of Object.entries<any>(snapshot.changes)){
+        if(!data.items.some((x:any)=>x.ref===ref))continue
+        overrides[ref]={...overrides[ref],...p}
+      }
+      const event=snapshot.events[0]
+      const log=event?[{ref:"Меню",time:new Date().toISOString(),text:event.label},...state.log]:state.log
+      latest.current.save({...state,overrides,log})
+    },()=>go("Hotel"))
+  },[])
+  return <div style={{gridColumn:'1 / -1',minWidth:0}}>
+    <div ref={host}/>
+    <div className="bsRow"><button onClick={()=>nav(1)}>Обсудить в Cowork</button><button onClick={()=>nav(5)}>8ty Connect</button><button onClick={()=>nav(10)}>План поездки</button></div>
+  </div>
+}
 export default function Space({ account, go, connect, act }: any) {
   const [s, set] = useState(() => {
     try {
@@ -392,8 +416,7 @@ export default function Space({ account, go, connect, act }: any) {
           .toLowerCase()
           .includes(query.toLowerCase().trim()),
     );
-  const cms = filtered(items, "group"),
-    tools = filtered(data.catalog, "stage");
+  const tools = filtered(data.catalog, "stage");
   const more = (arr: any[]) =>
     arr.length > count ? (
       <button onClick={() => C(count + 24)}>
@@ -921,50 +944,7 @@ export default function Space({ account, go, connect, act }: any) {
             </>
           )}
 
-          {page === 4 && (
-            <>
-              <HotelProfile {...{items,account,go,group,photos:[hotel,room,food,...(data.spa?[data.spa]:[])],choose:(k:string)=>{G(k);Q("");C(12)}}}/>
-              <div className="bsBox vCatalog">
-                <div className="bsBetween"><h2>Каталоги услуг</h2><button onClick={()=>nav(1)}>Обновить прайс <ArrowUpRight size={16}/></button></div>
-                <small>{dataLabel} · цены и публикация меняются в демонстрации.</small>
-                {filters(items, "group")}
-                <small>Найдено · {cms.length}</small>
-                {cms.slice(0, count).map((a: any) => (
-                  <div className="bsOrder" key={a.ref}>
-                    <small>
-                      {a.group} · {a.category} {a.portionRaw}{" "}
-                      {a.capacity ? " · до " + a.capacity + " гостей" : ""}
-                    </small>
-                    <div className="bsBetween">
-                      <b>{a.name}</b>
-                      {a.price ? (
-                        <button onClick={() => E(a)}>
-                          {money(a.price)}
-                          <ChevronRight size={14} />
-                        </button>
-                      ) : (
-                        <small>
-                          {a.onRequest
-                            ? "По запросу"
-                            : a.group === "FAQ"
-                              ? "Тема FAQ"
-                              : "Карточка"}
-                        </small>
-                      )}
-                    </div>
-                    {a.hidden && <Mark>Скрыто</Mark>}
-                    {a.mediaCheck === "failed" && (
-                      <small>Проверить обложку в CMS</small>
-                    )}
-                    {plans.some((x) => x.ref === a.ref) && (
-                      <Mark>В плане поездки</Mark>
-                    )}
-                  </div>
-                ))}
-                {more(cms)}
-              </div>
-            </>
-          )}
+          {page === 4 && <Profile35 {...{s,save,go,nav}}/>}
           {page === 5 && (
             <>
               <Plugins s={s} nav={nav} run={run} write={write} connect={connect} g={g} adjust={(patch:any)=>{if(g.status==='draft')saveGrowth({...g,...patch,version:g.version+1})}}/>
