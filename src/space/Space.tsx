@@ -1,3 +1,4 @@
+import {mount27} from './revenue27.mjs'
 import Commercial26 from './Commercial26'
 import Guests21 from './Guests21'
 import {syncShift} from './autopilot.mjs'
@@ -98,6 +99,23 @@ const Metric = ({ label, value, hint }: any) => (
     <small>{hint}</small>
   </div>
 );
+function Revenue27(props:any){
+  const host=React.useRef<HTMLDivElement>(null)
+  const latest=React.useRef(props)
+  latest.current=props
+  React.useLayoutEffect(()=>mount27(host.current!,{
+    state:latest.current.s.revenue27,view:props.view,compact:props.compact,
+    open:()=>latest.current.toggle(true),exit:()=>latest.current.toggle(false),
+    persist:(next:any,version:number)=>{
+      const {s,save}=latest.current
+      if((s.revenue27?.v??1)!==version)return false
+      save({...s,revenue27:next})
+      return true
+    }
+  }),[props.compact,props.view])
+  return <div style={{width:'100%',minWidth:0,gridColumn:'1 / -1'}} ref={host}/>
+}
+
 export default function Space({ account, go, connect, act }: any) {
   const [s, set] = useState(() => {
     try {
@@ -183,8 +201,10 @@ export default function Space({ account, go, connect, act }: any) {
     t = totals(s);
   const dataLabel = stats ? "Срез отеля · 28 дек 2026" : "Пример · демоданные";
   const [guestFocus,focusGuest]=useState<any>(null)
+  const [revenueOpen,setRevenueOpen]=useState(false)
   const [opTab,showOperations]=useState(0)
   function nav(n: number,view?:number) {
+    setRevenueOpen(false)
     if(n!==3)focusGuest(null)
     if(n===11){
       const c=page===1?activeCase(s):null
@@ -732,11 +752,12 @@ export default function Space({ account, go, connect, act }: any) {
         <article key={page}>
           {page!==0&&page!==1&&page!==11&&page!==3&&page!==14&&<div className="vTop"><h1>{titles[page]}</h1><span>{page===10?'Гостевой режим':'Демо · без отправки'}</span></div>}
           {page===0&&<Today {...{stats,reports:data.reports,shift:data.shift,hotel,g,nav,queue,items,write,s,save,open,discuss,toggleMenu:()=>D(true)}}/>}
-          {page===11&&<Control {...{s,save,nav,g,stats,shift:data.shift,reports:data.reports,items,photo:data.dayPhotos,tab:opTab,openTab:showOperations}}/>}
+          {[1,11,14].includes(page)&&<Revenue27 {...{s,save}} compact={!revenueOpen} view={page===1?'agent':page===11?'ops':'sales'} toggle={(open:boolean)=>{setRevenueOpen(open);window.scrollTo(0,0)}}/>}
+          {page===11&&!revenueOpen&&<Control {...{s,save,nav,g,stats,shift:data.shift,reports:data.reports,items,photo:data.dayPhotos,tab:opTab,openTab:showOperations}}/>}
           {page===12&&s.guests21?.draft?.length>0&&<div className="bsBox"><h2>Возврат гостей · {s.guests21.draft.length}</h2><p>Демо · сохранена аудитория с согласием. Рассылка на паузе.</p>{link("Открыть аудиторию",()=>{focusGuest("draft");nav(3)})}</div>}
           {[12,13].includes(page)&&work}
-          {page===14&&<Commercial26 {...{stats,g,nav,saveGrowth}} daily={data.commercialDaily} />}
-          {page===1&&<Desk {...{pulse,run,items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
+          {page===14&&!revenueOpen&&<Commercial26 {...{stats,g,nav,saveGrowth}} daily={data.commercialDaily} />}
+          {page===1&&!revenueOpen&&<Desk {...{pulse,run,items,shift:data.shift,reports:data.reports,chat,ask,nav,queue,work,g,save,s,stats,origin,place:pages[origin][0],jobs}}/>}
           {page === 2 && (
             <>
               {Object.values(s.guests21?.states||{}).some((t:any)=>t.status==="staff")&&<div className="bsBox"><h2>Поручения из профилей · демо</h2>{Object.entries(s.guests21.states).filter(([,t]:any)=>t.status==="staff").map(([id,t]:any)=><div key={id}>{link(t.title,()=>{focusGuest(s.guests21.events.find((e:any)=>e.id===+id)?.guest);nav(3)})}</div>)}</div>}
