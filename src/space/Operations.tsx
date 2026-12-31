@@ -19,18 +19,34 @@ export function Operations({page,g,save,nav}:any){
  <label>Бюджет <select disabled={locked} value={g.limit} onChange={e=>adjust({limit:+e.target.value})}>{[0,20000].map(v=><option key={v} value={v}>{rub(v)}</option>)}</select></label>
  <button disabled={locked} onClick={()=>adjust({connected:!g.connected})}>{g.connected?'Имитировать сбой PMS':'Сверить остатки'}</button></div>
  <button onClick={()=>nav(12)}>К расчёту кампании →</button></div>
- if(page===13)return <>
+ if(page===13){
+ const order=g.supply
+ const required=Math.max(0,p.portions+4-9-3)
+ const shortfall=order?Math.max(0,required-order.received*6):required
+ const update=(received:number)=>adjust({supply:{count:order?.count??p.packs,received}})
+ const canBuy=!locked&&g.role==='owner'&&g.connected
+ return <>
   <div className="bsBox">{context}<h2>План на {p.nights} новых ночей</h2>
    <p>Прогноз для двух гостей с завтраком. На каждые две ночи заложен один выезд. Даты и фактические окна работ требуют сверки.</p>
-   <div className="vPlan"><div><small>Доп. завтраки</small><b>{p.portions} порций</b></div><div><small>Уборка</small><b>{p.work} мин</b></div><div><small>Резерв смены</small><b>{g.staff+g.extra-p.work} мин</b></div></div>
-   <div className="opRows">{[['Завтраки',p.portions+' порций'],['Уборка при выезде',p.visits+' × 40 мин'],['Помощь робота после контроля',(p.visits*40-p.work)+' мин'],['Нагрузка команды',p.work+' мин'],['Доступно',g.staff+g.extra+' мин']].map(([l,v])=><div key={l}><span>{l}</span><b>{v}</b></div>)}</div>
-   <div className="bsRow"><button disabled={locked} aria-pressed={g.robot} onClick={()=>adjust({robot:!g.robot,extra:0})}><Bot size={18}/>{g.robot?'Убрать робота':'Добавить робота'}</button><button onClick={()=>nav(7)}>Сравнить оборудование</button></div>
+   <div className="vPlan"><div><small>Порции к завтраку</small><b>{p.portions}</b></div><div><small>Уборка</small><b>{p.work} мин</b></div><div><small>{p.gap?'Не хватает':'Свободно'}</small><b>{Math.abs(g.staff+g.extra-p.work)} мин</b></div></div>
+   <div className="opRows">{[['Порции',p.portions],['Уборка при выезде',p.visits+' × 40 мин'],['Помощь робота после контроля',(p.visits*40-p.work)+' мин'],['Нагрузка команды',p.work+' мин'],['Доступно',g.staff+g.extra+' мин']].map(([l,v])=><div key={l}><span>{l}</span><b>{v}</b></div>)}</div>
+   <div className="bsRow"><button disabled={locked} aria-pressed={g.robot} onClick={()=>adjust({robot:!g.robot})}><Bot size={18}/>{g.robot?'Убрать робота':'Добавить робота'}</button><button onClick={()=>nav(7)}>Сравнить оборудование</button></div>
   </div>
   <div className="bsDuo"><div className="bsBox bsTint"><Clock3/><h2>{p.gap?'Не хватает '+p.gap+' мин':'Времени достаточно'}</h2>
-  <p>В учебной смене доступно {g.staff} минут. {g.labour?'Доп. время · '+g.labour+' ₽/ч.':'До 60 резервных минут без доплаты.'} График не изменён.</p>
-  {!locked&&(p.gap>0||g.extra>0)&&<button onClick={()=>adjust({extra:p.gap?g.extra+p.gap:0})}>{p.gap?'Добавить резерв':'Снять резерв'}</button>}</div>
-  <div className="bsBox"><small>Черновик закупки</small><h2>{p.packs} уп. по 6 порций</h2><p>Запас 4 порции. На складе 9, в пути 3. Потребность округлена вверх. Заказ поставщику не отправлен.</p></div></div>
-  <div className="bsRow">{primary('К кампании',12)}<button onClick={()=>nav(11)}>К шахматке</button></div></>
+  <p>План смены · {g.staff} мин + резерв {g.extra} мин. {g.labour?'Доп. время · '+g.labour+' ₽/ч.':'До 60 резервных минут без доплаты.'} График не изменён.</p>
+  {!locked&&(p.gap>0||g.extra>0)&&<button disabled={g.role!=='owner'||(!g.labour&&g.extra+p.gap>60)} onClick={()=>adjust({extra:p.gap?g.extra+p.gap:0})}>{p.gap?'Добавить резерв':'Снять резерв'}</button>}</div>
+  <div className="bsBox"><small>Закупка · учебная поставка</small>
+  <h2>{order?'Принято '+order.received+' из '+order.count+' уп.':p.packs+' уп. по 6 порций'}</h2>
+  <p>Потребность {p.portions} + запас 4 − склад 9 − в пути 3 = {p.portions-8}. К пополнению {required} порц.</p>
+  {!order&&p.packs>0&&<><p>Кухне нужно к 07:30. Поставка за 480 ₽/уп. опоздает на час. Выбрал доставку к 07:00 за 540 ₽/уп. Минимум 1 уп.</p>
+  <button disabled={!canBuy} onClick={()=>update(0)}>Заказать в демо · {rub(540*p.packs)}</button></>}
+  {order&&<><p>Сумма заказа {rub(order.count*540)}. Осталось получить {order.count-order.received} уп. Дефицит с учётом приёмки · {shortfall} порц.</p>
+  {order.received<order.count?<div className="bsRow">
+  {!order.received&&order.count>1&&<button disabled={!canBuy} onClick={()=>update(order.count-1)}>Не хватает одной упаковки</button>}
+  <button disabled={!canBuy} onClick={()=>update(order.count)}>{order.received?'Принять остаток':'Принять полностью'}</button></div>:shortfall>0?<p>Потребность выросла. Передайте на пересчёт закупщику.</p>:<p>Запас пополнен. Повторный заказ исключён.</p>}</>}
+  <small>{canBuy?'Без отправки поставщику и списаний.':'Сначала проверьте доступ владельца, остатки PMS и статус плана.'}</small></div></div>
+  <div className="bsRow">{primary('К расчёту продаж',14)}<button onClick={()=>nav(11,1)}>К шахматке</button></div></>
+ }
  if(page===12)return <>
   <div className="bsBox">{context}<h2>Заполнить свободные ночи</h2>
   <p>СберПремьер · модель прямой продажи. Выберите условия для сравнения с учётом реакции спроса на скидку.</p>

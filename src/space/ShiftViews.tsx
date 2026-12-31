@@ -4,8 +4,18 @@ import {names16,stages16,phase16} from './hotel16.mjs'
 import {ArrowRight,ChevronRight} from 'lucide-react'
 const signed=(n:number)=>(n>0?'+':'')+rub(n)
 function Lines({rows}:any){return <>{rows.map(([k,n]:any)=><div className="line16" key={k}><span>{k}</span><b>{n}</b></div>)}</>}
-export function Board16({a,x,v,send,choose,owner,talk,live,focus:dayIndex}:any){
- const [group,select]=useState(-1),[focus,show]=useState<any>(),[layer,switchTo]=useState(0)
+export function Board16({board,a,x,v,send,choose,owner,talk,live,focus:dayIndex}:any){
+ const restored=a.t.rooms.find((r:any)=>r.id===board?.room)
+ const [group,select]=useState(board?.group??-1),[focus,show]=useState<any>(restored?{r:restored,d:board.d}:null),[layer,switchTo]=useState<number>(board?.layer??0)
+ React.useEffect(()=>{
+   if(!restored)return
+   const frame=requestAnimationFrame(()=>{
+     const cell=document.querySelector<HTMLButtonElement>('.stock16 button[aria-pressed=true]')
+     cell?.focus({preventScroll:true})
+     cell?.scrollIntoView({block:'center',inline:'center'})
+   })
+   return ()=>cancelAnimationFrame(frame)
+ },[])
  const rows=group<0?a.t.rooms:a.t.rooms.filter((r:any)=>r.k===group)
  const tab=['Загрузка','Тариф','Потенциал','8ty','Услуги','Уборка','Риски']
  const offer=a.tasks.find((q:any)=>q.id==='offer')
@@ -24,11 +34,18 @@ export function Board16({a,x,v,send,choose,owner,talk,live,focus:dayIndex}:any){
  const all=rows.flatMap((r:any)=>a.t.days.map((d:any,i:number)=>details(r,i)))
  const occupied=all.filter((z:any)=>z.visit),gross=occupied.reduce((n:number,z:any)=>n+z.visit.price,0)
  const f=focus?details(focus.r,focus.d):null
+ const discussBoard=()=>{
+   const selection=f?'№ '+f.r.id+' · '+short(a.t.days[f.d])+' · '+f.basic+' · '+rub(f.visit?.price??f.r.price):'28 дек — 3 янв'
+   const category=group<0?'Все категории':rows[0].cat.name
+   const advice=!f?'Уточните номер и ночь для адресного решения.':f.visit?'Ночь уже занята. Не предлагайте её повторно.':f.open?'После выезда есть свободная ночь. Сначала подтвердите доступность в PMS.':'Для этой ночи нет выезда под продление. Оставьте её в продаже.'
+   const summary=advice+'\n\nСнимок модели · '+category+' · '+tab[layer]+'. Занято '+occupied.length+' из '+all.length+' ночей.\n\nПо всему отелю · '
+   talk(offer,false,'Продления · '+selection,{group,layer,room:f?.r.id,d:f?.d,summary})
+ }
  return <>
  <section><div className="line16"><h2>Фонд · 28 дек — 3 янв</h2><select aria-label="Категория размещения" value={group} onChange={e=>{select(+e.target.value);show(null)}}><option value="-1">Все 12 категорий</option>{a.t.rooms.filter((_:any,i:number)=>i%6===0).map((r:any)=><option key={r.k} value={r.k}>{r.cat.name}</option>)}</select></div>
  <p>{rows.length} условных номеров · {occupied.length} из {all.length} ночей · загрузка {percent(occupied.length,all.length)}. ADR {occupied.length?rub(gross/occupied.length):'—'}, RevPAR {rub(gross/all.length)}. Цены и распределение — модель.</p>
  <div className="pills16">{tab.map((l,i)=><button key={i} aria-pressed={i===layer} onClick={()=>switchTo(i)}>{l}</button>)}</div>
- {f&&<div className="note16"><b>№ {f.r.id} · {f.r.cat.name} · {short(a.t.days[f.d])}</b><p>{f.basic} · {rub(f.visit?.price??f.r.price)}. {f.r.cat.check?'Вместимость требует сверки. ':''}{f.open&&!f.ext?'Можно предложить ещё одну ночь по брони '+f.open.id+'. ':''}{f.guest?.service||''}</p><button onClick={()=>choose(f.r.cat.check?'catalog':f.open?'offer':f.b?'reach':'clean')}>К решению агента →</button><button onClick={()=>show(null)}>Закрыть</button></div>}
+ {f&&<div className="note16"><b>№ {f.r.id} · {f.r.cat.name} · {short(a.t.days[f.d])}</b><p>{f.basic} · {rub(f.visit?.price??f.r.price)}. {f.r.cat.check?'Вместимость требует сверки. ':''}{f.open&&!f.ext?'Можно предложить ещё одну ночь по брони '+f.open.id+'. ':''}{f.guest?.service||''}</p><button onClick={()=>choose(f.r.cat.check?'catalog':f.open?'offer':f.b?'reach':'clean')}>К решению агента →</button>{live&&<button onClick={discussBoard}>Обсудить выбор</button>}<button onClick={()=>show(null)}>Закрыть</button></div>}
  <div className="gridScroll16"><div className="stock16"><strong>Номер</strong>{a.t.days.map((d:string)=><strong className={a.t.days[dayIndex]===d?"picked18":""} key={d}>{short(d)}</strong>)}
  {rows.map((r:any)=><React.Fragment key={r.id}>{r.id%100===1&&<div className="category16">{r.cat.name}</div>}<b>№ {r.id}</b>{r.cells.map((b:any,d:number)=>{const u=details(r,d);return <button key={d} aria-label={r.id+' · '+short(a.t.days[d])+' · '+u.label} aria-pressed={f?.r.id===r.id&&f?.d===d} className={u.tone+(dayIndex===d?" picked18":"")+(layer===0&&d&&b&&b===r.cells[d-1]?' join16':'')} onClick={()=>show({r,d})}>{layer===0&&d&&b&&b===r.cells[d-1]?'·':u.label}</button>})}</React.Fragment>)}</div></div>
  <small>Выбор категории фильтрует таблицу. Решение ниже относится ко всему фонду. Модель не подтверждает наличие реальных мест.</small></section>
@@ -36,7 +53,7 @@ export function Board16({a,x,v,send,choose,owner,talk,live,focus:dayIndex}:any){
  <p>Нашёл {a.t.open.length} свободных ночей рядом с выездом. Предлагаю {a.rates.best.rate?'скидку '+a.rates.best.rate+'%':'оставить базовый тариф'}. Учитываю переменные расходы и скидку для гостей, которые продлили бы проживание сами.</p>
  <div className="prices16">{a.rates.grid.map((z:any)=><button key={z.rate} disabled={x.stage>0||x.blocked||!owner} aria-pressed={z.rate===a.offer.rate} onClick={()=>send('rate','offer',z.rate)}><small>{z.rate?'−'+z.rate+'%':'Без скидки'}</small><b>{signed(z.net)}</b><span>{z.nights} ночей</span><em>{z.rate===a.rates.best.rate?'Выбор агента':z.rate>15?'Выше лимита':''}</em></button>)}</div>
  <div className="note16">Прогноз {signed(a.offer.net)} · диапазон {signed(a.offer.low)} … {signed(a.offer.high)}. {(!live||offer.status==='done')&&x.stage>=2?'Получено в модели '+signed(v.lift)+'.':'Изменение скидки снимает прежний резерв.'}</div>
- <button onClick={()=>choose('offer')}>К решению →</button><button onClick={()=>talk(offer)}>Обсудить в Cowork ↗</button>
+ <button onClick={()=>choose('offer')}>К решению →</button><button onClick={()=>live?discussBoard():talk(offer)}>Обсудить в Cowork ↗</button>
  <details><summary>Как проверен прогноз</summary><p>Учебная история · четыре группы по 100 предложений на тариф для оценки конверсии, пятая для проверки. Средняя абсолютная ошибка {a.rates.mae.toFixed(1)} п. п. по пяти тарифам. Влияние спроса проверено при ±30%. Исторические результаты Чепоша по скидкам неизвестны.</p>
  {a.rates.grid.map((r:any)=><div key={r.rate} className="line16"><span>−{r.rate}% · {r.sample.slice(0,4).join(' / ')}</span><b>{Math.round(r.share*100)}% → {r.sample[4]}%</b></div>)}<p>Вычитается 4 500 ₽ за каждую занятую ночь и маржа {a.offer.base} ожидаемых естественных продлений. Возврат к ставке без скидки оставляет прирост нулевым.</p></details></section></>
 }
@@ -48,7 +65,7 @@ export function Guests16({inspect,stats,a,x,v,price,meal,photo,choose}:any){
  <p>{a.audience.length} броней без входа. {a.audience.length-a.sent} исключены по модельным данным о согласии, повторах и каналах. Исходная рассылка отеля остаётся на паузе.</p>
  {([['Кандидаты',a.audience.length],['Прошли проверки',a.sent],['Отправлено',v.sent.length],['Активировали',v.active.length],['Решили задачу',v.first],['Оплатили без возврата',v.actual.length]] as any).map(([l,n]:any)=><div className="funnel16" key={l}><span>{l}</span><i><em style={{width:100*n/Math.max(1,a.audience.length)+'%'}}/></i><b>{n}</b></div>)}
  <button onClick={()=>choose('reach')}>Открыть решение агента →</button></section>
- <section className="guest16"><img src={photo.breakfast} alt="Завтрак в Чепош Парке"/><div><small>Как увидит гость · пример</small><h2>Завтрак в отеле</h2><p>{meal?.name||'Уточнить доступность'} · {rub(price)}. Ресторан открыт для завтрака с 08:00 до 11:30. Проверить, входит ли завтрак в ваше проживание?</p><small>Цена из каталога. Тариф проверяется до заказа. Комиссия исключена из выбора.</small></div></section>
+ <section className="guest16"><img src={photo.breakfast} alt="Завтрак в Чепош Парке"/><div><small>Как увидит гость · пример</small><h2>Завтрак в отеле</h2><p>{meal?meal.name+" · "+rub(meal.price):"Уточните доступность в ресторане"}. Время подачи уточним у ресторана. Проверить, входит ли завтрак в ваше проживание?</p><small>{meal?.price!==price&&price>0?"Смена рассчитана по прежней цене "+rub(price)+". ":""}Тариф проверяется до заказа. Комиссия исключена из выбора.</small></div></section>
  <section><div className="line16"><h2>Как было в Чепоше</h2><small>История · весь период до среза</small></div>
  <Lines rows={[[ 'База отеля',stats.allTime.base],['Активировали',stats.allTime.activated],['Начали диалог',stats.allTime.dialog],['Обращения к боту',stats.allTime.requests],['Бот справился сам',stats.allTime.bot],['Помог сотрудник',stats.allTime.staff]]}/>
  <small>База и обращения считаются отдельно. Исторический отчёт включает другие даты и аудитории. Его нельзя напрямую сравнивать с конверсией учебной недели.</small></section>

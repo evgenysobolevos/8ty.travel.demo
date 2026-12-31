@@ -86,8 +86,8 @@ export function mount26(root,opts){
   <header><div><small class="eyebrow">${opts.nav?'Коммерческий обзор':'Чепош Парк　/　8ty Business Space'}</small><h1>Продажи</h1></div>
   ${button('source',model?'Демо · источник данных →':'PMS · 27 дек 2026 →','soft')}</header>
   <div class="summary">
-  ${card('totalRub',amount(o.total),num(o.bookings)+' подтверждённых броней')}
-  ${card('paidRub',amount(o.paid),o.ratio==null?'Нет базы для сравнения':pct(o.ratio)+' суммы броней')}
+  ${card('totalRub',rub(o.total),num(o.bookings)+' подтверждённых броней')}
+  ${card('paidRub',rub(o.paid),o.ratio==null?'Нет базы для сравнения':pct(o.ratio)+' суммы броней')}
   ${card('avg',field(o.avg,'avg'),'На одну бронь · весь срез')}
   </div>
   <div class="columns">
@@ -98,7 +98,7 @@ export function mount26(root,opts){
    </article>
    <article class="agent">
    <header><b class="brand"><i></i>8ty Агент</b><small>Сценарий · демо</small></header>
-   <p class="date">Альтернативный сценарий · СберПремьер · ${period} января</p>
+   <p class="date">Отдельный расчёт по номерному фонду · СберПремьер · ${period} января</p>
    <h2>${next}</h2><strong>${chosen?plus(p.net):g.status==='closed'?(result.latest?plus(result.latest.net):'На сверке'):plus(live.net)}</strong>
    <small>${g.status==='closed'?(result.latest?'После сверки · демо':'Оценка после проживания'):'Прогноз прироста маржи'}</small>
    <p>${detail}</p>
@@ -119,12 +119,12 @@ export function mount26(root,opts){
   if(index<0||index>=weeks.length){index=weeks.findIndex(r=>r.week===(axis==='arrival'?'2026-W53':'2026-W52'));if(index<0)index=weeks.length-1}
   const start=Math.max(0,Math.min(Math.floor(index/span)*span,weeks.length-span)),list=weeks.slice(start,start+span)
   const r=weeks[index],peak=Math.max(1,...list.map(t=>t[key]||0)),delta=trend26(weeks,index,key)
-  const caution=gapWeek(r.week)?'Неполный поток событий в октябре и ноябре.':r.paidRub>r.totalRub?'Оплата выше суммы брони. Нужна сверка.':r.week==='2026-W52'&&axis==='created'?'Срез до 18:25 МСК.':delta==null?'Нет сопоставимой недели.':(delta>0?'+':'')+pct(delta)+' к предыдущей неделе'+(r.fromDate>'2026-12-27'?' · будущие заезды':'')
+  const caution=gapWeek(r.week)?axis==='created'?'Создание броней · пропуски событий PMS.':'Для этих заездов сравнение скрыто из-за возможных пропусков.':r.paidRub>r.totalRub?'Оплата выше суммы брони. Нужна сверка.':r.week==='2026-W52'&&axis==='created'?'Срез до 18:25 МСК.':delta==null?'Нет сопоставимой недели.':(delta>0?'+':'')+pct(delta)+' к предыдущей неделе'+(r.fromDate>'2026-12-27'?' · будущие заезды':'')
   body.querySelector('#chart').innerHTML=`
   <div class="read"><div><small>${range(r)}</small><b>${field(r[key],key)}</b></div><div class="arrows">${button('prev','←','',!index)}${button('next','→','',index===weeks.length-1)}</div></div>
-  <div class="bars">${list.map((t,i)=>'<button data-id="bar:'+(start+i)+'" aria-label="'+range(t)+' · '+field(t[key],key)+'" aria-pressed="'+(r===t)+'" title="'+range(t)+' · '+field(t[key],key)+'"><span class="'+(gapWeek(t.week)?'gap':'')+'" style="height:'+Math.max(1,100*t[key]/peak)+'%"></span><small>'+((span===8||i%4===0)?dateLabel(t.fromDate):'')+'</small></button>').join('')}</div>
+  <div class="bars">${list.map((t,i)=>'<button data-id="bar:'+(start+i)+'" aria-label="'+range(t)+' · '+field(t[key],key)+'" aria-pressed="'+(r===t)+'" title="'+range(t)+' · '+field(t[key],key)+'"><span class="'+(axis==='created'&&gapWeek(t.week)?'gap':'')+'" style="height:'+Math.max(1,100*t[key]/peak)+'%"></span><small>'+((span===8||i%4===0)?dateLabel(t.fromDate):'')+'</small></button>').join('')}</div>
   <div class="caption">${caution}</div><div class="sub">${r.bookings} броней · оплачено ${rub(r.paidRub)} ${button('week','Подробнее →','plain')}</div>
-  ${span===99&&!model?'<small>Штриховка — период пропусков PMS</small>':''}`
+  ${!model?'<small>'+(axis==='created'?'Без даты создания ещё 2 подтверждения на 0 ₽. '+(list.some(t=>gapWeek(t.week))?'Штриховка — пропуски PMS.':''):'Срез по заездам. Отмены не учтены, возможны пропуски.')+'</small>':''}`
  }
  function plan(){
   const {pick,options}=advise26(scenario),p=pick.p
@@ -208,7 +208,7 @@ export function mount26(root,opts){
   if(k==='effect')return panel('Как считаем эффект','<p>Принёс — маржа фактических дополнительных продаж за вычетом скидок, расходов канала, обслуживания и возвратов относительно контрольной группы.</p><p>Сэкономил — подтверждённое снижение затрат при том же объёме работ. Минуты сотрудника без снижения расходов в рубли не переводим.</p><p>Все сверки из журнала кампаний учебные. Возможность отражает только модель кампании.</p>'+results26(g).entries.map(e=>row('Кампания № '+e.id+' · прогноз '+plus(e.forecast),plus(e.net))).join('')+button('plan','К расчёту','primary'))
   if(k==='source')return panel('Источники и сверка',model?'<p>Учебная серия. Для данных отеля требуется закрытая сборка с обезличенным срезом PMS.</p>':
   '<p>Срез владельца из PMS · 27 декабря 2026, 18:25 МСК. Включены будущие заезды. Подтверждения PAID и CONFIRMED учтены по одному разу.</p>'+row('Реальные брони',num(stats.declaredUnique||3826))+row('Подтверждено',num(overall.bookings))+row('Сумма броней',rub(overall.total))+row('Оплачено',rub(overall.paid))+row('Разница',rub(overall.diff))+
-  '<p>Разница включает будущие проживания. Просрочку без графика платежей определить нельзя. Даты оплат отсутствуют, поэтому график распределяет оплаты по броням.</p><p>Отмены не поступали. За недели 42–49 пропущена часть событий. У двух подтверждений без даты создания сумма нулевая. В разбивке создания недостаёт пяти заявок. Два разреза общей суммы не складываются.</p>'+button('weeks','Открыть недели','plain'))
+  '<p>Разница включает будущие проживания. Просрочку без графика платежей определить нельзя. Даты оплат отсутствуют, поэтому график распределяет оплаты по броням.</p><p>Данных об отменах нет. По дате создания за недели 42–49 пропущена часть событий. У двух подтверждений без даты создания сумма нулевая. В разбивке создания недостаёт пяти заявок. Два разреза общей суммы не складываются.</p>'+button('weeks','Открыть недели','plain'))
   if(k==='weeks')return panel('Все недели',seg(stats.created?.length?{arrival:'По заезду',created:'По созданию'}:{arrival:'По заезду'},axis,'table')+'<p>Брони · сумма · оплачено</p>'+rows.map((r,i)=>button('detail:'+i,range(r)+' · '+r.bookings+'<br>'+rub(r.totalRub)+' / '+rub(r.paidRub),'table')).join(''))
   if(k==='week'||k==='detail'){
    const r=k==='week'?weeks[index]:rows[+v]
@@ -259,6 +259,6 @@ strong{font-size:clamp(25px,3cqw,38px);letter-spacing:-.045em;line-height:1.15;d
 .today,.effect{margin-top:16px}.facts{margin-top:20px;justify-content:start}.facts>div{flex:1}.facts b{display:block;font-size:24px;letter-spacing:-.04em;margin-top:3px}.today>.plain{margin-top:14px}footer{margin-top:18px;justify-content:start}
 dialog{background:white;color:var(--ink);border:0;border-radius:24px;width:min(590px,96vw);padding:0 26px 26px;max-height:90dvh;box-shadow:0 24px 80px #18143326}dialog::backdrop{background:#12163255;backdrop-filter:blur(4px)}dialog header{position:sticky;top:0;background:white;z-index:2;padding:18px 0 12px;border-bottom:1px solid var(--line);margin-bottom:18px}dialog header button{color:var(--muted);padding:7px}dialog p,details{margin:16px 0}dialog h3{margin-top:10px}summary{cursor:pointer;color:var(--accent)}.line{border-bottom:1px solid var(--line);padding:10px 0}.grid{grid-template-columns:1fr 1fr}.grid select{display:block;width:100%;margin-top:5px}.comparison{margin:16px 0}.comparison>div{display:grid;grid-template-columns:15% 28% auto;gap:4px;padding:9px 12px;border-radius:12px}.comparison small{grid-column:2/4}.comparison .best{background:#edecff;color:#382bd0}.table{display:block;width:100%;border-bottom:1px solid var(--line);text-align:left}form{margin:20px 0}input{flex:1;min-width:0;cursor:text}.chips{justify-content:start;gap:6px}.chips button{background:#f3f4fc;font-size:14px}.chips button:hover{background:#e5e3fd}
 @container(max-width:850px){.columns{grid-template-columns:1fr}.agent{grid-row:1}.kpi,article{padding:18px}.kpi strong{font-size:23px}.summary{gap:8px}.agent .date{margin-top:15px}.agent p{margin:10px 0}.facts b{font-size:20px}}
-@container(max-width:630px){.summary{grid-template-columns:1fr 1fr}.kpi:first-child{grid-column:1/3}.kpi{border-radius:17px;padding:14px}.kpi strong{font-size:clamp(18px,5.3cqw,25px)}.kpi:first-child strong{font-size:32px}.kpi small,.kpi span{font-size:13px}.facts>div{min-width:42%}.bars button:nth-child(even) small{display:none}.bars small{font-size:11px}.sub{gap:3px}.agent strong{font-size:32px}.controls{gap:6px}.controls select{font-size:14px;padding:7px}.seg button{padding:7px 8px}.columns{gap:12px}.eyebrow{font-size:13px}dialog{padding:0 16px 18px}.soft{padding:8px 10px;font-size:13px}dialog h2{font-size:19px}}
+@container(max-width:630px){.summary .kpi:nth-child(2) strong{font-size:clamp(14px,4.6cqw,20px)}.summary{grid-template-columns:1fr 1fr}.kpi:first-child{grid-column:1/3}.kpi{border-radius:17px;padding:14px}.kpi strong{font-size:clamp(18px,5.3cqw,25px)}.kpi:first-child strong{font-size:32px}.kpi small,.kpi span{font-size:13px}.facts>div{min-width:42%}.bars button:nth-child(even) small{display:none}.bars small{font-size:11px}.sub{gap:3px}.agent strong{font-size:32px}.controls{gap:6px}.controls select{font-size:14px;padding:7px}.seg button{padding:7px 8px}.columns{gap:12px}.eyebrow{font-size:13px}dialog{padding:0 16px 18px}.soft{padding:8px 10px;font-size:13px}dialog h2{font-size:19px}}
 `
 

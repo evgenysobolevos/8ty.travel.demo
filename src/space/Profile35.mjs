@@ -34,7 +34,7 @@ export function mount35(host,data,commit=(_snapshot)=>{},more=null){
  if(data.overrides)for(const [k,v] of Object.entries(data.overrides))st.changes[k]={...st.changes[k],...v}
  if(data.embedded)st.orders=data.orders
  st.misses??=[]
- let group='',query='',id='',tab='Отель',draft=[],msg='',slide=0,scenario='Обычный',page=24,copy='',volatile=false
+ let importId=0;let group='',query='',id='',tab='Отель',draft=[],msg='',slide=0,scenario='Обычный',page=24,copy='',volatile=false
  const $=s=>root.querySelector(s),rows=()=>base.map(x=>({...x,...st.changes[x.ref]})),find=r=>rows().find(x=>x.ref===r)
  if(data.query&&find(data.query)){id=data.query;tab='Каталоги'}
  const btn=(act,label,c='',v='')=>'<button class="'+c+'" data-a="'+act+'" data-v="'+esc(v)+'">'+esc(label)+'</button>'
@@ -138,13 +138,29 @@ export function mount35(host,data,commit=(_snapshot)=>{},more=null){
  st.undo=draft.map(d=>({ref:d.ref,patch:d.patch,was:d.patch.price!=null?{price:d.before}:{hidden:d.hidden}}))
  draft.forEach(d=>patch(find(d.ref),d.patch));msg='Обновлено в демо · '+draft.length;save(msg+' · '+draft.map(d=>d.name+' '+(d.patch.price?rub(d.before)+' → '+rub(d.patch.price):d.patch.hidden?'стоп':'возврат')).join(', '));draft=[];copy=''
  }
- const oninput=e=>{if(e.target.id==='query'){query=e.target.value;page=24;$('#list').innerHTML=list()}else if(e.target.matches('textarea:not(#note)')){copy=e.target.value;if(draft.length){draft=[];let pos=e.target.selectionStart;render();$('textarea').focus();$('textarea').setSelectionRange(pos,pos)}}}
+ const oninput=e=>{importId++;if(e.target.id==='query'){query=e.target.value;page=24;$('#list').innerHTML=list()}else if(e.target.matches('textarea:not(#note)')){copy=e.target.value;if(draft.length){draft=[];let pos=e.target.selectionStart;render();$('textarea').focus();$('textarea').setSelectionRange(pos,pos)}}}
  const onchange=async e=>{
  if(e.target.matches('.scene')){scenario=e.target.value;render()}
- if(e.target.files?.length){const f=e.target.files[0];if(/\.(pdf|xlsx|jpg|png)$/i.test(f.name)){draft=[];copy='';msg='Для этого формата доступен пример распознавания. Нажмите «Пример обновления». Содержимое файла не читалось.'}else if(f.size>500000||!/[.](csv|txt|tsv)$/i.test(f.name))msg='Нужен CSV, TSV или TXT до 500 КБ';else review(await f.text());render()}
+if(e.target.files?.length){
+ const f=e.target.files[0],ticket=++importId
+ draft=[];copy=''
+ if(/\.(pdf|xlsx|jpg|png)$/i.test(f.name))msg='Для этого формата доступен пример распознавания. Нажмите «Пример обновления». Содержимое файла не читалось.'
+ else if(f.size>500000||!/[.](csv|txt|tsv)$/i.test(f.name))msg='Нужен CSV, TSV или TXT до 500 КБ'
+ else{
+   msg='Проверяю файл…';render()
+   try{
+     const content=await f.text()
+     if(ticket!==importId||!host.isConnected)return
+     if(!content.trim())msg='Файл пуст. Выберите прайс с позициями.'
+     else if(content.split(/\r?\n/).filter(v=>v.trim()).length>500)msg='Разделите прайс на файлы до 500 строк.'
+     else review(content)
+   }catch{if(ticket!==importId)return;msg='Не удалось прочитать файл. Выберите его заново.'}
+ }
+ render()
+}
  }
  const onclick=e=>{
- const b=e.target.closest('[data-a]');if(!b)return
+ const b=e.target.closest('[data-a]');if(!b)return;importId++
  const {a,v}=b.dataset,x=find(id||v);msg=''
  if(a==='tab'){scenario='Обычный';tab=v;group=query=id='';page=24}
  if(a==='requests')return data.openRequests()

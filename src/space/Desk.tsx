@@ -76,12 +76,19 @@ export function Desk(props:any){
  const [warning,warn]=useState('')
  const menu=items.filter((a:any)=>a.group==='Меню'&&a.price)
  const draft=s.menuDraft
+ const readId=useRef(0)
+ useEffect(()=>()=>{readId.current++},[])
+ function rejectMenu(message:string){
+   save({...latest.current,menuDraft:null})
+   warn(message)
+ }
  function preview(text:string){
+   readId.current++
   try{
    const rows=previewMenu(text,items)
-   save({...s,menuDraft:rows})
+   save({...latest.current,menuDraft:rows})
    warn(rows.length?'':'Цены совпадают. Изменений нет.')
-  }catch(e){warn((e as Error).message)}
+  }catch(e){rejectMenu((e as Error).message)}
  }
  function publish(){
   if(!draft?.length||warning)return
@@ -113,7 +120,7 @@ export function Desk(props:any){
     else delete rec[id]
     audit({quoteRecords:rec},label+' · '+(!row?'Возвращено на сверку':row.state==='excluded'?'Исключено из сверки':'Сверено вручную'))
   }}/>:<Review report={report} review={s.review?.key===report.key?s.review:null} progress={s.inReview?.key===report.key?s.inReview:null}
-    update={(checks:boolean[])=>{audit({inReview:{key:report.key,checks}},'Сверка в работе');panelSet('')}}
+    update={(checks:boolean[],amount:string)=>{audit({inReview:{key:report.key,checks,amount}},'Сверка в работе');panelSet('')}}
     finish={(risk:number)=>{audit({review:{key:report.key,risk},inReview:null},'Сверка · просрочено '+rub(risk));panelSet('')}}/>}
  </section></dialog>}
  <div className="cwBar">
@@ -129,7 +136,7 @@ export function Desk(props:any){
    {!chat.length?<Priorities ctx={props} select={select} choose={choose}/>:
     <div className="cwLine cwHead"><span><i className="cwOrb"/>{current.title}</span><small>{current.done?'Завершено':'Демо'}</small></div>}
     {!!chat.length&&<div className="vMessages" ref={end} role="log">
-     {[...chat].reverse().map(([q,r,n,name,rate,time]:any,i:number)=><div className="vTurn" key={i}><div>{q}</div><span><Sparkles size={16}/>8ty {time&&<small>{new Date(time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small>}</span>{i===chat.length-1&&recalculated&&name==='Открыть план'&&r.includes('Январь · модель')&&!r.endsWith(recalculated)?<><small className="update12">Пересчитал по текущим условиям</small><p aria-live="polite">{recalculated}</p><details className="past12"><summary>Исходный расчёт</summary><p>{r}</p></details></>:<p>{r}</p>}{i===chat.length-1&&<Chart key={current.id+current.kind} ctx={{...props,current}}/>}<button onClick={()=>action(n,name)}>{name}<ArrowRight size={15}/></button></div>)}
+     {[...chat].reverse().map(([q,r,n,name,rate,time]:any,i:number)=><div className="vTurn" key={i}><div>{q}</div><span><Sparkles size={16}/>8ty {time&&<small>{new Date(time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small>}</span>{i===chat.length-1&&recalculated&&name==='Открыть план'&&r.includes('Январь · модель')&&!r.endsWith(recalculated)?<><small className="update12">Пересчитал по текущим условиям</small><p aria-live="polite">{recalculated}</p><details className="past12"><summary>Исходный расчёт</summary><p>{r}</p></details></>:<p style={{whiteSpace:"pre-line"}}>{r}</p>}{i===chat.length-1&&<Chart key={current.id+current.kind} ctx={{...props,current}}/>}<button onClick={()=>action(n,name)}>{name}<ArrowRight size={15}/></button></div>)}
     </div>}
     {chat.length>0&&<button className="cwResult" onClick={()=>display(true)}>Открыть результат <ArrowRight size={15}/></button>}
     <form className="vWrite" onSubmit={e=>{e.preventDefault();submit()}}>
@@ -145,12 +152,15 @@ export function Desk(props:any){
     <TeamHub tasks={tasks}/>
     {tasks.length>0&&<div className="bsBox cwPending"><h2>Поручения команды · {tasks.length}</h2><small>На устройстве · без отправки</small>{tasks.map((c:any)=><button key={c.id} onClick={()=>choose(c.id)}><span>{c.task.title}<small>{c.task.owner} · {steps[stage(c.task)]} · {late(c.task,props.pulse.now)?'Просрочено':c.task.deadline?new Date(c.task.deadline).toLocaleString('ru-RU'):c.task.due}</small></span><ChevronRight size={16}/></button>)}</div>}
     <button onClick={()=>select('menu')}>Сверить меню</button>{work}<div className="bsBox"><h2>Обращения · {queue.length}</h2>{jobs(queue)}<button onClick={()=>nav(2)}>Разобрать заявки →</button></div></>}
-   {mode==='Сверить меню'&&<div className="bsBox"><FileSpreadsheet/><h2>Обновление прайса</h2><p>Загрузите CSV или TSV до 256 КБ. Код или точное название, затем цена в рублях через точку с запятой. Обработка на устройстве.</p>
+   {mode==='Сверить меню'&&<div className="bsBox"><FileSpreadsheet/><h2>Обновление прайса</h2><p>Каждый новый файл заменяет черновик. Загрузите CSV или TSV до 256 КБ. Код или точное название, затем цена в рублях через точку с запятой. Обработка на устройстве.</p>
    <div className="bsRow"><label className="deskLoad">Выбрать файл<input type="file" accept=".csv,.tsv,.txt" onChange={async e=>{
      const file=e.target.files?.[0];e.target.value=''
      if(!file)return
-     if(file.size>262144){warn('Файл больше 256 КБ');return}
-     try{preview(await file.text())}catch{warn('Не удалось прочитать файл')}
+     const id=++readId.current
+     if(file.size>262144){rejectMenu('Файл больше 256 КБ');return}
+     rejectMenu('Читаю новый файл…')
+     try{const data=await file.text();if(id===readId.current)preview(data)}
+     catch{if(id===readId.current)rejectMenu('Не удалось прочитать файл')}
    }}/></label>
    <button onClick={()=>preview(menu.slice(0,3).map((a:any,i:number)=>a.ref+';'+(a.price+(i===0?100:0))).join('\n'))}>Взять пример</button></div>
    <p role="status">{warning}</p>

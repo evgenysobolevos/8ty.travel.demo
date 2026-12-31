@@ -19,6 +19,11 @@ export const labels = {
   refunded: "Возврат",
   unknown: "Проверить у поставщика",
 };
+export function needsReview(s,j){
+  if(!['queued','unknown','confirmed','done'].includes(j.status))return false
+  if(j.group==='Трансфер')return !!s.byCar
+  return j.group==='Меню'&&(j.ref==='UI-001'||j.name?.toLowerCase().includes('завтрак')||j.slot==='12 октября · 09:00')&&['Включён','Уточнить'].includes(s.meal)
+}
 export const active = (j) =>
   ["queued", "confirmed", "unknown"].includes(j.status);
 export function totals(s) {
@@ -196,6 +201,7 @@ export function step(old, event, ctx = {}) {
     default: {
       requireThat(order, "Заявка не найдена");
       const j = order;
+      if(['pay','accept','requote','finish'].includes(type))requireThat(!needsReview(s,j),'Сначала сверьте изменения поездки с гостем')
       if(type==='requote'){
         const x=ctx.items?.find(a=>a.ref===j.ref)
         requireThat(!ctx.closed&&x&&!x.hidden&&j.status==='queued'&&event.consent===true&&event.price===x.price&&x.price!==j.price&&Number.isSafeInteger(x.price)&&x.price>0,'Обновите условия и получите согласие гостя')

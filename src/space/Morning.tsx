@@ -19,17 +19,21 @@ export function Week({report:r,review,open,progress}:any){
 }
 export function Review({report:r,review,progress,update,finish}:any){
  const [checks,tick]=useState<boolean[]>(review?[true,true,true]:progress?.checks||[false,false,false])
- const [amount,enter]=useState(review?String(review.risk):'')
+ const [amount,enter]=useState(review?String(review.risk):progress?.amount??'')
+ const [confirmed,confirm]=useState(false)
+ const above=Number(amount)>r.gap
+ const invalid=!!amount&&(!/^\d{1,10}$/.test(amount)||Number(amount)>r.week.totalRub)
  const labels=['Проверены отмены и изменения тарифов','Сверены поступления по каждой брони','Исключены платежи, срок которых ещё не наступил']
  return <>
  <p>28 декабря — 3 января · {r.week.bookings} броней. В PMS нет событий отмены. Итоговая разница может включать переплаты и будущие платежи.</p>
  <div className="moneyRows"><div>Брони<b>{rub(r.week.totalRub)}</b></div><div>Оплаты<b>{rub(r.week.paidRub)}</b></div><div>Разница по PMS<b>{rub(r.gap)}</b></div></div>
  <p>Сверьте данные с выпиской и условиями брони вне демо. Гостям ничего не отправится.</p>
  {labels.map((l,i)=><label className="mCheck" key={l}><input type="checkbox" checked={checks[i]} onChange={()=>tick(checks.map((v,k)=>k===i?!v:v))}/>{l}</label>)}
- <label className="mEntry">Просрочено по результатам сверки, ₽<input inputMode="numeric" placeholder="Введите сумму в рублях" value={amount} onChange={e=>enter(e.target.value.replace(/\s/g,''))}/></label>
- {amount&&!/^\d{1,10}$/.test(amount)&&<p role="alert">Укажите целое число от 0 до 9 999 999 999.</p>}
- <div className="bsRow">{!review&&<button onClick={()=>update(checks)}>Оставить в работе</button>}<button disabled={!validateReview(amount,checks)} className="bsPrimary" onClick={()=>finish(Number(amount))}>Записать итог</button></div>
- <p>Итог введён вручную. Хранится на этом устройстве отдельно от PMS. В черновике сохраняются только отметки.</p>
+ <label className="mEntry">Просрочено по результатам сверки, ₽<input inputMode="numeric" placeholder="Введите сумму в рублях" value={amount} onChange={e=>{confirm(false);enter(e.target.value.replace(/\s/g,''))}}/></label>
+ {invalid&&<p role="alert">Введите целую сумму от 0 до {rub(r.week.totalRub)} в пределах выбранных броней.</p>}
+ {above&&!invalid&&<label className="mCheck"><input type="checkbox" checked={confirmed} onChange={()=>confirm(!confirmed)}/>Просрочка выше разницы по PMS. Я проверил переплаты по другим броням.</label>}
+ <div className="bsRow">{!review&&<button disabled={invalid} onClick={()=>update(checks,amount)}>Оставить в работе</button>}<button disabled={invalid||(above&&!confirmed)||!validateReview(amount,checks)} className="bsPrimary" onClick={()=>finish(Number(amount))}>Записать итог</button></div>
+ <p>Итог введён вручную. Хранится на этом устройстве отдельно от PMS. Черновик сохраняет отметки и введённую сумму.</p>
  </>
 }
 export function Trend({report:r,plan,store}:any){

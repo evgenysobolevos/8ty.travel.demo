@@ -1,6 +1,6 @@
 import React,{useState} from 'react'
 import {step} from './state.mjs'
-import {net} from './market.mjs'
+
 export function Authority({s,plans,mode,limit,budget,rights,allowed,closed,save}:any){
  const draft={...s,mode,limit:Number(limit),rights:Object.fromEntries(Object.entries(rights).filter(([,v])=>v)),budget:Math.round(Number(budget)*100)}
  function preview(a:any){
@@ -16,25 +16,10 @@ export function Authority({s,plans,mode,limit,budget,rights,allowed,closed,save}
  <h3>Как сработают правила</h3><p>Проверка черновика без заказов и списаний.</p>
  {plans.map((a:any)=><div className="bsOrder" key={a.ref}><b>{a.name}</b><small>{preview(a)}</small></div>)}
  {!!active.length&&<p>Дополнительно подключены сервисы Connect · {active.length}. Их лимиты действуют отдельно.</p>}
- <button onClick={()=>save({...s,mode:2,rights:{},access:{},profile:{...s.profile,auto:false},log:[{time:new Date().toISOString(),text:'Автозаказы отеля и новые вызовы Connect остановлены',ref:'Полномочия'},...s.log]})}>Остановить автозаказы и отключить Connect</button>
- <small>Новые заказы перейдут сотруднику. Текущие заявки и резервы останутся до сверки. Кампании управляются в «Привлечении».</small>
+ <button onClick={()=>save({...s,mode:Math.min(2,s.mode),rights:Object.fromEntries(Object.entries(s.rights||{}).filter(([,v])=>v===1)),access:{},profile:{...s.profile,auto:false},log:[{time:new Date().toISOString(),text:'Автозаказы отеля и новые вызовы Connect остановлены',ref:'Полномочия'},...s.log]})}>Остановить автозаказы и отключить Connect</button>
+ <small>Режим L1 сохраняется. Автоматические заказы переходят на ручную проверку. Текущие заявки и резервы останутся до сверки. Кампании управляются в «Привлечении».</small>
  </div>
 }
-export function Audit({s,nav}:any){
- const [q,set]=useState('')
- const matches=s.log.filter((e:any)=>(e.text+' '+e.ref).toLowerCase().includes(q.trim().toLowerCase()))
- const n=net(s)
- return <div className="bsBox"><div className="bsBetween"><h2>Проверить действие</h2><button onClick={()=>nav(6)}>Маржа демо · {(n.hotel/100).toLocaleString('ru-RU')} ₽</button></div>
- <input type="search" aria-label="Поиск действия" placeholder="Номер задачи или действие" value={q} onChange={e=>set(e.target.value)}/>
- {matches.slice(0,6).map((e:any,i:number)=>{
- const job=s.jobs.find((j:any)=>j.id===e.ref),call=s.calls?.find((r:any)=>r.id===e.ref)
- const to=job?2:call?6:e.ref==='Техника'?7:e.ref==='Меню'?4:e.ref==='Финансы'?6:e.ref==='Полномочия'||e.text.startsWith('Правила')?8:5
- return <div className="bsOrder" key={i}><small>{new Date(e.time).toLocaleString('ru-RU')} · {e.ref}</small><div className="bsBetween"><b>{e.text}</b><button onClick={()=>nav(to)}>Проверить ↗</button></div>{(job||call)&&<button onClick={()=>set(e.ref)}>Вся цепочка · {e.ref}</button>}</div>
- })}
- {!matches.length&&<p>{q?'Измените запрос.':'Здесь появятся заказы и действия агента.'}</p>}</div>
-}
-
-
 export function Roles({s}:any){
  const [role,set]=useState('Сотрудник кухни')
  return <details><summary>Что доступно сотруднику</summary>

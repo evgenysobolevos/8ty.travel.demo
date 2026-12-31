@@ -26,27 +26,32 @@ function Score({stats,open,nav}:any){
  const [axis,set]=useState('arrival'),[idx,pick]=useState(7)
  const rows=stats[axis].filter((r:any)=>r.fromDate&&r.week<='2026-W52').slice(-8)
  const row=rows[idx],max=Math.max(...rows.flatMap((r:any)=>[r.totalRub,r.paidRub]))
- const short=idx<5
+ const short=axis==='created'&&idx<5
  return <section className="dayCard dayScore">
   <div className="dayFlex"><h2>Бронирования</h2><button onClick={()=>nav(14)} aria-label="Открыть продажи"><ArrowUpRight size={19}/></button></div>
   <div className="daySwitch">{[['arrival','По заезду'],['created','По созданию']].map(([id,l])=><button key={id} aria-pressed={axis===id} onClick={()=>set(id)}>{l}</button>)}</div>
   <div className="dayAmount" aria-live="polite"><strong>{rub(row.totalRub)}</strong><small>{row.bookings} броней</small></div>
   <div className="dayPeriod">Неделя с {date(row.fromDate)} · {short?'неполные данные':idx===7?'до 27 дек., 18:25':'2026'}</div>
-  <div className="dayPlot">{rows.map((r:any,i:number)=><button key={r.week} onClick={()=>pick(i)} aria-pressed={i===idx} aria-label={'Неделя с '+date(r.fromDate)+', '+rub(r.totalRub)} title={date(r.fromDate)+' · '+rub(r.totalRub)} className={i<5?'partial':''}>
+  <div className="dayPlot">{rows.map((r:any,i:number)=><button key={r.week} onClick={()=>pick(i)} aria-pressed={i===idx} aria-label={'Неделя с '+date(r.fromDate)+', '+rub(r.totalRub)} title={date(r.fromDate)+' · '+rub(r.totalRub)} className={axis==='created'&&i<5?'partial':''}>
     <span><i style={{height:r.totalRub/max*100+'%'}}/><i style={{height:r.paidRub/max*100+'%'}}/></span>
     <small>{date(r.fromDate).split(" ")[0]} <em className="dayMonth">{date(r.fromDate).split(" ")[1]}</em></small>
    </button>)}</div>
   <div className="dayKey"><span>Брони</span><span>Оплачено {rub(row.paidRub)}</span><button aria-label="Качество данных" onClick={()=>open('sources')}><Info size={16}/></button></div>
-  <div className="dayNote">Штриховка — неполные данные. Отмены не учтены.</div>
+  <div className="dayNote">{axis==='created'?'Штриховка — пропуски в данных за 2 ноября – 6 декабря. ':'Срез по датам заезда. '}Отмены не учтены.</div>
  </section>
 }
 
 export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write,s,save,open,toggleMenu,discuss}:any){
- const [panel,set]=useState(''),[text,edit]=useState(s.frontDesk?.text||greeting)
+ const saved=s.frontDesk
+ const offer=items.find((x:any)=>x.ref===saved?.ref)
+ const stale=!saved&&!!s.expiredGreeting
+ const readyText=stale?greeting:saved?.text||greeting
+ const [source,bind]=useState<any>(stale?null:offer)
+ const [panel,set]=useState(''),[text,edit]=useState(readyText)
  const [copied,mark]=useState(''),[tested,test]=useState(false)
  const reception=s.homeFocus==='shift'
  const pending=open.filter((j:any)=>j.status==='confirmed')
- const prepared=s.frontDesk?.date===shift?.observed&&!!s.frontDesk
+ const prepared=!!saved&&!stale
  const base=brief({queue,shift,g,draft:s.menuDraft,prepared,reception,unconfirmed:pending})
  const report=weekly(stats,shift)
  const manager=!!report&&!reception
@@ -65,8 +70,9 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
  const entries=[...g.events.map((e:any)=>({...e,target:12})),...s.log.map((e:any)=>({...e,target:e.ref==='Стойка'?0:9}))].sort((a,b)=>+new Date(b.time)-+new Date(a.time))
  const title:any={proof:'Продажи из диалогов',handover:'Передача смены',mix:'Заезды с 28 декабря по 3 января',balance:'Сверка оплат',trend:'Динамика и план',welcome:'Приветствие для стойки',week:'Заезды на семь дней',sources:'Откуда данные',growth:'Свободные ночи',shift:'Сводка смены',agent:'Обращения к агенту',actions:'План смены'}
  const action=(task:any)=>task.page===null?set(task.key):task.key==='growth'&&g.status==='draft'?set('growth'):nav(task.page)
- const close=()=>{set('');mark('');test(false);edit(s.frontDesk?.text||greeting)}
+ const close=()=>{set('');mark('');test(false);edit(readyText);bind(stale?null:offer)}
  const prepare=(meal:any)=>{
+  bind(meal)
   edit('Добро пожаловать в Чепош Парк! Давайте проверим, входит ли завтрак в ваш тариф. Если нет, могу предложить «'+meal.name+'» за '+rub(meal.price)+'. Показать меню и план поездки в 8ty?')
   set('welcome')
  }
@@ -74,7 +80,7 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
   const value=text.trim()
   if(!value)return
   const time=new Date().toISOString()
-  save({...s,frontDesk:{text:value,date:shift?.observed,time},log:[{ref:'Стойка',time,text:'Приветствие сохранено для смены · без отправки'},...s.log]})
+  save({...s,expiredGreeting:null,frontDesk:{reviewed:true,text:value,date:shift?.observed,time,ref:source?.ref,price:source?.price},log:[{ref:'Стойка',time,text:'Приветствие сохранено для смены · без отправки'},...s.log]})
   set('');mark('')
  }
  async function copy(){
@@ -109,7 +115,7 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
    'В первую очередь — '+(lead?.title||'нет срочных задач'),
    manager&&(review?'По ручной сверке просрочено '+rub(review.risk):'Разница по PMS за неделю '+rub(report.gap)+'. Сроки оплаты требуют проверки.'),
    manager&&quotes.length>0&&('Диалоги · осталось проверить '+proof.open+' на '+cash(proof.pending)+(proof.closed?'. По ручной сверке оплачено за вычетом возвратов '+cash(proof.net):'')),
-   prepared?'Приветствие для стойки готово.':'Приглашения на паузе.',
+   prepared?'Приветствие для стойки готово.':'Приветствие требует проверки.', 'Рассылка приглашений на паузе.',
    'Демо · в очереди '+queue.length+', ждут исполнения '+pending.length+'.'
  ].filter(Boolean).join('\n')
  const result=s.jobs.filter((j:any)=>j.status==='done'&&j.level===3).length
@@ -119,7 +125,7 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
     <div className="dayIdentity">
      <button className="dayStamp" onClick={()=>set('sources')}><CalendarDays size={16}/>{shift?'Пн, 28 декабря 2026':'Учебная смена'}<Info size={14}/></button>
      <h1>Чепош Парк</h1>
-     <span>{shift?'Срез отеля · МСК':'Демонстрационные данные'}　·　Без отправки</span>
+     <span>{shift?'Снимок смены · МСК':'Демонстрационные данные'}　·　Без отправки</span>
     </div>
     <div className="dayShift">{metrics.map(([Icon,l,v]:any)=><button key={l} onClick={()=>nav(3)}><span><Icon size={16}/>{l}</span><b>{v}</b></button>)}</div>
    </div>
@@ -159,6 +165,7 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
     <button className="dayJump" onClick={()=>nav(11)}><CalendarRange/><span>Шахматка<small>Открыть учебную неделю</small></span><ChevronRight/></button>
    </section>}
    </div>
+   {stale&&<div className="dayPrepared dayPaused" role="status"><span>Условия изменились. Проверьте приветствие перед началом смены.</span><button onClick={()=>set('welcome')}>Проверить текст</button></div>}
    {prepared&&<div className="dayPrepared"><Check size={18}/><span>Приветствие готово · сохранено на этом устройстве</span><button onClick={()=>set('welcome')}>Открыть</button></div>}
    <div className={!reception&&stats?'dayMain valSecond':''}>
    {!reception&&stats&&<Score stats={stats} open={set} nav={nav}/>}
@@ -187,7 +194,7 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
       <p>В отчёте приглашений за семь дней — {shift.next7.bookings} броней. Это отдельная выборка за 28 декабря. Без списка идентификаторов причину расхождения установить нельзя.</p>
       <button className="bsPrimary" onClick={()=>set('balance')}>Сверить оплаты</button>
     </>}
-    {panel==='balance'&&manager&&<Review {...{report,review,progress}} update={(checks:boolean[])=>record({inReview:{key:report.key,checks}},'Сверка оплат в работе · локально')} finish={(risk:number)=>record({inReview:null,review:{key:report.key,risk}},'Ручная сверка · просрочено '+rub(risk))}/>}
+    {panel==='balance'&&manager&&<Review {...{report,review,progress}} update={(checks:boolean[],amount:string)=>record({inReview:{key:report.key,checks,amount}},'Сверка оплат в работе · локально')} finish={(risk:number)=>record({inReview:null,review:{key:report.key,risk}},'Ручная сверка · просрочено '+rub(risk))}/>}
     {panel==='trend'&&manager&&<Trend {...{report,plan}} store={(value:number)=>{save({...s,weekGoal:{day:report.week.fromDate,value}});close()}}/>}
     {panel==='growth'&&<>
      <p>Учебная шахматка · январь. Свободно {model.free} из {model.fund} ночей. Из них {model.organic} ожидаются без акции.</p>
@@ -198,8 +205,9 @@ export default function Today({stats,reports,shift,hotel,g,nav,queue,items,write
     </>}
     {panel==='welcome'&&<>
      <p>Для устного приветствия на стойке. Рассылка отключена. Текст останется на этом устройстве.</p>
+     {stale&&<details><summary>Предыдущая версия · снята с использования</summary><p>{s.expiredGreeting.text}</p></details>}
      <textarea aria-label="Текст приветствия" maxLength={700} value={text} onChange={e=>{edit(e.target.value);mark('')}}/>
-     <div className="dayFlex"><button onClick={()=>{edit(greeting);mark('')}}>Вернуть пример</button><small>{text.length} / 700</small></div>
+     <div className="dayFlex"><button onClick={()=>{edit(greeting);bind(null);mark('')}}>Вернуть пример</button><small>{text.length} / 700</small></div>
      <div className="bsRow"><button className="bsPrimary" disabled={!text.trim()} onClick={saveGreeting}>Сохранить для смены</button><button disabled={!text.trim()} onClick={copy}><Copy size={16}/>Копировать</button></div>
      <small role="status">{copied}</small>
     </>}

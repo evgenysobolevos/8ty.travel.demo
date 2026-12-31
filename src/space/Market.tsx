@@ -28,11 +28,11 @@ export function Market({s,save,catalog,nav,run}:any){
  return <section className="market" id="guestServices">
  <div className="bsBetween"><h2>Сервисы для гостей</h2><button onClick={()=>nav(6)}>Доступно {fmt(totals(s).available)} ↗</button></div>
  <p>{catalog.length} решений · тестовый доступ. Внешние вызовы и платежи отключены.</p>
- <div className="mkFind"><Search size={19}/><input aria-label="Поиск сервиса" placeholder="Задача, компания или код" value={q} onChange={e=>{query(e.target.value);filter('Все');pick('');expand(12)}}/>
+ <div className="mkFind"><Search size={19}/><input aria-label="Поиск сервиса" placeholder="Услуга, компания или код" value={q} onChange={e=>{query(e.target.value);filter('Все');pick('');expand(12)}}/>
  <select value={stage} aria-label="Этап поездки" onChange={e=>{select(e.target.value);filter('Все');pick('')}}><option value="">Вся поездка</option>{Array.from(new Set<string>(catalog.map((x:any)=>x.stage))).map(t=><option key={t}>{t}</option>)}</select></div>
  <div className="vChips">{modes.map(m=><button key={m} aria-pressed={m===group} onClick={()=>{filter(m);pick('');query('');select('');expand(12)}}>{m}</button>)}<small>{visible.length}</small></div>
  {msg&&<p role="status">{msg}</p>}
- {pending.length>0&&<div className="bsBox"><b>Ждут сверки · {pending.length}</b>{pending.map((r:any)=><div className="bsBetween" key={r.id}><button onClick={()=>pick(r.tool)}>{r.name} · {fmt(r.reserve)}</button><button onClick={()=>act(catalog.find((a:any)=>a.id===r.tool),'release',r.id)}>Снять резерв</button></div>)}</div>}
+ {pending.length>0&&<div id="connectPending" className="bsBox"><b>Ждут сверки · {pending.length}</b>{pending.map((r:any)=><div className="bsBetween" key={r.id}><button onClick={()=>pick(r.tool)}>{r.name} · {fmt(r.reserve)}</button><button onClick={()=>act(catalog.find((a:any)=>a.id===r.tool),'release',r.id)}>Снять резерв</button></div>)}</div>}
  {selected&&<div className="bsBox mkFocus">
  <div className="bsBetween"><small>{selected.id} · {selected.stage}</small><button onClick={()=>pick('')}>Закрыть</button></div>
  <h2>{selected.solution}</h2><p>{selected.goal} · {selected.candidates.join(' / ')}</p>

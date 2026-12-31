@@ -179,3 +179,4 @@
 @media(max-width:760px){.bs.v4 button.valScroll{display:flex;align-self:start;margin:0 0 15px}}
 .valIdeas button b{flex-shrink:0}
 @container(max-width:295px){.bs.v4 .valIdeas button small{font-size:11px}.bs.v4 .valIdeas button{font-size:14px}.valIdeas button>svg{display:none}}
+.bs.v4 .dayPrepared.dayPaused{color:#7b4700;background:#fff2d6}.bs.v4 .dayPaused button{flex-shrink:0}@media(max-width:550px){.bs.v4 .dayPaused{align-items:flex-start;flex-direction:column}.bs.v4 .dayPaused button{margin-left:0}}

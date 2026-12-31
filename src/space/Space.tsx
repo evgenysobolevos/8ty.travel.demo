@@ -8,7 +8,9 @@ import {usePulse} from "./Pulse"
 import {append,activeCase,resolve} from "./cowork.mjs"
 import Today from "./Today"
 import {catalogOrders,catalogRequest,awaitingQuote} from './catalogBridge.mjs'
-import {Authority,Audit,Roles} from './Authority'
+import {reconcileWelcome} from './morning.mjs'
+import {needsReview} from './state.mjs'
+import {Authority,Roles} from './Authority'
 import {BusinessFinance} from './BusinessFinance'
 import {Market,Wallet as AgentWallet} from './Market'
 import {mount35} from './Profile35.mjs'
@@ -116,8 +118,9 @@ function Revenue32(props:any){
     persist:(next:any,version:number)=>{
       const {s,save}=latest.current
       if((s.revenue32?.v??1)!==version)return false
-      save({...s,revenue32:next})
-      return true
+      const text=next.events?.[0]?.text||'Обновлён коммерческий план'
+      const ref=JSON.stringify(next.acquisition)!==JSON.stringify(s.revenue32?.acquisition)?'Привлечение':'Тарифы'
+      return save({...s,revenue32:next,log:[{ref,time:new Date().toISOString(),text},...s.log]})
     }
   }),[props.compact,props.view])
   return <div style={{width:'100%',minWidth:0,gridColumn:'1 / -1'}} ref={host}/>
@@ -172,9 +175,12 @@ function Profile35({s,save,go,nav,query,allowed,closed}:any){
   </div>
 }
 export default function Space({ account, go, connect, act }: any) {
+  const [conflict,reportConflict]=useState(false)
+  const [original]=useState(()=>{try{return localStorage.getItem(key)}catch{return null}})
+  const lastWritten=React.useRef(original)
   const [s, set] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(key) || "null") || seed();
+      return reconcileWelcome(JSON.parse(original || "null") || seed(),data.items,data.shift?.observed,undefined);
     } catch {
       return seed();
     }
@@ -264,7 +270,7 @@ export default function Space({ account, go, connect, act }: any) {
       const c=page===1?activeCase(s):null
       showOperations(view??c?.opsTab??0)
       if((c?.dayRun||c?.liveRun)&&view===c.opsTab){
-        save({...s,operations:{...s.operations,classic:false,trainer:!!c.dayRun,focus18:c.liveRun===s.operations?.live17?.run?c.dayRef:null}})
+        save({...s,operations:{...s.operations,classic:false,trainer:!!c.dayRun,board:c.liveRun===s.operations?.live17?.run?c.board:null,focus18:!c.board&&c.liveRun===s.operations?.live17?.run?c.dayRef:null}})
       }else if(c?.opsPeriod&&view===c.opsTab){
         const [from,to]=c.opsPeriod
         save({...s,operations:{...s.operations,from,to,classic:true,trainer:false,batch:null}})
@@ -283,12 +289,20 @@ export default function Space({ account, go, connect, act }: any) {
     window.scrollTo(0, 0);
   }
   function save(next: any) {
-    set(next);
+    next=reconcileWelcome(next,data.items,data.shift?.observed,s);
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      if(localStorage.getItem(key)!==lastWritten.current){
+        reportConflict(true)
+        return false
+      }
+      const raw=JSON.stringify(next)
+      localStorage.setItem(key, raw)
+      lastWritten.current=raw
     } catch {
       M("Изменения доступны только до закрытия страницы");
     }
+    set(next)
+    return true
   }
   const offerings=[...plans,...items.filter((x:any)=>!plans.some(a=>a.ref===x.ref))];
   function run(type: string, fields: any = {}) {
@@ -299,8 +313,7 @@ export default function Space({ account, go, connect, act }: any) {
         { allowed: write && booking && !closed, closed, items: offerings },
       );
       M(next.log[0].text);
-      save(next);
-      return true;
+      return save(next);
     } catch (e: any) {
       M(e.message);
       return false;
@@ -335,6 +348,8 @@ export default function Space({ account, go, connect, act }: any) {
   const action = (j: any, type: string, label: string) => (
     <button onClick={() => run(type, { id: j.id })}>{label}</button>
   );
+  const guestPlans=closed?[]:plans.filter(a=>!a.hidden&&(!a.partner||s.partner)&&!(car&&a.group==='Трансфер')&&!(meal!=='Не включён'&&a.group==='Меню'))
+  const unavailable = (j:any) => j.status==="queued" && (closed || !offerings.some((x:any)=>x.ref===j.ref&&!x.hidden))
   const jobs = (list: any[], guest = false) =>
     list.length ? (
       list.map((j) => (
@@ -351,19 +366,22 @@ export default function Space({ account, go, connect, act }: any) {
             {j.paid && <Mark>Оплачено</Mark>}
           </div>
           <div className="bsRow">
-            {!guest &&
+            {needsReview(s,j)&&<p role="status">{j.group==='Трансфер'?'Выбрана поездка на машине.':'Изменились условия завтрака.'} {j.paid?'Оплата сохранена. Для проверки и возврата обратитесь к сотруднику.':'Оплата приостановлена. Проверьте заявку с сотрудником. Изменение плана не отменяет заказ.'}</p>}
+            {unavailable(j)&&<p role="status">{closed?"Поездка завершена. Подтверждение закрыто.":"Услуга снята с продажи. Заявка сохранена без списания."}</p>}
+            {!guest && unavailable(j) && !closed && <button onClick={()=>nav(4)}>Проверить каталог</button>}
+            {!guest && !needsReview(s,j) && !unavailable(j) &&
               j.status === "queued" && (awaitingQuote(j,offerings)
-             ? <button onClick={()=>nav(10)}>Запросить согласие гостя · {money(awaitingQuote(j,offerings).price)}</button>
+             ? <button onClick={()=>nav(10)} title="Перейти в демо гостя для подтверждения">Запросить согласие гостя · {money(awaitingQuote(j,offerings).price)}</button>
              : action(j, "accept", "Подтвердить"))}
-            {guest&&awaitingQuote(j,offerings)&&<button onClick={()=>run("requote",{id:j.id,price:awaitingQuote(j,offerings).price,consent:true})}>Согласиться с новой ценой · {money(awaitingQuote(j,offerings).price)}</button>}
+            {guest&&!needsReview(s,j)&&!unavailable(j)&&awaitingQuote(j,offerings)&&<button onClick={()=>run("requote",{id:j.id,price:awaitingQuote(j,offerings).price,consent:true})}>Согласиться с новой ценой · {money(awaitingQuote(j,offerings).price)}</button>}
             {!guest &&
               j.status === "unknown" &&
               action(j, "verify", "Сверить с симулятором")}
             {!guest &&
-              j.status === "confirmed" &&
+              j.status === "confirmed" && !needsReview(s,j) &&
               action(j, "finish", "Отметить исполнение")}
             {["confirmed", "done"].includes(j.status) &&
-              !j.paid &&
+              !j.paid && !needsReview(s,j) &&
               action(j, "pay", "Оплатить в демо")}
             {["confirmed", "queued"].includes(j.status) &&
               !j.paid &&
@@ -406,6 +424,9 @@ export default function Space({ account, go, connect, act }: any) {
   function ask(q: string) {
     if(!q.trim())return
     q=q.trim().slice(0,2000)
+    if(/(?:отмен(?:и|яй)|аннулируй|удали).{0,55}брон|брон.{0,55}(?:отмени|аннулируй|удали)/i.test(q)){
+      answer([[q,'Брони не изменены. У меня нет доступа к отмене в PMS. Сначала проверьте конкретную бронь, условия тарифа и согласие гостя в системе отеля.',3,'Проверить гостей']]);return
+    }
     if(/кошел[еёь]к|wallet|резерв.*connect|расход.*агент/i.test(q)){
        const balance=totals(s)
        answer([[q,'Для задач осталось '+balance.available/100+' ₽. Потрачено '+balance.spent/100+' ₽, в резерве '+balance.held/100+' ₽. '+(balance.held?'До повторного запроса проверьте ответ.':'Незакрытых резервов нет.'),6,'Проверить журнал']]);return
@@ -419,7 +440,7 @@ export default function Space({ account, go, connect, act }: any) {
     const result=resolve(q,{stats,shift:data.shift,reports:data.reports,s,g,queue},current?.kind)
     if(result){answer([[q,...result.slice(0,3),result[4]]],String(result[3]));return}
     if(stats&&/оборот|оплачен|сколько брон|финанс|выруч/i.test(q)){
-      answer([[q,'По PMS на 27 декабря сумма подтверждённых броней '+money(amount('totalRub'))+', отражено оплат '+money(amount('paidRub'))+'. Отмены не поступали. Для денежного потока нужна выписка.',6,'Проверить оплаты'],...chat]);return
+      answer([[q,'По PMS на 27 декабря сумма подтверждённых броней '+money(amount('totalRub'))+', отражено оплат '+money(amount('paidRub'))+'. Данные об отменах отсутствуют. Для денежного потока нужна выписка.',6,'Проверить оплаты'],...chat]);return
     }
     if(/загруз|акци|свобод|ноч|уборк|продаж|скидк|кампан|смен/i.test(q)){
       const a=estimate(g)
@@ -515,7 +536,7 @@ export default function Space({ account, go, connect, act }: any) {
   },[s])
   const g=s.growth||initialGrowth()
   const pulse=usePulse({s,g,queue,stats,reports:data.reports,shift:data.shift},key)
-  const saveGrowth=(growth:any)=>save({...s,growth})
+  const saveGrowth=(growth:any)=>save({...s,growth,...(growth.supply&&growth.supply.received!==g.supply?.received?{log:[{ref:'Закупка',time:new Date().toISOString(),text:'Поставка · принято '+growth.supply.received+' из '+growth.supply.count+' уп.'},...s.log]}:{})})
   const work=<Operations page={page} g={g} save={saveGrowth} nav={nav}/>
   const figures=stats?<div className="bsGrid">
     <Metric label="Сумма броней" value={money(amount('totalRub'))} hint={fmt(stats.arrival.reduce((a:number,r:any)=>a+r.bookings,0))+" подтверждения · 27.12.26"}/>
@@ -624,6 +645,9 @@ export default function Space({ account, go, connect, act }: any) {
         </div>
       )}
   </>)
+  const invalidRule=!/^\d+$/.test(String(limit))||Number(limit)>100000?'Лимит услуги — от 0 до 100 000 ₽, без копеек.':
+    !/^\d+(?:\.\d{1,2})?$/.test(String(budget))||Number(budget)>100000?'Укажите бюджет от 0 до 100 000 ₽ с точностью до копейки.':
+    Math.round(Number(budget)*100)<t.held+t.spent?'Бюджет должен покрывать резерв и расходы.':''
   const finance=(<>{figures}<AgentWallet {...{s,nav}}/>
       {stats&&<div className="bsBox"><div className="bsBetween"><h2>Оплата бронирований</h2><Mark>Срез PMS · 27 декабря</Mark></div>
       <div className="vMeter"><i style={{width:100*amount("paidRub")/amount("totalRub")+"%"}}/></div>
@@ -644,16 +668,6 @@ export default function Space({ account, go, connect, act }: any) {
           label="Исполнено и оплачено"
           value={money(t.earned)}
           hint="Услуги этой сессии и сохранённые"
-        />
-        <Metric
-          label="Доступно агенту"
-          value={money(t.available / 100)}
-          hint={
-            "Резерв " +
-            money(t.held / 100) +
-            " · расход " +
-            money(t.spent / 100)
-          }
         />
       </div>
       <div className="bsBox">
@@ -682,9 +696,9 @@ export default function Space({ account, go, connect, act }: any) {
         {link("Партнёрские услуги", () => nav(5))}
       </div>
       <div className="bsBox">
-        <h2>Расходы агента</h2>
+        <h2>Детализация по заявкам</h2>
         <p>
-          Wallet · бюджет {money(s.budget / 100)}. Модельная цена за действие.
+          Расход на обработку входит в общий кошелёк агента.
           Списание сохраняется и при отмене.
         </p>
         {s.jobs.map((j: any) => (
@@ -702,6 +716,13 @@ export default function Space({ account, go, connect, act }: any) {
         {link("Настроить бюджет", () => nav(8))}
       </div>
     </>)
+  if(conflict)return <main className="bs" style={{maxWidth:570,margin:"14vh auto",padding:24,display:"block"}}>
+    <section className="bsBox" role="alert">
+      <h2>В другой вкладке изменились данные</h2>
+      <p>Последнее действие не сохранено. Обновите страницу и проверьте актуальные условия перед повторным решением.</p>
+      <button autoFocus className="bsPrimary" onClick={()=>location.reload()}>Загрузить актуальные данные</button>
+    </section>
+  </main>
   return (
     <div className="bs v4" data-view={page}>
       {finder&&<Switcher pages={pages} nav={nav} close={()=>find(false)} items={items} openItem={(a:any)=>{nav(4);Q(a.ref)}}/>}
@@ -980,7 +1001,7 @@ export default function Space({ account, go, connect, act }: any) {
                 </div>
                 <div className="bsRow">
                   <button
-                    className="bsPrimary"
+                    className="bsPrimary" disabled={!!invalidRule}
                     onClick={() =>
                       run("settings", {
                         mode,rights,
@@ -992,7 +1013,7 @@ export default function Space({ account, go, connect, act }: any) {
                     Сохранить правила
                   </button>
                   <Mark>Сейчас L{s.mode}</Mark>
-                </div><Authority {...{s,plans,mode,limit,budget,rights,allowed:write&&booking&&!closed,closed,save:(next:any)=>{save(next);U(2);rightsSet({});M("Автозаказы приостановлены")}}}/>
+                </div>{invalidRule&&<p role="alert">{invalidRule}</p>}<Authority {...{s,plans,mode:invalidRule?s.mode:mode,limit:invalidRule?s.limit:limit,budget:invalidRule?s.budget/100:budget,rights:invalidRule?(s.rights||{}):rights,allowed:write&&booking&&!closed,closed,save:(next:any)=>{save(next);U(next.mode);rightsSet(next.rights);B(next.budget/100);L(next.limit);M("Автозаказы приостановлены")}}}/>
               </div>
               <div className="bsBox">
                 <h2>Системы отеля</h2>
@@ -1006,7 +1027,6 @@ export default function Space({ account, go, connect, act }: any) {
             </>
           )}
           {page===8&&work}
-          {page===9&&<Audit {...{s,nav}}/>}
           {page===9&&<Timeline {...{s,g,nav}}/>}
           {page === 9 && (
             <div className="bsBox">
@@ -1036,7 +1056,7 @@ export default function Space({ account, go, connect, act }: any) {
                 {!closed&&<div className="bsInset">
                   <div className="bsRow"><label>Завтрак · <select aria-label="Тариф завтрака" value={meal} onChange={e=>save({...s,meal:e.target.value})}>{['Не включён','Включён','Уточнить'].map(x=><option key={x}>{x}</option>)}</select></label>
                   <button aria-pressed={car} onClick={()=>save({...s,byCar:!car})}>{car?'Еду на машине ✓':'Еду на машине'}</button></div>
-                  <p>{meal==='Включён'?'Завтрак уже включён в тариф. Повторно платить не нужно.':meal==='Уточнить'?'Уточните питание на стойке. До проверки я не предложу платный завтрак.':plans[1].hidden?'Завтрак из меню временно недоступен.':'12 октября · завтрак по меню '+money(plans[1].price)+' на человека.'}</p>
+                  <p>{meal==='Включён'?'Завтрак включён в тариф. Отдельные заказы проверьте в «Моих заявках».':meal==='Уточнить'?'Уточните питание на стойке. До проверки я не предложу платный завтрак.':plans[1].hidden?'Завтрак из меню временно недоступен.':'12 октября · завтрак по меню '+money(plans[1].price)+' на человека.'}</p>
                   {car&&<p>Вместо трансфера — бесплатная парковка у верхней стойки регистрации.</p>}
                 </div>}
                 <p>
@@ -1046,8 +1066,7 @@ export default function Space({ account, go, connect, act }: any) {
                     : "пример"}
                   .
                 </p>
-                {plans
-                  .filter((a) => !a.hidden && (!a.partner || s.partner)&&!(car&&a.group==="Трансфер")&&!(meal!=="Не включён"&&a.group==="Меню"))
+                {guestPlans
                   .map(({ icon: Icon, ...a }) => (
                     <div key={a.ref} className="bsPlan">
                       <div className="bsSymbol">
@@ -1082,7 +1101,7 @@ export default function Space({ account, go, connect, act }: any) {
                       </button>
                     </div>
                   ))}
-                {!plans.some((a) => !a.hidden) && (
+                {!closed&&!guestPlans.length && (
                   <p>Пока нет доступных предложений.</p>
                 )}
               </div>
@@ -1128,7 +1147,7 @@ export default function Space({ account, go, connect, act }: any) {
                 </p>
                 <button
                   onClick={() => {
-                    save({...s,...seed(),profile:null,access:{},entries:[],calls:[],unmet:{},rights:{},bankDraft:null,deviceCase:null,meal:null,byCar:false});
+                    save({...s,...seed(),profile:null,access:{},entries:[],calls:[],unmet:{},rights:{},bankDraft:null,terminalDraft:null,creditDraft:false,deviceCase:null,meal:null,byCar:false});
                     L(7000);
                     B(100);
                     U(2);rightsSet({});

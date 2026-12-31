@@ -174,10 +174,19 @@ export function change21(source,people,policy,command){
 }
 export const allowed25=(g,s)=>g.marketing&&!s.off[g.id]&&!s.inputs25?.[g.id]?.consent
 export const eligible21=(g,s)=>allowed25(g,s)&&!s.off[g.id]&&g.kind==='past'&&!g.jan
+function breakfastMatch(g,q){
+ const included=contexts25[g.id%12]?.[3]==='included'
+ if(/без (?:включенного )?завтрак|завтрак.*не включ|нет завтрак/.test(q))return !included
+ if(/включ|в тариф/.test(q))return included
+ return g.breakfast
+}
+function familyMatch(g,q){
+ return /без (дет|ребен)/.test(q)?!g.family:g.family
+}
 export function match21(g,q,s){
  let query=q.toLowerCase().trim().replace(/ё/g,'е')
  if(!query)return true
- const tests=[[/постоян|повтор|возвращ/,g.visits>1],[/зим/,g.winter],[/январ/,/без|не |нет/.test(query)?!g.jan:g.jan],[/семь|семе|ребен|деть/,g.family],[/спа|spa/,g.spa],[/без 8ty|не вош/,!g.bot],[/выезж/,g.kind==='in'&&g.end===0],[/заезж/,g.kind==='arrival'],[/завтрак/,g.breakfast],[/без соглас/,!allowed25(g,s)||s.off[g.id]],[/промо|вернуть/,eligible21(g,s)]]
+ const tests=[[/постоян|повтор|возвращ/,g.visits>1],[/зим/,g.winter],[/январ/,/без|не |нет/.test(query)?!g.jan:g.jan],[/семь|семе|ребен|деть|детей/,familyMatch(g,query)],[/спа|spa/,g.spa],[/без 8ty|не вош/,!g.bot],[/выезж/,g.kind==='in'&&g.end===0],[/заезж/,g.kind==='arrival'],[/завтрак/,breakfastMatch(g,query)],[/без соглас/,!allowed25(g,s)||s.off[g.id]],[/промо|вернуть/,eligible21(g,s)]]
  const found=tests.filter(([re])=>re.test(query))
  if(found.length)return found.every(([,ok])=>ok)
  return [g.name,g.cat,g.code,String(g.unit)].join(' ').toLowerCase().replace(/ё/g,'е').includes(query)
@@ -187,7 +196,7 @@ export function offers21(g,s,pol,items){
  if(!allowed25(g,s)||s.off[g.id]||g.kind==='past'||g.kind==='in'&&!g.end||ts.some(t=>t.key==='proposal'||['open','sent','staff'].includes(t.status)))return []
  return [
  ...(g.spa&&!ts.some(t=>['bath','wait'].includes(t.key))?[['SPA · уход',4600,72,'Интерес к SPA в диалоге']]:[]),
- ...(!ts.some(t=>t.key==='food')&&!pol.food?.hidden?[['Завтрак на двоих',(pol.food?.price||800)*2,g.breakfast?76:40,g.breakfast?'Пожелание при бронировании':'В тарифе нет завтрака']]:[]),
+ ...(!['included','own'].includes(contexts25[g.id%12]?.[3])&&!ts.some(t=>t.key==='food')&&!pol.food?.hidden?[['Завтрак на двоих',(pol.food?.price||800)*2,g.breakfast?76:40,g.breakfast?'Пожелание при бронировании':'В тарифе нет завтрака']]:[]),
  ...(!pol.ride?.hidden?[['Обратный трансфер',pol.ride?.price||6500,g.family?68:47,'Для выезда '+date21(g.end)]]:[])]
  .sort((a,b)=>b[2]-a[2])
 }
@@ -244,10 +253,10 @@ export function meal25(g,s,p,ts){
  const h=record25(g,s),own=p.food?.hidden?Infinity:(p.food?.price||800)*2
  const output=(decision,why,provider=null)=>({purpose,cap,minutes,decision,why,provider})
  const orders=ts.filter(t=>t.g.id===g.id)
+ if(mode==='included')return output('Без доплаты','Питание уже в тарифе. Достаточно показать часы ресторана')
  if(g.kind==='past'||s.off[g.id]||!allowed25(g,s))return output('Не предлагать','Визит завершён или нет разрешения на предложения')
  if(s.cases23?.some(a=>a.gid===g.id&&a.kind==='meal')||orders.some(t=>t.key==='food'||t.service?.includes('Завтрак')))return output('Не дублировать','Уже есть запрос, заказ или отказ')
  if(orders.some(t=>['open','staff','sent'].includes(t.status)))return output('Отложить','Сначала решить вопрос гостя')
- if(mode==='included')return output('Без доплаты','Питание уже в тарифе. Достаточно показать часы ресторана')
  if(mode==='own')return output('Не предлагать','Гость выбрал самостоятельное питание')
  if(mode==='sleep'&&s.tick<3)return output('Напомнить после 10:00','Гость попросил дать ему выспаться')
  if(mode==='ask'||mode==='child')return output('Сначала уточнить',mode==='child'?'Проверить наличие детского стула':'Запросить состав у кухни')
@@ -878,7 +887,8 @@ export function find25(row,q,s){
  const {g,tasks,extend,promise}=row
  const x=q.toLowerCase().trim().replace(/ё/g,'е')
  if(!x)return true
- const checks=[[/завтра(?!к)/,/выезж|выезд/.test(x)?g.end===1:g.start===1],[/зим/,g.winter],[/январ/,/без|не |нет/.test(x)?!g.jan:g.jan],[/промо|вернуть/,/без промо/.test(x)?!allowed25(g,s)||s.off[g.id]:eligible21(g,s)],[/сегодня.*при|заезжа.*сегодня/,g.kind==='arrival'],[/заезжа(?!.*завтра)/,/завтра(?!к)/.test(x)||g.kind==='arrival'],[/деть|ребен|семь|семе/,g.family],[/ранн.*заезд/,tasks.some(t=>t.key==='early'&&(!/обещ/.test(x)||['booked','paid','done'].includes(t.status)))],[/жалоб|жаловал/,tasks.some(t=>t.key==='move')],[/продлен|продлит/,extend],[/третий|трет(ь|ий)|3-й/,g.visits===3],[/обещан(?!.*ранн)/,promise],[/выезж|выезд/,g.kind==='in'&&g.end===(/завтра(?!к)/.test(x)?1:0)],[/спа|spa/,g.spa],[/без входа|без 8ty|не вош/,!g.bot&&!s.joined?.[g.id]],[/повтор|постоян/,g.visits>1],[/завтрак/,g.breakfast],[/без соглас/,!allowed25(g,s)||s.off[g.id]]]
+ const checks=[[/завтра(?!к)/,/выезж|выезд/.test(x)?g.end===1:g.start===1],[/зим/,g.winter],[/январ/,/без|не |нет/.test(x)?!g.jan:g.jan],[/промо|вернуть/,/без промо/.test(x)?!allowed25(g,s)||s.off[g.id]:eligible21(g,s)],[/сегодня.*при|заезжа.*сегодня/,g.kind==='arrival'],[/заезжа(?!.*завтра)/,/завтра(?!к)/.test(x)||g.kind==='arrival'],[/деть|детей|ребен|семь|семе/,familyMatch(g,x)],[/ранн.*заезд/,tasks.some(t=>t.key==='early'&&(!/обещ/.test(x)||['booked','paid','done'].includes(t.status)))],[/жалоб|жаловал/,tasks.some(t=>t.key==='move')],[/продлен|продлит/,extend],[/третий|трет(ь|ий)|3-й/,g.visits===3],[/обещан(?!.*ранн)/,promise],[/выезж|выезд/,g.kind==='in'&&g.end===(/завтра(?!к)/.test(x)?1:0)],[/спа|spa/,g.spa],[/без входа|без 8ty|не вош/,!g.bot&&!s.joined?.[g.id]],[/повтор|постоян/,g.visits>1],[/завтрак/,breakfastMatch(g,x)],[/без соглас/,!allowed25(g,s)||s.off[g.id]]]
+ if(/^\d+$/.test(x))return x===String(g.unit)||g.code.toLowerCase()==='d'+x
  const id=x.match(/(?:d|№\s*)\d+/)?.[0]
  if(id&&!([g.code.toLowerCase(),'№'+g.unit].includes(id.replace(/\s/g,''))))return false
  const tests=checks.filter(([r])=>r.test(x))

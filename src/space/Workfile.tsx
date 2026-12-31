@@ -55,7 +55,7 @@ export function Workfile({ctx,select}:any){
   <textarea maxLength={welcome?700:undefined} aria-label="Рабочий документ" rows={draft?10:3} placeholder="Добавьте решение или следующий шаг" value={text} onChange={e=>{mark(false);patch({notes:{...c.notes,[kind]:e.target.value}})}}/>
   {welcome&&<button disabled={!text.trim()||(s.frontDesk?.date===shift.observed&&s.frontDesk.text===text.trim())} onClick={()=>{
    const time=new Date().toISOString()
-   save({...s,frontDesk:{text:text.trim(),date:shift.observed,time},log:[{ref:'Стойка',time,text:'Приветствие сохранено для смены · без отправки'},...s.log]})
+   save({...s,expiredGreeting:null,frontDesk:{reviewed:true,text:text.trim(),date:shift.observed,time},log:[{ref:'Стойка',time,text:'Приветствие сохранено для смены · без отправки'},...s.log]})
   }}>{s.frontDesk?.date===shift.observed&&s.frontDesk.text===text.trim()?'Сохранено для смены':'Сохранить для стойки'}</button>}
   <div className="cwTools"><button onClick={async()=>{try{await navigator.clipboard.writeText(doc);mark(true)}catch{mark(false);manual(true)}}}>{copied?<Check/>:<Copy/>}{copied?'Скопировано':'Копировать'}</button>
    <a download="8ty-work.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(doc)}><Download/>Скачать</a></div>

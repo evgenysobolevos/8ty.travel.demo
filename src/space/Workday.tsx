@@ -1,3 +1,4 @@
+import {net} from './market.mjs'
 import React,{useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,ChevronRight,Clock3,Inbox,Search,Sparkles,Users,BookOpen,ShieldCheck,ArrowRight} from 'lucide-react'
 import {estimate,phases} from './growth.mjs'
@@ -40,9 +41,25 @@ export function HotelProfile({items,photos,account,go,choose,group}:any){
 }
 export function Timeline({s,g,nav}:any){
  const [filter,set]=useState('Все')
- const list=[...g.events.map((e:any)=>({...e,text:e.stay?e.text.replace('Эффект не измерен','Сохранена учебная сверка'):e.text,scope:'Продвижение',sub:'Кампания № '+e.id+' · прогноз '+rub(e.net)+(e.stay?' · Учебная сверка '+rub(e.stay.net)+' · отклонение '+rub(e.stay.delta)+' · '+new Date(e.stay.time).toLocaleString('ru-RU'):''),to:12})),...s.log.map((e:any)=>({...e,scope:'Отель',sub:e.ref,to:e.ref==='Меню'?4:2}))].sort((a,b)=>+new Date(b.time)-+new Date(a.time))
- const matches=list.filter(e=>filter==='Все'||filter===e.scope)
+ const list=[...g.events.map((e:any)=>({...e,text:e.stay?e.text.replace('Эффект не измерен','Сохранена учебная сверка'):e.text,scope:'Продвижение',sub:'Кампания № '+e.id+' · прогноз '+rub(e.net)+(e.stay?' · Учебная сверка '+rub(e.stay.net)+' · отклонение '+rub(e.stay.delta)+' · '+new Date(e.stay.time).toLocaleString('ru-RU'):''),to:12})),...s.log.map((e:any)=>({...e,scope:['Привлечение','Тарифы'].includes(e.ref)?'Продвижение':'Отель',sub:e.ref,to:e.ref==='Меню'?4:2}))].sort((a,b)=>+new Date(b.time)-+new Date(a.time))
+ const [q,query]=useState('')
+ const matches=list.filter(e=>(filter==='Все'||filter===e.scope)&&(/^[CT]-\d+$/i.test(q.trim())?e.ref===q.trim().toUpperCase():[e.ref,e.text,e.sub].join(' ').toLowerCase().includes(q.trim().toLowerCase())))
+ function target(e:any){
+   if(e.scope==='Продвижение'||e.ref==='Привлечение')return 12
+   if(e.ref==='Тарифы')return 14
+   if(e.ref==='Закупка')return 13
+   if(e.text.startsWith('Смена ·')||e.ref==='Операции')return 11
+   if(e.text.startsWith('Гости ·'))return 3
+   if(e.ref==='Техника')return 7
+   if(e.ref==='Меню')return 4
+   if(e.ref==='Финансы'||e.ref==='Сверка'||s.calls?.some((c:any)=>c.id===e.ref))return 6
+   if(e.ref==='Полномочия'||e.text.startsWith('Правила'))return 8
+   if(s.jobs.some((j:any)=>j.id===e.ref))return 2
+   if(e.ref==='Cowork')return 1
+   return 5
+ }
  return <div className="bsBox"><div className="bsBetween"><h2>Хронология</h2><div className="vChips">{['Все','Отель','Продвижение'].map(k=><button key={k} aria-pressed={k===filter} onClick={()=>set(k)}>{k}</button>)}</div></div>
- {matches.map((e,i)=><div className="vEvent" key={i}><Clock3 size={17}/><div><small>{new Date(e.time).toLocaleString('ru-RU')} · {e.scope}</small><b>{e.text}</b><small>{e.sub}</small></div></div>)}
- {!matches.length&&<p>В этом разделе пока нет действий. Начните с заказа гостя или расчёта кампании.</p>}<div className="bsRow"><button onClick={()=>nav(12)}>Открыть кампанию</button><button onClick={()=>nav(10)}>План гостя</button></div></div>
+ <div className="bsRow"><input type="search" aria-label="Поиск действия" placeholder="Номер задачи или действие" value={q} onChange={e=>query(e.target.value)}/><button onClick={()=>nav(6)}>Маржа демо · {(net(s).hotel/100).toLocaleString('ru-RU')} ₽</button></div>
+ {matches.map((e,i)=><div className="vEvent" key={i}><Clock3 size={17}/><div><small>{new Date(e.time).toLocaleString('ru-RU')} · {e.scope}</small><b>{e.text}</b><small>{e.sub}</small><div className="bsRow"><button onClick={()=>nav(target(e))}>Проверить ↗</button>{/^[CT]-\d+$/.test(e.ref)&&<button onClick={()=>query(e.ref)}>Вся цепочка · {e.ref}</button>}</div></div></div>)}
+ {!matches.length&&<p>{q?'Измените запрос или фильтр.':'В этом разделе пока нет действий.'}</p>}<div className="bsRow"><button onClick={()=>nav(12)}>Открыть кампанию</button><button onClick={()=>nav(10)}>План гостя</button></div></div>
 }

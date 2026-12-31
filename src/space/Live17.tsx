@@ -18,7 +18,7 @@ function Rows({rows}:any){return <div>{rows.map(([key,v]:any)=><div className="l
 export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  const {s,o,save,shift,stats,nav,openTab,items}=ctx
  const meal=items.find((j:any)=>j.category==='ЗАВТРАКИ'&&j.price&&!j.hidden)
- const [initial]=useState(()=>seed17(shift,meal?.price||0,Date.now()))
+ const [initial]=useState(()=>({...seed17(shift,meal?.price||0,Date.now()),mealRef:meal?.ref}))
  const z=o.live17||initial,price=z.price,owner=ctx.g.role==='owner'
  const m:any=model17(z,shift,price),{x,a,v,ch,tasks,pending,waiting,done}=m
  const [panel,set]=useState<string>(o.focus18||''),[inside,toggle]=useState(false)
@@ -38,21 +38,30 @@ export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  const change=(type:string,id='',value?:any,auto=false)=>transition17(z,{type,id,value,auto,rev:z.rev},shift,price)
  const send=(type:string,id='',value?:any)=>{if(owner)store(change(type,id,value))}
  const launch=(q:any)=>{send('start',q.id);jump(0)}
- const talk=(q:any,assign=false,question='')=>{
-  const id=cid(q.id)+(assign?'':'-chat'),now=Date.now()
+ const talk=(q:any,assign=false,question='',board?:any)=>{
+  const id=board?crypto.randomUUID():cid(q.id)+(assign?'':'-chat'),now=Date.now()
   if(assign&&team(q.id)){save({...s,currentCase:id});nav(1);return}
   if(assign&&(!owner||z.paused||z.blocked))return
-  const text=[q.text,why19(m,z,q.id),q.tool+' · '+rub(q.cost)+' · L'+q.level+'.',cause[q.id],'Учебная смена. Внешние действия отключены.'].join(' ')
+  const text=[board?.summary||'',q.text,why19(m,z,q.id),q.tool+' · '+rub(q.cost)+' · L'+q.level+'.',cause[q.id],'Учебная смена. Внешние действия отключены.'].join(' ')
   const prev=s.cases?.find((c:any)=>c.id===id)
-  const base=append({...s,currentCase:prev?.id??null},[question||names[q.id],question?'Вопрос по смене · '+question+'\n'+text:text,11,'Вернуться в операции'],'general',id,now,!prev)
-  const c={...activeCase(base),opsReport:text,opsTab:tab,dayRef:q.id,liveRun:z.run}
+  const base=append({...s,currentCase:prev?.id??null},[question||names[q.id],board?text.trim():question?'Вопрос по смене · '+question+'\n'+text:text,11,'Вернуться в операции'],'general',id,now,!prev)
+  const c={...activeCase(base),opsReport:text,board,opsTab:tab,dayRef:q.id,liveRun:z.run}
   if(assign)c.task={owner:q.owner,title:names[q.id],due:'Через 2 часа',stage:0,closed:false,deadline:now+7200000,history:[{time:now,label:'Назначено',note:cause[q.id]}]}
   store(assign?change('team',q.id):z,updateCase(base,c));nav(1)
  }
  useEffect(()=>{if(o.focus18||o.classic||o.trainer)ctx.persist({focus18:null,classic:false,trainer:false})},[])
  useEffect(()=>{
   if(!o.live17){ctx.persist({live17:initial});return}
-  if(!owner||z.paused||z.blocked||a.t.incomplete)return
+  if(!owner)return
+  if(z.records.reach?.status!=='done'&&(z.price!==(meal?.price||0)||z.mealRef!==meal?.ref)){
+    const records={...z.records}
+    const reserved=records.reach?.status==='reserved'
+    if(reserved)delete records.reach
+    const text='Завтрак · '+(meal?meal.name+' · '+rub(meal.price):'нет цены')+(reserved?'. Резерв снят.':'')+' Проверьте рассылку заново.'
+    store({...z,records,rev:z.rev+1,mealRef:meal?.ref,price:meal?.price||0,levels:{...z.levels,reach:2},history:[{id:'reach',text,now:Date.now(),seq:z.history.length+1},...z.history]})
+    return
+  }
+  if(z.paused||z.blocked||a.t.incomplete)return
   const accepted=tasks.find(q=>q.status==='team'&&team(q.id)?.task?.closed)
   if(accepted){send('accept',accepted.id);return}
   const ready=pending.find(q=>!q.stop&&q.level===3&&q.cost<=z.limit&&q.id!=='catalog')
@@ -79,7 +88,7 @@ export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  <span><b>{names[t.id]}</b><small>{t.status==='done'?result(t):t.status==='team'&&team(t.id)?.task?steps[stage(team(t.id).task)]:t.tool+' · L'+t.level}</small></span>
  <strong>{t.status==='done'?(t.value?sign(t.value):'Проверено'):t.status==='new'&&t.value>0?'≈ '+rub(t.value):state[t.status]}</strong><ChevronRight size={16}/></button>
  const inspect=(id:string)=>{chooseReceipt(id);open('Сделки')}
- const view={inspect,focus,x,a,v,shift,stats,s,meal,price,send,choose:open,jump,talk,owner,nav,photo,live:true}
+ const view={board:o.board,inspect,focus,x,a,v,shift,stats,s,meal,price,send,choose:open,jump,talk,owner,nav,photo,live:true}
  const campaign=(t:any)=>t.id==='offer'?<>
  <label className="line16">Ночь продления<select aria-label="Ночь продления" disabled={!owner||paused||t.status!=='new'} value={z.day??-1} onChange={e=>{const n=+e.target.value;send('target','offer',n);if(n>=0)setFocus(n)}}><option value={-1}>Вся неделя</option>{a.t.days.map((d,i)=>{const count=a.t.allOpen.filter(r=>r.day===i).length;return <option value={i} key={i} disabled={!count}>{short(d)} · {count} ном.</option>})}</select></label>
  {z.day==null&&t.status==='new'&&a.t.allOpen.some(r=>r.day===focus)&&<button disabled={!owner||paused} onClick={()=>send('target','offer',focus)}>Только {short(a.t.days[focus])}</button>}
@@ -105,10 +114,11 @@ export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  return <>
  <Top18 {...{tab,select,tabs,open,paused,z,expand,expanded}}/>
  <div className="daily16 live17 pulse18">
+ {paused&&!panel&&<section role="status"><h2>{z.blocked?"Нет связи с PMS":z.paused?"Смена приостановлена":"Не хватает данных PMS"}</h2><p>Автозапуск остановлен. Резервы сохранены.</p>{(z.blocked||z.paused)&&<button disabled={!owner} onClick={()=>send(z.blocked?"pms":"pause")}>{z.blocked?"Восстановить PMS":"Продолжить работу"}</button>}</section>}
  {tab===0&&<Pulse18 {...{director,m,z,open,jump,talk,first,paused,photo,shift,team,entry,needsHelp,focus,setFocus,expand}}/>}
  {panel&&<Sheet18 panel={panel} close={()=>open()} back={trail.length?()=>{set(trail.at(-1)!);remember(trail.slice(0,-1))}:null}>
  {panel==='Меню'&&<section><h2>Инструменты смены</h2>{[...(director.p?['План','Диалог']:[]),'Наблюдение','Эффект','Итог','Журнал','Данные','Connect','Правила'].map(l=><button key={l} className="cashrow18" onClick={()=>open(l)}>{l==='Connect'?'Сервисы 8ty Connect':l} <ChevronRight size={16}/></button>)}<button className="cashrow18" onClick={()=>expand('data')}>Подробная аналитика →</button><button className="cashrow18" onClick={()=>expand('guide')}>Разобрать смену по шагам →</button></section>}
- {paused&&<section><h2>{z.blocked?'Связь с PMS потеряна':'Исполнение на паузе'}</h2><p>Сохраняю резервы. Перед продолжением проверю записи и исключу повторные операции.</p><button disabled={!owner} className="primary16" onClick={()=>send(z.blocked?'pms':'pause')}>{z.blocked?'Восстановить PMS':'Продолжить работу'}</button></section>}
+ {(z.blocked||z.paused)&&<section><h2>{z.blocked?'Связь с PMS потеряна':'Исполнение на паузе'}</h2><p>Сохраняю резервы. Перед продолжением проверю записи и исключу повторные операции.</p><button disabled={!owner} className="primary16" onClick={()=>send(z.blocked?'pms':'pause')}>{z.blocked?'Восстановить PMS':'Продолжить работу'}</button></section>}
  {panel==='План'&&director.p&&<Plan20 d={director} open={open}/>}
  {panel==='Диалог'&&director.p&&<Chat20 d={director} open={open}/>}
  {panel==='Наблюдение'&&<Monitor19 {...{m,z,open,owner,send,paused}}/>}
@@ -154,7 +164,7 @@ export function Live17({ctx,tab,photo,select,tabs,details,rehearsal}:any){
  <p>{short(b.arrival)} · {b.newUser?'Новый гость':'Уже был в 8ty'} · {b.partner?'Партнёр':'Отель'}</p>
  <Rows rows={[[ 'Сумма заказа',rub(b.pay)],...(reversed?[[ 'Возврат гостю',sign(-b.pay)]]:[]),...(b.partner?[[ 'Комиссия 8ty',rub(1500)],['Выплата отелю',rub(b.fee)],...(reversed?[[ 'Отмена комиссии',sign(-1500)],['Отмена выплаты',sign(-b.fee)]]:[])]:[['Кухня',sign(-Math.round(b.pay*.4))]]),['Вклад отелю до стоимости контакта',sign(reversed?0:b.partner?b.fee:b.pay-Math.round(b.pay*.4))],['Вклад 8ty до затрат канала',sign(reversed||!b.partner?0:1500-b.fee)]]}/></details>})}
  {receipt&&<button onClick={()=>chooseReceipt('')}>Показать все заказы</button>}<button onClick={()=>jump(2)}>Перейти к гостям →</button></section>}
- {panel==='Сброс'&&<section><h2>Начать новую смену?</h2><p>Итоги и журнал этой смены сохранятся в архиве. Сохраню последние десять смен.</p><button className="primary16" disabled={!owner} onClick={()=>{ctx.persist({live17:seed17(shift,meal?.price||0,Date.now(),z.run+1),archive17:[{run:z.run,history:z.history,ledger19:z.ledger19,net:m.net,platform:m.platform},...(o.archive17||[])].slice(0,10)});jump(0)}}>Начать заново</button><button onClick={()=>open()}>Отмена</button></section>}
+ {panel==='Сброс'&&<section><h2>Начать новую смену?</h2><p>Итоги и журнал этой смены сохранятся в архиве. Сохраню последние десять смен.</p><button className="primary16" disabled={!owner} onClick={()=>{ctx.persist({live17:{...seed17(shift,meal?.price||0,Date.now(),z.run+1),mealRef:meal?.ref},archive17:[{run:z.run,history:z.history,ledger19:z.ledger19,net:m.net,platform:m.platform},...(o.archive17||[])].slice(0,10)});jump(0)}}>Начать заново</button><button onClick={()=>open()}>Отмена</button></section>}
  {panel==='Итог'&&<><section><div className="line16"><h2>Вклад за неделю</h2>{director.p&&<button onClick={()=>open('План')}>Сверка января →</button>}<div className="pills16"><button aria-pressed={!inside} onClick={()=>toggle(false)}>Отель</button><button aria-pressed={inside} onClick={()=>toggle(true)}>8ty</button></div></div>
  <h2 className="sum17">{sign(inside?m.platform:m.net)}</h2>
  {needsHelp&&<p>Замена робота пока не подтверждена. Итог предварительный и не содержит доплаты за замену.</p>}
